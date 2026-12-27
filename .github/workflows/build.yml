@@ -41,7 +41,9 @@ jobs:
         run: |
           cd StreamNest
           set -o pipefail
-          gradle assembleDebug --no-daemon 2>&1 | tee ../build.log
+          # One app at a time: both together ran out of memory (27 Dec 2026).
+          gradle assemblePhoneDebug --no-daemon 2>&1 | tee ../build.log
+          gradle assembleTvDebug --no-daemon 2>&1 | tee -a ../build.log
       # On failure: the compiler's error lines become annotations (readable through the GitHub API).
       - name: Report errors
         if: failure()
