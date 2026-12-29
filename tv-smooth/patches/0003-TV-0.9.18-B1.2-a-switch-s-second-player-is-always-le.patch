@@ -1,0 +1,193 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:29:30 +0000
+Subject: [PATCH] TV 0.9.18 B1.2: a switch's second player is always let go
+ (cancel, error, leave); one switch at a time; player open/release log lines
+
+---
+ .../com/example/streamnest/PlayerScreen.kt    | 57 +++++++++++++++----
+ 1 file changed, 46 insertions(+), 11 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 4df7f85..ef6e5ca 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -334,7 +334,7 @@ fun buildPlayer(ctx: android.content.Context, vm: AppViewModel, fast: Boolean, c
+     return ExoPlayer.Builder(ctx, renderers).setLoadControl(load).setTrackSelector(selector).setMediaSourceFactory(DefaultMediaSourceFactory(dataSource).setLoadErrorHandlingPolicy(RefusedFast()))
+         // Seeking may land up to 0.3 s off the exact spot: much faster jumps on big files (as CloudStream does).
+         .setSeekParameters(androidx.media3.exoplayer.SeekParameters(300_000L, 0L))
+-        .build().also { PlayerCount.add(it); if (hold0 != null) HiddenCap.track(it, hold0); if (Feature.noVlc) logDecoders(it) }.apply {
++        .build().also { PlayerCount.add(it); PlayerCount.logOpen(if (hidden) "second / ready player" else "player"); if (hold0 != null) HiddenCap.track(it, hold0); if (Feature.noVlc) logDecoders(it) }.apply {
+         val aLang = vm.playerPref("audio")
+         val sLang = vm.playerPref("subs")
+         trackSelectionParameters = trackSelectionParameters.buildUpon().apply {
+@@ -433,6 +433,9 @@ object PlayerCount {
+     fun usedMb(): Long { val rt = Runtime.getRuntime(); return (rt.totalMemory() - rt.freeMemory()) / 1048576 }
+     fun heapFrac(): Double { val rt = Runtime.getRuntime(); return (rt.totalMemory() - rt.freeMemory()).toDouble() / rt.maxMemory() }
+     fun room(): Boolean = alive() <= 1 && heapFrac() < 0.70
++    /** TV 0.9.18: one line per player opened or let go, so the log shows two players are never left open. */
++    fun logOpen(what: String) { if (BuildConfig.IS_TV) ActLog.add("PLAY", "player open · $what · players ${alive()} · app ${usedMb()} MB") }
++    fun logRelease(what: String) { if (BuildConfig.IS_TV) ActLog.add("PLAY", "player release · $what · players ${alive()} · app ${usedMb()} MB") }
+ }
+ 
+ fun subtitleConfigs(subs: List<Subtitle>) = SubCap.pick(subs).map {
+@@ -684,6 +687,9 @@ fun PlayerScreen(
+     var upPrep by remember { mutableStateOf<String?>(null) }
+     var shadowAlpha by remember { mutableFloatStateOf(0f) }
+     var ottSwapping by remember { mutableStateOf(false) }
++    // TV 0.9.18: one quiet swap at a time. [0] = swaps started (a newer asked swap makes an older one stop at its next check).
++    val swapGen = remember { IntArray(1) }
++    val swapBusy = remember { booleanArrayOf(false) }
+     /** When the viewer last jumped: a 4K file loading after a jump gets a full minute before any fallback. */
+     var seekedAt by remember { mutableLongStateOf(0L) }
+     /** HD files made ready during a quick play (start + index saved): "4k" → 1 file, "fhd" → up to 2. Quality menu + upgrade. */
+@@ -3764,6 +3770,15 @@ fun PlayerScreen(
+                           laneHdr: Boolean = true, lane4k: Boolean = true): Boolean {
+         swapFail = null
+         val url = c.stream.url ?: return false
++        // TV 0.9.18: never two quiet swaps at once (each one is a second full player). An automatic one waits its turn by
++        // giving up; one you asked for makes the running one stop, then waits for it to let go of its player.
++        if (BuildConfig.IS_TV && swapBusy[0]) {
++            if (!asked) { swLog(true, "$why — not done", url, "another switch is still getting ready"); return false }
++            swapGen[0]++
++            withTimeoutOrNull(5_000) { while (swapBusy[0]) delay(50) }
++            if (swapBusy[0]) { swLog(false, "$why — not done", url, "the earlier switch didn't let go in time"); return false }
++        }
++        val myGen = ++swapGen[0]
+         val name = Public.streamName(c)
+         val startUrl = now?.url
+         val auto = !asked
+@@ -3800,12 +3815,19 @@ fun PlayerScreen(
+         sp.playWhenReady = false
+         sp.prepare()
+         shadow = sp; shadowAlpha = 0f
+-        fun drop() { if (shadow === sp) { shadow = null; shadowAlpha = 0f }; runCatching { sp.release() } }
++        var spGone = false
++        var handed = false
++        fun drop() { if (shadow === sp) { shadow = null; shadowAlpha = 0f }; if (!spGone) { spGone = true; runCatching { sp.release() }; PlayerCount.logRelease("swap player let go") } }
++        // TV 0.9.18: a newer switch you asked for stops this one (it counts as failed).
++        fun superseded() = BuildConfig.IS_TV && swapGen[0] != myGen
+         suspend fun ready(ms: Long): Boolean {
+             val t0 = SystemClock.elapsedRealtime()
+-            while (SystemClock.elapsedRealtime() - t0 < ms) { if (failed) return false; if (sp.playbackState == Player.STATE_READY) return true; delay(100) }
++            while (SystemClock.elapsedRealtime() - t0 < ms) { if (failed || superseded()) return false; if (sp.playbackState == Player.STATE_READY) return true; delay(100) }
+             return false
+         }
++        if (BuildConfig.IS_TV) swapBusy[0] = true
++        // TV 0.9.18: leaving the player (or any error) while the second player gets ready used to leave it open.
++        try {
+         PlayTiming.late("swap: opening $name quietly at ${fmtTime(target)}")
+         if (!ready(25_000)) { swapFail = "open"; PlayTiming.late("swap: $name didn't open in time"); swLog(auto, "$why — failed", url, "not switched: didn't open in 25 s"); drop(); return false }
+         swapOpenMs = maxOf(2_000L, (swapOpenMs + (SystemClock.elapsedRealtime() - tOpen)) / 2)
+@@ -3850,7 +3872,7 @@ fun PlayerScreen(
+         if (heavy) PlayTiming.late("swap: ${vf?.height}p ${vf?.frameRate?.toInt()} fps — freeze fade")
+         // Wait for the picture to reach the second player's frame; aim again if you jumped or paused for long.
+         while (true) {
+-            if (failed) { swLog(auto, "$why — failed", url, "not switched: the copy stopped while waiting for its moment"); drop(); return false }
++            if (failed || superseded()) { swLog(auto, "$why — failed", url, if (failed) "not switched: the copy stopped while waiting for its moment" else "not switched: a newer switch was asked for"); drop(); return false }
+             val n = now ?: run { drop(); return true }
+             if (usingVlc || n.url != startUrl) { drop(); return true }
+             val pos = curPos()
+@@ -3882,7 +3904,9 @@ fun PlayerScreen(
+         known = (known + c).distinctBy { it.stream.url }
+         sp.setSeekParameters(androidx.media3.exoplayer.SeekParameters(300_000L, 0L))
+         player = sp
++        handed = true
+         runCatching { old.release() }
++        if (BuildConfig.IS_TV) PlayerCount.logRelease("old player let go after the switch")
+         ways = waysFor(url, "exo", manifest = mime != null); wayIdx = 0
+         now = Now(url, subsNow, c.stream.name ?: c.addonName, c.addonName)
+         vm.rememberLink(p.key, url, now?.source, now?.addon)
+@@ -3905,7 +3929,15 @@ fun PlayerScreen(
+             PlayTiming.late("swap: moved to the surface view${if (drawn) "" else " (no new frame in 1.5 s)"}")
+         }
+         return true
++        } finally {
++            // TV 0.9.18: never leave the second player open (cancelled, error, or any early way out).
++            if (BuildConfig.IS_TV) { if (!handed) drop(); swapBusy[0] = false }
++        }
+     }
++    /** TV 0.9.18: a quiet swap that lets "leave the player" through (the old runCatching swallowed it and went on). */
++    suspend fun trySwap(block: suspend () -> Boolean): Boolean = try { block() } catch (e: kotlinx.coroutines.CancellationException) {
++        if (BuildConfig.IS_TV) throw e else false
++    } catch (e: Throwable) { false }
+     /** The Upgrade pill goes away when what plays (or is about to) is already as good as the offer. */
+     fun hideOfferIfNotBetter(st: StreamItem?) {
+         val u = upgrade ?: return
+@@ -3921,7 +3953,7 @@ fun PlayerScreen(
+         if (usingVlc || !firstFrame) { switchTo(st, label, why = why, upgrade = upgrade); return }
+         scope.launch {
+             Snack.show("${label ?: "Switching"} · getting it ready")
+-            val ok = runCatching { ottSwapTo(st, asked = true, why = why) }.getOrDefault(false)
++            val ok = trySwap { ottSwapTo(st, asked = true, why = why) }
+             if (ok) label?.let { Snack.show(it) }
+             else if (st.stream.url in hdrBlocked && HdrRule.banned(vm) && upgrade) Snack.show("That copy is HDR — not switched (no HDR is on)")
+             else switchTo(st, label, why = why, upgrade = upgrade)
+@@ -3964,7 +3996,7 @@ fun PlayerScreen(
+             hdrFrom = null
+             if (now?.url == back.stream.url) return@LaunchedEffect
+             PlayTiming.late("HDR off: back to the regular copy")
+-            val ok = runCatching { ottSwapTo(back, asked = true, why = "HDR off") }.getOrDefault(false)
++            val ok = trySwap { ottSwapTo(back, asked = true, why = "HDR off") }
+             if (!ok || now?.url != back.stream.url) switchTo(back, "Regular picture", why = "HDR off")
+             return@LaunchedEffect
+         }
+@@ -4005,7 +4037,7 @@ fun PlayerScreen(
+         }
+         for (c in list) {
+             if (!hdrWant || now?.url != cur.stream.url) return@LaunchedEffect
+-            val ok = runCatching { ottSwapTo(c, asked = false, why = "HDR") }.getOrDefault(false)
++            val ok = trySwap { ottSwapTo(c, asked = false, why = "HDR") }
+             if (ok && now?.url == c.stream.url) {
+                 hdrFrom = cur
+                 byHand = true   // your picture choice: no automatic swap away from it
+@@ -4104,7 +4136,7 @@ fun PlayerScreen(
+                         delay(10_000); continue
+                     }
+                     // Fade only (no reload, no "Resuming"): if it can't be faded, the next copy is tried later.
+-                    val swapped = runCatching { ottSwapTo(c, why = why) }.getOrDefault(false)
++                    val swapped = trySwap { ottSwapTo(c, why = why) }
+                     if (!swapped) failsBy[c.addonName] = (failsBy[c.addonName] ?: 0) + 1
+                 }
+             } finally {
+@@ -4150,7 +4182,7 @@ fun PlayerScreen(
+         for ((c, why) in list) {
+             if (byHand || now?.url != cur.stream.url) break
+             withTimeoutOrNull(30_000) { while (shadow != null) delay(1_000) }   // another fade is running: wait for it
+-            val ok = runCatching { ottSwapTo(c, asked = false, why = "quality lane · $why", laneHdr = hdrOk, lane4k = allow4k) }.getOrDefault(false)
++            val ok = trySwap { ottSwapTo(c, asked = false, why = "quality lane · $why", laneHdr = hdrOk, lane4k = allow4k) }
+             if (ok && now?.url == c.stream.url) {
+                 Snack.show("✨ Better quality found — switched to ${QualityLane.label(c)}")
+                 ActLog.add("SWITCH", "auto · quality lane · $why → ${Public.streamName(c)}")
+@@ -4289,7 +4321,7 @@ fun PlayerScreen(
+                     if (c != null) {
+                         stalls = 0; upAt = t; lastSlowAt = t
+                         ActLog.add("QUALITY", "slow internet, one-quality stream → lighter copy ${Public.streamName(c)} (fade)")
+-                        runCatching { ottSwapTo(c, why = "slow internet → lighter copy") }
++                        trySwap { ottSwapTo(c, why = "slow internet → lighter copy") }
+                     }
+                 }
+             }
+@@ -4908,7 +4940,10 @@ fun PlayerScreen(
+             // TV 0.9.11: only this player's own record (the next episode's player has already started its own).
+             if (PlayTiming.active() && PlayTiming.session == timingId) PlayTiming.finish("left the player before the first picture")
+             player.release()
++            // TV 0.9.18: a second player still getting ready for a switch goes too.
++            if (BuildConfig.IS_TV) shadow?.takeIf { it !== player }?.let { runCatching { it.release() } }
+             vlc?.release()
++            if (BuildConfig.IS_TV) PlayerCount.logRelease("player closed")
+             // Next episode prepared but not played (left the player): free it. (Taken already when it plays next.)
+             nextEpState.value?.let { Preloader.release(it.id) }
+             activity.window.attributes = activity.window.attributes.apply { screenBrightness = -1f }
+@@ -5553,7 +5588,7 @@ fun PlayerScreen(
+                             if (usingVlc) switchTo(u.item, if (u.is4k) "4K" else upTarget ?: "Better quality", why = upWhy, upgrade = true)
+                             else scope.launch {
+                                 upPrep = if (u.is4k) "Getting 4K ready" else upTarget?.let { "Getting $it ready" } ?: "Getting better quality ready"
+-                                val ok = runCatching { ottSwapTo(u.item, asked = true, why = upWhy) }.getOrDefault(false)
++                                val ok = trySwap { ottSwapTo(u.item, asked = true, why = upWhy) }
+                                 upPrep = null
+                                 if (!ok && u.item.stream.url in hdrBlocked && HdrRule.banned(vm)) Snack.show("That copy is HDR — not switched (no HDR is on)")
+                                 else if (!ok) switchTo(u.item, if (u.is4k) "4K" else upTarget ?: "Better quality", why = upWhy, upgrade = true)
+-- 
+2.43.0
+
