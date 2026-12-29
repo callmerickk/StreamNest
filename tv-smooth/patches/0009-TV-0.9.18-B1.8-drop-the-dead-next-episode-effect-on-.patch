@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:30:27 +0000
+Subject: [PATCH] TV 0.9.18 B1.8: drop the dead next-episode effect on TV
+
+---
+ .../app/src/main/java/com/example/streamnest/PlayerScreen.kt | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index ef6e5ca..63902be 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -4886,8 +4886,9 @@ fun PlayerScreen(
+     }
+     // 98 % by default (the old default 95 counts as 98): the skip / next-episode pill shows at the credits anyway.
+     val threshold = (opt("nextThreshold").toIntOrNull()?.let { if (it == 95) 98 else it } ?: 98).coerceIn(50, 100) / 100f
+-    LaunchedEffect(pos, dur) {
+-        // Auto play next is switched off for good (0.9.59): see "episode ended" above.
++    // Auto play next is switched off for good (0.9.59): see "episode ended" above. TV 0.9.18: its dead effect (restarted
++    // twice a second with the position) is gone; the phone keeps it as it was.
++    if (!BuildConfig.IS_TV) LaunchedEffect(pos, dur) {
+         if (false && !autoNextDone && nextEp != null && dur > 60_000 && pos >= dur * threshold) { autoNextDone = true; playNext() }
+     }
+ 
+-- 
+2.43.0
+
