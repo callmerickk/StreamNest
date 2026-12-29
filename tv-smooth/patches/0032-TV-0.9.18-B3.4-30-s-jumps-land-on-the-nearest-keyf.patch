@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:42:58 +0000
+Subject: [PATCH] TV 0.9.18 B3.4: 30 s jumps land on the nearest keyframe
+ within 3 s
+
+---
+ .../app/src/main/java/com/example/streamnest/PlayerScreen.kt  | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 7fca999..8cf8078 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -4490,7 +4490,11 @@ fun PlayerScreen(
+         if (!BuildConfig.IS_TV) { seekBy(if (forward) 10_000 else -10_000); hintSeek(if (forward) 10 else -10); return }
+         val d = curDur()
+         if (d <= 0L) return
++        // TV 0.9.18: a 30 s jump lands on the nearest keyframe within 3 s of the target (no decoding up to the exact frame,
++        // so it is quicker on the stick); the usual rule is back for every other seek.
++        if (!usingVlc) runCatching { player.setSeekParameters(androidx.media3.exoplayer.SeekParameters(3_000_000L, 3_000_000L)) }
+         seekAbs((curPos() + if (forward) 30_000L else -30_000L).coerceIn(0L, d))
++        if (!usingVlc) runCatching { player.setSeekParameters(androidx.media3.exoplayer.SeekParameters(300_000L, 0L)) }
+         val b = bubble
+         bubble = if (b != null && b.first == forward) forward to (b.second + 30) else forward to 30
+         bubbleTick++
+-- 
+2.43.0
+
