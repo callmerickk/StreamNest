@@ -1,0 +1,44 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:40:58 +0000
+Subject: [PATCH] TV 0.9.18 B3.5a: the cloud is told only after the place is on
+ storage
+
+---
+ .../src/main/java/com/example/streamnest/AppViewModel.kt    | 6 ++++--
+ 1 file changed, 4 insertions(+), 2 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/AppViewModel.kt b/StreamNest/app/src/main/java/com/example/streamnest/AppViewModel.kt
+index abc4d8a..131ed89 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/AppViewModel.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/AppViewModel.kt
+@@ -520,6 +520,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app), CloudHost {
+     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+     private val tvSaveLane = Dispatchers.Default.limitedParallelism(1)
+     private fun tvSave(block: () -> Unit) { viewModelScope.launch(tvSaveLane) { runCatching(block) } }
++    /** Runs [block] on the main thread once the writes queued before it are on storage (the cloud reads them from there). */
++    private fun tvAfterSaves(block: () -> Unit) { viewModelScope.launch(tvSaveLane) { withContext(Dispatchers.Main) { runCatching(block) } } }
+ 
+     fun saveProgress(p0: Progress) {
+         val p = if (Feature.smallSync) p0.copy(updated = Cloud.placeAt(current.value?.id, placeOf(p0.key))) else p0
+@@ -532,7 +534,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app), CloudHost {
+             epProgress.value = if (m.size > 300) m.entries.sortedByDescending { it.value.updated }.take(300).associate { it.key to it.value } else m
+             if (BuildConfig.IS_TV) { val snap = epProgress.value; tvSave { lib.edit().putString("eprog", Api.json.encodeToString(snap)).apply() } }
+             else lib.edit().putString("eprog", Api.json.encodeToString(epProgress.value)).apply()
+-            if (!Feature.smallSync) markCur("eprog")
++            if (!Feature.smallSync) { if (BuildConfig.IS_TV) tvAfterSaves { markCur("eprog") } else markCur("eprog") }
+         }
+         // One entry per series (the latest episode). A finished EPISODE stays (at 100%) so Continue Watching can offer
+         // the next one / say when it airs; a finished movie leaves the row.
+@@ -556,7 +558,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app), CloudHost {
+         }
+         ed.apply()
+         // smallSync: this title's line goes at once; the full lists only when it leaves the row (or the player closes).
+-        if (!Feature.smallSync || (done && !series)) markCur("prog")
++        if (!Feature.smallSync || (done && !series)) { if (BuildConfig.IS_TV) tvAfterSaves { markCur("prog") } else markCur("prog") }
+         if (Feature.smallSync && !(done && !series)) Cloud.place(current.value?.id, if (done) p.copy(positionMs = p.durationMs) else p)
+         if (done && series && !BuildConfig.IS_TV) viewModelScope.launch { runCatching { sweepFinished() } }
+     }
+-- 
+2.43.0
+
