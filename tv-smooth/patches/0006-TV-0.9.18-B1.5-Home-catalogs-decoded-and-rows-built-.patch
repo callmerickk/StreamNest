@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:30:03 +0000
+Subject: [PATCH] TV 0.9.18 B1.5: Home catalogs decoded and rows built off the
+ main thread (TV)
+
+---
+ .../src/main/java/com/example/streamnest/AppViewModel.kt  | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/AppViewModel.kt b/StreamNest/app/src/main/java/com/example/streamnest/AppViewModel.kt
+index 92296cc..f477629 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/AppViewModel.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/AppViewModel.kt
+@@ -961,7 +961,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app), CloudHost {
+                                     // take it when they don't say themselves.
+                                     val cu = "${a.baseUrl}/catalog/${c.type}/${enc(c.id)}.json"
+                                     val bundle: Map<String, String> = if (bundleSkip(cu)) emptyMap() else bundleJob.await()
+-                                    val items = (bundle[cu]?.let { t -> runCatching { Api.json.decodeFromString<CatalogResponse>(t) }.getOrNull() }
++                                    // TV 0.9.18: the bundle's catalogs are decoded off the main thread (as Api.fetch already did).
++                                    val items = (bundle[cu]?.let { t -> if (BuildConfig.IS_TV) withContext(Dispatchers.Default) { runCatching { Api.json.decodeFromString<CatalogResponse>(t) }.getOrNull() }
++                                        else runCatching { Api.json.decodeFromString<CatalogResponse>(t) }.getOrNull() }
+                                         ?: gate.withPermit { Api.fetch<CatalogResponse>(cu) }).metas
+                                         .map { m -> if (m.posterShape == null && c.posterShape != null) m.copy(posterShape = c.posterShape) else m }
+                                     Shelf("${c.name ?: c.id} ${typeLabel(c.type)}", items, src = "${a.baseUrl}/catalog/${c.type}/${enc(c.id)}.json")
+@@ -986,8 +988,10 @@ class AppViewModel(app: Application) : AndroidViewModel(app), CloudHost {
+             // 0.8: Home is managed by the developer. When a layout is published, every other account shows only those rows
+             // (its own catalogue addons no longer add rows); the developer still sees everything.
+             val own = if (pushed.isNotEmpty() && !Public.dev) emptyList() else result.filterNotNull()
+-            shelves.value = (pushed + own.filter { it.src == null || it.src !in pushedSrc }).let { l -> if (svc.isEmpty()) l else l.take(3) + svc + l.drop(3) }
++            fun buildRows() = (pushed + own.filter { it.src == null || it.src !in pushedSrc }).let { l -> if (svc.isEmpty()) l else l.take(3) + svc + l.drop(3) }
+                 .filter { it.items.isNotEmpty() }.map { s -> s.copy(items = s.items.filter { !isErrorCard(it) }.map { posterFromPattern(it) }.distinctBy { it.type + it.id }) }
++            // TV 0.9.18: the rows are built off the main thread, then published in one go.
++            shelves.value = if (BuildConfig.IS_TV) withContext(Dispatchers.Default) { buildRows() } else buildRows()
+             loading.value = false
+             // Films only in cinemas / not out yet: checked right away (while "Who's watching?" is up), so Home never
+             // shows them and never removes them in front of you.
+-- 
+2.43.0
+
