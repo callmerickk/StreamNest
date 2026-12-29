@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:59:45 +0000
+Subject: [PATCH] TV 0.9.18 Firebase: the reconnect wait resets only after a
+ link that lasted a minute
+
+---
+ StreamNest/app/src/main/java/com/example/streamnest/Cloud.kt | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/Cloud.kt b/StreamNest/app/src/main/java/com/example/streamnest/Cloud.kt
+index b91ad62..a4ba590 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/Cloud.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/Cloud.kt
+@@ -631,7 +631,7 @@ object Cloud {
+                             line.startsWith("data:") -> {
+                                 val data = line.substringAfter(':').trim()
+                                 when (event) {
+-                                    "put", "patch" -> { stage = "event $event"; handleEvent(event, data); events++; stage = "open"; backoff = 2000L }
++                                    "put", "patch" -> { stage = "event $event"; handleEvent(event, data); events++; stage = "open"; if (!BuildConfig.IS_TV) backoff = 2000L }
+                                     "cancel" -> return@use "denied"
+                                     "auth_revoked" -> return@use "reauth"
+                                 }
+@@ -646,6 +646,9 @@ object Cloud {
+             }
+             liveCall = null
+             if (BuildConfig.IS_TV && kotlin.coroutines.coroutineContext[Job]?.isActive == false) return   // closed on purpose (background)
++            // TV 0.9.18: each reconnect downloads the whole account, so the wait only starts small again after a link that
++            // lasted a minute (a link that kept dropping reconnected every 2 s).
++            if (BuildConfig.IS_TV && System.currentTimeMillis() - t0 >= 60_000) backoff = 2000L
+             when (result) {
+                 "reauth" -> tokenLock.withLock { idExp = 0L }
+                 "denied" -> {
+-- 
+2.43.0
+
