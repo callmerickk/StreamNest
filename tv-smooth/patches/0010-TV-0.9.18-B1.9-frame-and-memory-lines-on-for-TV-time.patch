@@ -1,0 +1,101 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:30:58 +0000
+Subject: [PATCH] TV 0.9.18 B1.9: frame and memory lines on for TV;
+ time-to-Home line
+
+---
+ .../main/java/com/example/streamnest/MemWatch.kt  |  5 +++--
+ .../java/com/example/streamnest/PlayerScreen.kt   |  4 ++--
+ .../src/main/java/com/example/streamnest/TvApp.kt | 15 ++++++++++++++-
+ 3 files changed, 19 insertions(+), 5 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/MemWatch.kt b/StreamNest/app/src/main/java/com/example/streamnest/MemWatch.kt
+index a357321..169f8b8 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/MemWatch.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/MemWatch.kt
+@@ -82,7 +82,8 @@ object FrameStats {
+ 
+     /** Called from each new activity (a recreated one gets its own listener). */
+     fun attach(a: android.app.Activity) {
+-        if (BuildConfig.IS_TV || android.os.Build.VERSION.SDK_INT < 24 || win?.get() === a.window) return
++        // TV 0.9.18: on for the TV app too (a line per screen proves what got smoother).
++        if (android.os.Build.VERSION.SDK_INT < 24 || win?.get() === a.window) return
+         val w = a.window
+         win = java.lang.ref.WeakReference(w)
+         attached = true
+@@ -106,7 +107,7 @@ object FrameStats {
+     }
+ 
+     fun onScreen(next: String) {
+-        if (BuildConfig.IS_TV || !attached) return
++        if (!attached) return
+         val f = frames.getAndSet(0); val l = late.getAndSet(0); val sum = workNs.getAndSet(0); val worst = worstNs.getAndSet(0)
+         if (f >= 30) ActLog.add("APP", "frames · $screen · $f drawn · $l late (${"%.1f".format(l * 100f / f)} %) · ${Math.round(1e9 / intervalNs)} Hz · " +
+             "avg ${"%.1f".format(sum / f / 1e6)} ms · worst ${worst / 1_000_000} ms")
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 63902be..8be3916 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -1819,8 +1819,9 @@ fun PlayerScreen(
+     // from that source is used for this title.
+     // 0.9.76 (Xstream 0.8.17): memory every 5 s for the first 30 s of each video (phones), and every minute after: above
+     // 85 % the picture memory is let go.
++    // TV 0.9.18: the same memory lines on TV (they prove what the TV changes saved).
+     LaunchedEffect(now?.url) {
+-        if (now == null || BuildConfig.IS_TV) return@LaunchedEffect
++        if (now == null) return@LaunchedEffect
+         val rt = Runtime.getRuntime()
+         for (k in 1..6) {
+             delay(5_000)
+@@ -1831,7 +1832,6 @@ fun PlayerScreen(
+         }
+     }
+     LaunchedEffect(Unit) {
+-        if (BuildConfig.IS_TV) return@LaunchedEffect
+         val rt = Runtime.getRuntime()
+         while (isActive) {
+             delay(60_000)
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvApp.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvApp.kt
+index cfff0d8..627585f 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvApp.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvApp.kt
+@@ -58,6 +58,7 @@ import androidx.compose.ui.input.key.type
+ import androidx.compose.ui.text.font.FontWeight
+ import androidx.compose.ui.text.style.TextAlign
+ import androidx.compose.ui.text.style.TextOverflow
++import kotlinx.coroutines.flow.first
+ import androidx.compose.ui.unit.dp
+ import androidx.compose.ui.unit.sp
+ import androidx.lifecycle.compose.collectAsStateWithLifecycle
+@@ -104,7 +105,7 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+         val pre = if (BuildConfig.IS_TV) "TV " else "Big "
+         ActLog.screen = if (profile == null) pre + "Who's watching" else pre + (top?.let { it::class.simpleName } ?: tab.name)
+         ActLog.add("SCREEN", ActLog.screen + (top?.let { " · " + it.toString().take(80) } ?: ""))
+-        if (BuildConfig.IS_TV) TvSmall.lastScreen = ActLog.screen
++        if (BuildConfig.IS_TV) { TvSmall.lastScreen = ActLog.screen; FrameStats.onScreen(ActLog.screen) }
+         else {
+             MemWatch.currentId = (top as? TvRoute.Detail)?.meta?.id ?: (top as? TvRoute.Player)?.p?.key
+             MemWatch.onScreen(vm.appContext, ActLog.screen); FrameStats.onScreen(ActLog.screen)
+@@ -149,6 +150,18 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+             ActLog.add("APP", "memory · ${TvSmall.mem(ctx)}")
+         }
+     }
++    // TV 0.9.18: time from the app's start to Home with its rows on screen (once per start), for before/after logs.
++    if (BuildConfig.IS_TV) LaunchedEffect(Unit) {
++        val t0 = TvSmall.startedAt.takeIf { it > 0 } ?: return@LaunchedEffect
++        val rows = kotlinx.coroutines.withTimeoutOrNull(180_000) {
++            androidx.compose.runtime.snapshotFlow { profile != null && stack.isEmpty() && tab == TvTab.Home }.first { it }
++            val pickedAt = android.os.SystemClock.elapsedRealtime()
++            vm.shelves.first { it.isNotEmpty() }
++            pickedAt
++        } ?: return@LaunchedEffect
++        val now = android.os.SystemClock.elapsedRealtime()
++        ActLog.add("APP", "time to Home · ${now - t0} ms since start · rows ${now - rows} ms after the profile · ${TvSmall.mem(ctx)}")
++    }
+     // TV 0.8.7: 4K HDHUB starts in the background 15 s after a profile opens (it often needs 12+ s to load).
+     LaunchedEffect(profile?.id) {
+         if (profile == null || !BuildConfig.IS_TV) return@LaunchedEffect // 0.9.5: TV only
+-- 
+2.43.0
+
