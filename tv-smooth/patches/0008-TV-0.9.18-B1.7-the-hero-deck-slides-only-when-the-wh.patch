@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:30:19 +0000
+Subject: [PATCH] TV 0.9.18 B1.7: the hero deck slides only when the whole
+ remote is quiet and the app is on screen
+
+---
+ StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
+index 5de339f..8575348 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
+@@ -524,7 +524,9 @@ private fun TvHeroDeck(
+                 // TV 0.9.4: Live / Curve slide on every 4 s (a smooth glide); Sliding keeps 8 s.
+                 // TV 0.9.6: Live / Curve every 6.5 s (4 s was too much work for the TV stick).
+                 delay(if (wide) 6500 else 8000)
+-                val idle = System.currentTimeMillis() - lastKey[0] > (if (wide) 6000 else 7500)
++                val idle = System.currentTimeMillis() - lastKey[0] > (if (wide) 6000 else 7500) &&
++                    // TV 0.9.18: also quiet everywhere else (it slid while you moved along the rows below) and on screen.
++                    (!BuildConfig.IS_TV || (android.os.SystemClock.elapsedRealtime() - TvIdle.lastKeyAt > (if (wide) 6000 else 7500) && AppFront.on.value))
+                 if (idle && trailerId == null && listState.firstVisibleItemIndex == 0) {
+                     // TV 0.9.14: the next card's picture is loaded first and the card only slides once it's there (it used to
+                     // slide in empty and the picture popped in afterwards).
+-- 
+2.43.0
+
