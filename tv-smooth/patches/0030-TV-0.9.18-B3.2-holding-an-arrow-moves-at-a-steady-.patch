@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:42:27 +0000
+Subject: [PATCH] TV 0.9.18 B3.2: holding an arrow moves at a steady pace
+ outside the player
+
+---
+ .../main/java/com/example/streamnest/MainActivity.kt | 12 ++++++++++++
+ 1 file changed, 12 insertions(+)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/MainActivity.kt b/StreamNest/app/src/main/java/com/example/streamnest/MainActivity.kt
+index 5e1a3e5..7ff4aee 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/MainActivity.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/MainActivity.kt
+@@ -163,10 +163,22 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
+         if (!BuildConfig.IS_TV && BigScreen.on && event.keyCode == android.view.KeyEvent.KEYCODE_ESCAPE)
+             return super.dispatchKeyEvent(android.view.KeyEvent(event.downTime, event.eventTime, event.action, android.view.KeyEvent.KEYCODE_BACK,
+                 event.repeatCount, event.metaState, event.deviceId, event.scanCode, event.flags, event.source))
++        // TV 0.9.18: holding an arrow moves at a steady pace (about 8 steps a second on a weak box, 12 elsewhere) instead of
++        // the remote's own repeat speed, which outran the drawing and made the rows jump and stutter. Not in the player
++        // (holding ◀ ▶ there seeks).
++        if (BuildConfig.IS_TV && event.action == android.view.KeyEvent.ACTION_DOWN && event.repeatCount > 0 && TvSmall.lastScreen != "TV Player" &&
++            event.keyCode in TV_ARROWS) {
++            val t = android.os.SystemClock.uptimeMillis()
++            if (t - lastRepeatAt < (if (TvSmall.weak) 125L else 85L)) return true
++            lastRepeatAt = t
++        }
+         val r = super.dispatchKeyEvent(event)
+         runCatching { ActLog.onKey(window.decorView, event) }
+         return r
+     }
++    private var lastRepeatAt = 0L
++    private val TV_ARROWS = intArrayOf(android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_DPAD_DOWN,
++        android.view.KeyEvent.KEYCODE_DPAD_LEFT, android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+ 
+     override fun onPause() { super.onPause(); ActLog.add("APP", "to background"); if (BuildConfig.IS_TV) TvSmall.front(this, false) }
+ 
+-- 
+2.43.0
+
