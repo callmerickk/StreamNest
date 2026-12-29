@@ -1,0 +1,36 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:37:19 +0000
+Subject: [PATCH] TV 0.9.18 B2.7: weak boxes download ~12 pictures and decode 2
+ at a time
+
+---
+ .../app/src/main/java/com/example/streamnest/MainActivity.kt | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/MainActivity.kt b/StreamNest/app/src/main/java/com/example/streamnest/MainActivity.kt
+index dbb8ff4..0f69536 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/MainActivity.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/MainActivity.kt
+@@ -53,6 +53,8 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
+                 .memoryCache { coil.memory.MemoryCache.Builder(this).maxSizePercent(if (BuildConfig.IS_TV && TvSmall.on(this)) 0.12 else 0.25).build() }
+                 .diskCache { coil.disk.DiskCache.Builder().directory(cacheDir.resolve("posters")).maxSizeBytes(400L * 1024 * 1024).build() }
+                 .respectCacheHeaders(false)
++                // TV 0.9.18: a weak box decodes 2 pictures at a time (each decode is a burst of memory on a 1 GB stick).
++                .apply { if (TvSmall.weak) bitmapFactoryMaxParallelism(2) }
+                 .build()
+         )
+         // 0.9.7 (smartCache): the Glass backdrop to app storage + the video-cache keeper (before anything reads them).
+@@ -274,7 +276,8 @@ object Posters {
+     fun client(): okhttp3.OkHttpClient = c ?: okhttp3.OkHttpClient.Builder()
+         .connectTimeout(10, java.util.concurrent.TimeUnit.SECONDS).readTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+         .connectionPool(okhttp3.ConnectionPool(12, 5, java.util.concurrent.TimeUnit.MINUTES))
+-        .dispatcher(okhttp3.Dispatcher().apply { maxRequests = 48; maxRequestsPerHost = 16 })
++        // TV 0.9.18: a weak box downloads about 12 pictures at a time (48 at once filled its memory and network).
++        .dispatcher(okhttp3.Dispatcher().apply { if (TvSmall.weak) { maxRequests = 12; maxRequestsPerHost = 6 } else { maxRequests = 48; maxRequestsPerHost = 16 } })
+         .dns(Api.http.dns)
+         .build().also { c = it }
+ 
+-- 
+2.43.0
+
