@@ -1,0 +1,93 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:37:11 +0000
+Subject: [PATCH] TV 0.9.18 B2.6 + B2.10: only the focused poster and its
+ neighbours load the wide picture; the opening card's width is read in layout
+ (no recompose per frame)
+
+---
+ .../java/com/example/streamnest/TvHome.kt     | 32 +++++++++++++++----
+ 1 file changed, 25 insertions(+), 7 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
+index 65f965b..61125cf 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
+@@ -86,6 +86,8 @@ import androidx.compose.ui.input.key.key
+ import androidx.compose.ui.input.key.onPreviewKeyEvent
+ import androidx.compose.ui.input.key.type
+ import androidx.compose.ui.layout.ContentScale
++import androidx.compose.ui.layout.layout
++import kotlinx.coroutines.flow.first
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.platform.LocalDensity
+ import androidx.compose.ui.text.font.FontWeight
+@@ -116,6 +118,9 @@ class TvHomeState {
+     var focusIndex: Int = 0
+     /** Bumped by TvApp when the sidebar closes without a known item to return to: Home puts focus back itself. */
+     val refocus: MutableIntState = mutableIntStateOf(0)
++    /** TV 0.9.18: the focused card (row key + index) as state, read only by effects (never by composition). */
++    val hotRow = androidx.compose.runtime.mutableStateOf<String?>(null)
++    val hotIdx: MutableIntState = mutableIntStateOf(-1)
+ }
+ 
+ private data class TvDeckEntry(val meta: Meta, val catalog: String)
+@@ -361,7 +366,7 @@ fun TvHomeScreen(
+                     when (s) { is TvHomeSec.Cw -> "cw"; is TvHomeSec.Col -> "col"; is TvHomeSec.Metas -> "row" }
+                 }) { ord, s ->
+                     val rIdx = if (s.key == restoreRow) restoreIdx else if (restoreRow == null && ord == 0 && deck.isEmpty()) 0 else -1
+-                    val itemFocus: (Int) -> Unit = { i -> state.focusRow = s.key; state.focusIndex = i }
++                    val itemFocus: (Int) -> Unit = { i -> state.focusRow = s.key; state.focusIndex = i; if (BuildConfig.IS_TV) { state.hotRow.value = s.key; state.hotIdx.intValue = i } }
+                     when (s) {
+                         is TvHomeSec.Cw -> TvRow(
+                             s.items, key = { it.key }, title = continueTitle, state = state.row(s.key), spacing = 16.dp,
+@@ -393,7 +398,8 @@ fun TvHomeScreen(
+                                     TvTallPosterCard(m, mod.tvLongPress { metaMenu = m }) { onOpen(m) }
+                                 }
+                                 else if (wide) TvPosterCard(m, mod.tvLongPress { metaMenu = m }, 200.dp, 112.dp) { onOpen(m) }
+-                                else TvExpandCard(m, mod.tvLongPress { metaMenu = m }, onFocus = { f -> if (f) { trailerFor.value = m; bgImage.value = null } }) { onOpen(m) }
++                                else TvExpandCard(m, mod.tvLongPress { metaMenu = m }, onFocus = { f -> if (f) { trailerFor.value = m; bgImage.value = null } },
++                                    nearFocus = if (BuildConfig.IS_TV) ({ state.hotRow.value == s.key && kotlin.math.abs(state.hotIdx.intValue - idx) <= 1 }) else null) { onOpen(m) }
+                             }
+                         }
+                     }
+@@ -946,19 +952,31 @@ fun CwBadgeView(b: CwBadge, modifier: Modifier = Modifier, small: Boolean = fals
+  * title, info line and two lines of story (the addon's own poster art is shown untouched while not focused).
+  */
+ @Composable
+-fun TvExpandCard(m: Meta, modifier: Modifier = Modifier, onFocus: (Boolean) -> Unit = {}, onClick: () -> Unit) {
++fun TvExpandCard(m: Meta, modifier: Modifier = Modifier, onFocus: (Boolean) -> Unit = {}, nearFocus: (() -> Boolean)? = null, onClick: () -> Unit) {
+     var focused by remember { mutableStateOf(false) }
+-    val w by androidx.compose.animation.core.animateDpAsState(if (focused) 360.dp else 120.dp, tween(200), label = "expand")
++    val wAnim = androidx.compose.animation.core.animateDpAsState(if (focused) 360.dp else 120.dp, tween(200), label = "expand")
+     val shape = remember { RoundedCornerShape(10.dp) }
+     val posterReq = tvImage(m.poster ?: backdropOf(m), 120.dp, 180.dp)
+     val wideReq = tvImage(backdropOf(m) ?: m.poster, 360.dp, 180.dp)
+     // TV 0.8.3: the wide picture is loaded ahead (while the card sits in the row), so opening the card never waits for
+     // it; the words appear once the card has finished opening (nothing heavy is laid out while it grows).
+     val ctx = LocalContext.current
+-    LaunchedEffect(wideReq) { if (wideReq != null) { delay(400); runCatching { ctx.imageLoader.enqueue(wideReq) } } }
+-    val open = focused && w >= 350.dp
++    // TV 0.9.18: only the focused card and its two neighbours load their wide picture ahead (every poster in every row did).
++    LaunchedEffect(wideReq) {
++        if (wideReq == null) return@LaunchedEffect
++        if (nearFocus != null) androidx.compose.runtime.snapshotFlow { nearFocus() }.first { it }
++        delay(if (nearFocus != null) 150 else 400); runCatching { ctx.imageLoader.enqueue(wideReq) }
++    }
++    // TV 0.9.18: the growing width is read while laying out (not composing), so opening a card doesn't recompose it every
++    // frame; "open" changes once. The phone (big-screen mode) keeps reading it in composition as before.
++    val open by remember { androidx.compose.runtime.derivedStateOf { focused && wAnim.value >= 350.dp } }
++    val sizeMod = if (BuildConfig.IS_TV) Modifier.layout { measurable, _ ->
++        val wPx = wAnim.value.roundToPx()
++        val pl = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(wPx, 180.dp.roundToPx()))
++        layout(pl.width, pl.height) { pl.place(0, 0) }
++    } else Modifier.size(wAnim.value, 180.dp)
+     Box(
+-        modifier.size(w, 180.dp)
++        modifier.then(sizeMod)
+             .tvCard(10.dp, scale = 1f, onFocus = { f -> focused = f; onFocus(f) }, onClick = onClick)
+             .clip(shape).background(Surface1),
+     ) {
+-- 
+2.43.0
+
