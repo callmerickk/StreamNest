@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:32:09 +0000
+Subject: [PATCH] TV 0.9.18: TV versionCode 75 / TV 0.9.18 (phone 91 / 0.9.81
+ unchanged); emuX86 for the CI emulator
+
+---
+ StreamNest/app/build.gradle.kts | 7 ++++---
+ 1 file changed, 4 insertions(+), 3 deletions(-)
+
+diff --git a/StreamNest/app/build.gradle.kts b/StreamNest/app/build.gradle.kts
+index da2d8a1..a51e44b 100644
+--- a/StreamNest/app/build.gradle.kts
++++ b/StreamNest/app/build.gradle.kts
+@@ -75,8 +75,8 @@ android {
+         create("tv") {
+             dimension = "device"
+             applicationIdSuffix = ".tv"
+-            versionCode = 74
+-            versionName = "TV 0.9.17"
++            versionCode = 75
++            versionName = "TV 0.9.18"
+             buildConfigField("boolean", "IS_TV", "true")
+             buildConfigField("boolean", "HAS_LIVE", "false")
+             buildConfigField("boolean", "HAS_MUSIC", "false")
+@@ -85,7 +85,8 @@ android {
+             buildConfigField("boolean", "SLIM_LIBS", "false")
+             resValue("string", "app_name", brand.getValue("BRAND_NAME") + " TV")
+             // Fire TV Sticks run 32-bit Android; 32-bit ARM also runs on every 64-bit TV box.
+-            ndk { abiFilters += listOf("armeabi-v7a") + (if (project.hasProperty("smokeX86")) listOf("x86_64") else emptyList()) }
++            ndk { abiFilters += listOf("armeabi-v7a") + (if (project.hasProperty("smokeX86")) listOf("x86_64") else emptyList()) +
++                (if (project.hasProperty("emuX86")) listOf("x86") else emptyList()) }   // TV 0.9.18: Android 9 / 1 GB emulator check (CI only)
+         }
+     }
+     // One fixed key for every build, so new APKs install over the old app without uninstalling.
+-- 
+2.43.0
+
