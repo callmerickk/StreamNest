@@ -1,0 +1,28 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:39:24 +0000
+Subject: [PATCH] TV 0.9.18 B2.11: subtitle files attached to the player are
+ capped on TV too (full list stays in the panel)
+
+---
+ .../app/src/main/java/com/example/streamnest/PlayerScreen.kt  | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 249e367..da9cbab 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -401,7 +401,9 @@ object SubCap {
+     }
+     fun pick(subs: List<Subtitle>): List<Subtitle> {
+         val ok = subs.filter { it.url.isNotBlank() }
+-        if (BuildConfig.IS_TV || ok.size <= 6) { lastKept = ok.size; lastDropped = 0; return ok }
++        // TV 0.9.18: the TV caps them too (a title with 60 subtitle files attached them all to the player); the full list stays
++        // in the Subtitles panel, and one picked from there is loaded on its own.
++        if (ok.size <= 6) { lastKept = ok.size; lastDropped = 0; return ok }
+         val want = langs.mapNotNull { key(it) }.toSet()
+         val per = HashMap<String, Int>()
+         val out = ok.filter { s -> val k = key(s.lang) ?: return@filter false; if (k !in want) return@filter false
+-- 
+2.43.0
+
