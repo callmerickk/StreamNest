@@ -1,0 +1,72 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:36:34 +0000
+Subject: [PATCH] TV 0.9.18 B2.5: Home rows rebuilt off the main thread when
+ films are hidden (first build unchanged)
+
+---
+ .../java/com/example/streamnest/TvHome.kt     | 42 ++++++++++++++-----
+ 1 file changed, 31 insertions(+), 11 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
+index 9f4e9ea..65f965b 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
+@@ -171,19 +171,22 @@ fun TvHomeScreen(
+         val h = hindiM.orEmpty() + hindiS.orEmpty()
+         if (h.isNotEmpty()) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { CinemaOnly.check(vm, h) } }
+     }
+-    val shelves = remember(allShelves, rowsOrder, rowsHidden, cinemaHidden, adultIds, adultOk, hindiM, hindiS) {
+-        val hidden = rowsHidden.split("|").toSet()
++    val shelves = if (!BuildConfig.IS_TV) remember(allShelves, rowsOrder, rowsHidden, cinemaHidden, adultIds, adultOk, hindiM, hindiS) {
+         val hide = HomeFreeze.hidden(cinemaHidden) + (if (adultOk) emptySet() else adultIds)
+-        fun ok(m: Meta) = m.id.substringBefore(":") !in hide
+-        arrangeShelves(allShelves, rowsOrder).filter { it.title !in hidden && it.items.isNotEmpty() }.mapIndexed { i, sh ->
+-            var items = sh.items.distinctBy { it.type + it.id }.filter(::ok).shuffled(java.util.Random(HomeShuffle.seed xor sh.title.hashCode().toLong()))
+-            if (i < 2) {
+-                val kind = if (items.count { it.type == "series" } > items.size / 2) "series" else "movie"
+-                val h = (if (kind == "series") hindiS else hindiM).orEmpty()
+-                items = HindiTrending.mix(items, h).filter(::ok).distinctBy { it.type + it.id }.take(10)
++        tvBuildShelves(allShelves, rowsOrder, rowsHidden, hide, hindiM, hindiS)
++    } else {
++        // TV 0.9.18: each film found to be only in cinemas rebuilt every row on the main thread. The first build is done
++        // as before (Home's first frame is unchanged); later ones are built off the main thread and published in one go.
++        val hide = remember(cinemaHidden, adultIds, adultOk) { HomeFreeze.hidden(cinemaHidden) + (if (adultOk) emptySet() else adultIds) }
++        val built = remember { mutableStateOf(tvBuildShelves(allShelves, rowsOrder, rowsHidden, hide, hindiM, hindiS)) }
++        LaunchedEffect(allShelves, rowsOrder, rowsHidden, hide, hindiM, hindiS) {
++            val old = built.value
++            val fresh = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
++                tvBuildShelves(allShelves, rowsOrder, rowsHidden, hide, hindiM, hindiS).takeIf { it != old }
+             }
+-            sh.copy(items = items)
+-        }.filter { it.items.isNotEmpty() }
++            if (fresh != null) built.value = fresh
++        }
++        built.value
+     }
+     val showHero = isOn(t("showHero"))
+     // TV 0.9.0: Home style (Settings › Look): sliding (the card deck) / live / curve.
+@@ -1219,3 +1222,20 @@ fun TvCwOptions(p: Progress, onDetails: () -> Unit, onManual: () -> Unit, onFrom
+ }
+ 
+ private val CurveEdgeShade = Brush.horizontalGradient(0f to Color(0x59000000), 0.22f to Color.Transparent, 0.78f to Color.Transparent, 1f to Color(0x59000000))
++
++/** TV 0.9.18: Home's rows (order, hidden rows, cinema-only / adult titles left out, the shuffle, Trending mixed in). Pure,
++ *  so the TV can build it off the main thread. Same steps as before 0.9.18. */
++internal fun tvBuildShelves(allShelves: List<Shelf>, rowsOrder: String, rowsHidden: String, hide: Set<String>,
++                            hindiM: List<Meta>?, hindiS: List<Meta>?): List<Shelf> {
++    val hidden = rowsHidden.split("|").toSet()
++    fun ok(m: Meta) = m.id.substringBefore(":") !in hide
++    return arrangeShelves(allShelves, rowsOrder).filter { it.title !in hidden && it.items.isNotEmpty() }.mapIndexed { i, sh ->
++        var items = sh.items.distinctBy { it.type + it.id }.filter(::ok).shuffled(java.util.Random(HomeShuffle.seed xor sh.title.hashCode().toLong()))
++        if (i < 2) {
++            val kind = if (items.count { it.type == "series" } > items.size / 2) "series" else "movie"
++            val h = (if (kind == "series") hindiS else hindiM).orEmpty()
++            items = HindiTrending.mix(items, h).filter(::ok).distinctBy { it.type + it.id }.take(10)
++        }
++        sh.copy(items = items)
++    }.filter { it.items.isNotEmpty() }
++}
+-- 
+2.43.0
+
