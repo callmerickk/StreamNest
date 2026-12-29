@@ -1,0 +1,105 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:39:17 +0000
+Subject: [PATCH] TV 0.9.18 B2.9: the player screen reads the position through
+ derived yes/no states on TV (no whole-screen recompose every 500 ms)
+
+---
+ .../com/example/streamnest/PlayerScreen.kt    | 28 ++++++++++++-------
+ 1 file changed, 18 insertions(+), 10 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 4de6477..249e367 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -426,6 +426,12 @@ object HiddenCap {
+ 
+ /** 0.9.76 (Xstream 0.8.12): players that are alive — a hidden player gets a smaller buffer, and no hidden one is made
+  *  when the app's memory is above 70 %. */
++/** TV 0.9.18: a yes/no worked out from the play position. On TV it is a derived state, so the composable reading it
++ *  recomposes only when the answer changes (not every 500 ms with the position); the phone reads it directly as before. */
++@Composable
++private inline fun tvRead(vararg keys: Any?, crossinline calc: () -> Boolean): Boolean =
++    if (BuildConfig.IS_TV) remember(*keys) { androidx.compose.runtime.derivedStateOf { calc() } }.value else calc()
++
+ object PlayerCount {
+     private val set = java.util.Collections.newSetFromMap(java.util.WeakHashMap<ExoPlayer, Boolean>())
+     fun add(p: ExoPlayer) { synchronized(set) { set += p } }
+@@ -3692,7 +3698,7 @@ fun PlayerScreen(
+     // From about 93 % the next episode is opened in the background up to its first picture, so picking it (or the end
+     // of this one) starts it at once.
+     var nextPrepped by remember { mutableStateOf(false) }
+-    LaunchedEffect(dur > 0 && pos >= dur * 0.93) {
++    LaunchedEffect(tvRead { dur > 0 && pos >= dur * 0.93 }) {
+         val ep = nextEp ?: return@LaunchedEffect
+         if (nextPrepped || BuildConfig.IS_TV || type != "series" || dur <= 60_000 || pos < dur * 0.93 || wnLoad != null) return@LaunchedEffect
+         nextPrepped = true
+@@ -4819,7 +4825,7 @@ fun PlayerScreen(
+     var nextPrefetched by remember { mutableStateOf(false) }
+     // TV 0.9.12: from 20 s in (once the picture is up), but only when at most 18 min are left, so the link is still
+     // fresh (links are kept 20 min) when the episode ends.
+-    val aheadNow = if (BuildConfig.IS_TV) firstFrame && dur > 60_000 && pos >= 20_000 && dur - pos <= 18 * 60_000L
++    val aheadNow = if (BuildConfig.IS_TV) tvRead { firstFrame && dur > 60_000 && pos >= 20_000 && dur - pos <= 18 * 60_000L }
+         else dur > 60_000 && pos >= dur * 0.6
+     LaunchedEffect(aheadNow) {
+         val ep = nextEp
+@@ -4897,7 +4903,7 @@ fun PlayerScreen(
+     }
+     // Elite, 75% in: the next episode's first minute is loaded in the background, so it starts instantly.
+     var nextPreloaded by remember { mutableStateOf(false) }
+-    LaunchedEffect(dur > 60_000 && pos >= dur * 0.75) {
++    LaunchedEffect(tvRead { dur > 60_000 && pos >= dur * 0.75 }) {
+         val ep = nextEp ?: return@LaunchedEffect
+         if (BuildConfig.IS_TV) return@LaunchedEffect // too heavy for 1 GB TV sticks
+         if (nextPreloaded || dur <= 60_000 || pos < dur * 0.75 || usingVlc || engine != "exo" || !vm.eliteOn()) return@LaunchedEffect
+@@ -4919,7 +4925,7 @@ fun PlayerScreen(
+     // Last 5 minutes of an episode (quick play): the next episode's HD file is found — CNCVerse (Vegamovies) first, then
+     // HdHub — and its start + index saved, so the next episode opens straight in HD. Elite on → only on Wi-Fi.
+     var nextHdDone by remember { mutableStateOf(false) }
+-    LaunchedEffect(dur > 10 * 60_000L && pos >= dur - 5 * 60_000L) {
++    LaunchedEffect(tvRead { dur > 10 * 60_000L && pos >= dur - 5 * 60_000L }) {
+         val ep = nextEp ?: return@LaunchedEffect
+         if (nextHdDone || dur <= 10 * 60_000L || pos < dur - 5 * 60_000L || BuildConfig.IS_TV || usingVlc || !p.quick ||
+             !isOn(opt("qsUpgrade")) || !vm.upgradeAllowed()) return@LaunchedEffect
+@@ -5506,14 +5512,16 @@ fun PlayerScreen(
+ 
+             // Skip intro / recap, and Next episode near the end.
+             val s = remember(segs, introFps, introOff) { segs?.let { IntroFix.adjust(it, IntroFix.speed(introFps), introOff) } }
+-            val inIntro = s?.intro?.let { pos >= it.start_ms && pos < it.end_ms - 1500 } == true
+-            val inRecap = s?.recap?.let { pos >= it.start_ms && pos < it.end_ms - 1500 } == true
++            // TV 0.9.18: these read the position through tvRead, so the whole player screen no longer recomposes twice a
++            // second (only when one of these answers changes).
++            val inIntro = tvRead(s) { s?.intro?.let { pos >= it.start_ms && pos < it.end_ms - 1500 } == true }
++            val inRecap = tvRead(s) { s?.recap?.let { pos >= it.start_ms && pos < it.end_ms - 1500 } == true }
+             // TV 0.7.4: a credits mark that is clearly wrong (past the end, or in the first 80 %) is ignored, so the pop-up
+             // still shows in the last two minutes.
+             val outroAt = s?.outro?.start_ms?.takeIf { !BuildConfig.IS_TV || (dur > 0 && it in (dur * 8 / 10)..(dur - 10_000)) }
+-            val nearEnd = nextEp != null && dur > 0 && (outroAt?.let { pos >= it } ?: (pos >= dur - 120_000))
++            val nearEnd = tvRead(nextEp, outroAt) { nextEp != null && dur > 0 && (outroAt?.let { pos >= it } ?: (pos >= dur - 120_000)) }
+             // TV 0.8.5: the episode counts as watched as soon as the Next episode pop-up shows.
+-            if (dur > 0 && !creditsReached && ((outroAt != null && pos >= outroAt) || (BuildConfig.IS_TV && nearEnd))) SideEffect { creditsReached = true }
++            if (tvRead(outroAt, nearEnd) { dur > 0 && !creditsReached && ((outroAt != null && pos >= outroAt) || (BuildConfig.IS_TV && nearEnd)) }) SideEffect { creditsReached = true }
+             // Auto-skip (Settings › Skip Intro): jumps over an intro / recap by itself, once each, with a short note.
+             val autoSkip = isOn(opt("autoSkipIntro"))
+             LaunchedEffect(inIntro, inRecap, autoSkip) {
+@@ -5550,7 +5558,7 @@ fun PlayerScreen(
+                 // TV 0.9.2 (from Xstream): a scene during / after the credits (TMDB keywords) — a note when the credits
+                 // start, so nobody closes the film too early. Display only: never takes the remote.
+                 val stinger by produceState<String?>(null, p.key) { value = if (type == "movie") runCatching { vm.stingerOf(p.key.substringBefore(":")) }.getOrNull() else null }
+-                val inCredits = dur > 0 && (creditsReached || pos >= dur * 0.93)
++                val inCredits = tvRead { dur > 0 && (creditsReached || pos >= dur * 0.93) }
+                 AnimatedVisibility(stinger != null && inCredits && firstFrame && !inPip && !locked,
+                     Modifier.align(Alignment.BottomEnd).padding(end = side, bottom = (if (controls) 160.dp else 32.dp) + (if (pillsAll.isNotEmpty()) 74.dp else 0.dp)),
+                     enter = fadeIn(tween(240)) + slideInHorizontally(tween(320)) { it / 3 }, exit = fadeOut(tween(180))) {
+@@ -5618,7 +5626,7 @@ fun PlayerScreen(
+                 // says so, so nobody closes the film too early. Tap to hide it.
+                 val stingerP by produceState<String?>(null, p.key) { value = if (type == "movie") runCatching { vm.stingerOf(p.key.substringBefore(":")) }.getOrNull() else null }
+                 var stingerGone by remember(p.key) { mutableStateOf(false) }
+-                val inCreditsP = dur > 0 && (creditsReached || pos >= dur * 0.93)
++                val inCreditsP = tvRead { dur > 0 && (creditsReached || pos >= dur * 0.93) }
+                 AnimatedVisibility(stingerP != null && inCreditsP && !stingerGone && !locked,
+                     enter = fadeIn(tween(240)) + slideInHorizontally(tween(320)) { it / 3 }, exit = fadeOut(tween(180))) {
+                     PillButton(if (stingerP == "after") "★ Scene after the credits" else "★ Scene during the credits", Icons.Default.Star) { stingerGone = true }
+-- 
+2.43.0
+
