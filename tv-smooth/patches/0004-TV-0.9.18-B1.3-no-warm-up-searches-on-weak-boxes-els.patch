@@ -1,0 +1,34 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:29:43 +0000
+Subject: [PATCH] TV 0.9.18 B1.3: no warm-up searches on weak boxes; elsewhere
+ only in front, not during a film, every 15 min
+
+---
+ .../app/src/main/java/com/example/streamnest/TvApp.kt     | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvApp.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvApp.kt
+index 74eb4ea..cfff0d8 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvApp.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvApp.kt
+@@ -119,9 +119,15 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+         // Turbo on the TV too: the developer's official plugins arrive, and Quick Play's plugins are kept warm.
+         runCatching { Official.apply(vm, vm.appContext) }
+         if (vm.pluginMode()) runCatching { CsPlugins.init(vm.appContext); if (CsPlugins.catalog.value.isEmpty()) CsPlugins.refresh() }
+-        while (true) {
++        // TV 0.9.18: the warm-up searches ran every 3 min, in the background and during films too. A weak box (1 GB stick)
++        // doesn't run them at all; other boxes only while the app is in front, no film is open, and every 15 min.
++        if (!BuildConfig.IS_TV) while (true) {
+             if (vm.pluginMode()) runCatching { CsPlugins.warmSome(vm.qsAddons() + vm.qs4kNames()) }
+             kotlinx.coroutines.delay(3 * 60_000L)
++        } else if (!TvSmall.weak) while (true) {
++            val playingNow = stack.lastOrNull() is TvRoute.Player
++            if (vm.pluginMode() && AppFront.on.value && !playingNow) runCatching { CsPlugins.warmSome(vm.qsAddons() + vm.qs4kNames()) }
++            kotlinx.coroutines.delay(15 * 60_000L)
+         }
+     }
+     val ctx = LocalContext.current
+-- 
+2.43.0
+
