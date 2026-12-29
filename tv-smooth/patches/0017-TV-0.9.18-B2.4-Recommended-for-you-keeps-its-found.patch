@@ -1,0 +1,60 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:35:58 +0000
+Subject: [PATCH] TV 0.9.18 B2.4: Recommended for you keeps its found titles
+ for 12 h on TV and looks them up 2 at a time
+
+---
+ .../main/java/com/example/streamnest/Ai.kt    | 22 ++++++++++++++++---
+ 1 file changed, 19 insertions(+), 3 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/Ai.kt b/StreamNest/app/src/main/java/com/example/streamnest/Ai.kt
+index afbb112..66c286d 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/Ai.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/Ai.kt
+@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
+ import kotlinx.coroutines.async
+ import kotlinx.coroutines.awaitAll
+ import kotlinx.coroutines.coroutineScope
++import kotlinx.coroutines.sync.withPermit
+ import kotlinx.coroutines.withContext
+ import kotlinx.serialization.Serializable
+ import kotlinx.serialization.encodeToString
+@@ -256,10 +257,12 @@ suspend fun AppViewModel.aiAsk(text: String): VoiceAnswer? {
+ }
+ 
+ /** Turn AI title names into real catalog items (Cinemeta / your addons) you can open. */
+-suspend fun AppViewModel.resolveTitles(list: List<AiTitle>): List<Meta> = coroutineScope {
++suspend fun AppViewModel.resolveTitles(list: List<AiTitle>, atOnce: Int = 64): List<Meta> = coroutineScope {
++    // TV 0.9.18: the TV asks at most [atOnce] titles at a time (each one searches every addon).
++    val gate = kotlinx.coroutines.sync.Semaphore(atOnce.coerceAtLeast(1))
+     list.take(14).map { t ->
+         async {
+-            val res = runCatching { searchNow(t.name) }.getOrDefault(emptyList())
++            val res = runCatching { gate.withPermit { searchNow(t.name) } }.getOrDefault(emptyList())
+             val type = when (t.type?.lowercase()) { "movie", "film" -> "movie"; "series", "tv", "show" -> "series"; else -> null }
+             res.filter { type == null || it.type == type }.ifEmpty { res }
+                 .sortedByDescending { m ->
+@@ -285,5 +288,18 @@ suspend fun AppViewModel.aiRecommendations(): List<Meta> {
+         storePut("ai_rec", Api.json.encodeToString(t)); storePut("ai_rec_at", System.currentTimeMillis().toString())
+         t
+     }
+-    return resolveTitles(titles)
++    if (!BuildConfig.IS_TV) return resolveTitles(titles)
++    // TV 0.9.18: the found titles are kept for the same 12 hours as the AI's list (every profile open searched every addon
++    // for all 12 titles again), and looked up 2 at a time.
++    val stamp = store("ai_rec_at").orEmpty()
++    if (stamp.isNotEmpty() && store("ai_rec_items_at") == stamp) {
++        runCatching { Api.json.decodeFromString<List<Meta>>(store("ai_rec_items").orEmpty()) }.getOrNull()?.takeIf { it.isNotEmpty() }
++            ?.let { saved -> return saved.filter { m -> votes.value[m.id]?.v != -1 } }
++    }
++    val found = resolveTitles(titles, atOnce = 2)
++    if (found.isNotEmpty() && stamp.isNotEmpty()) runCatching {
++        storePut("ai_rec_items", Api.json.encodeToString(found.map { it.copy(videos = null, cast = null, director = null, writer = null, trailerStreams = null) }))
++        storePut("ai_rec_items_at", stamp)
++    }
++    return found
+ }
+-- 
+2.43.0
+
