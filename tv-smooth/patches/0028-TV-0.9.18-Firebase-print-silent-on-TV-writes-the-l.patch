@@ -1,0 +1,126 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:41:39 +0000
+Subject: [PATCH] TV 0.9.18 Firebase: print=silent on TV writes; the live link
+ closes in the background and isn't reopened while it is up; your place goes
+ once a minute during a film and at once when you leave
+
+---
+ .../main/java/com/example/streamnest/Cloud.kt | 43 ++++++++++++++++++-
+ .../com/example/streamnest/PlayerScreen.kt    |  2 +
+ 2 files changed, 43 insertions(+), 2 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/Cloud.kt b/StreamNest/app/src/main/java/com/example/streamnest/Cloud.kt
+index 4e3cb8d..eaf48d0 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/Cloud.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/Cloud.kt
+@@ -148,6 +148,9 @@ object Cloud {
+             user.value = CloudUser(uid, prefs.getString("email", "") ?: "", prefs.getBoolean("verified", false), prefs.getBoolean("google", false))
+             decided.value = true
+         }
++        // TV 0.9.18: the live link closes while the app is in the background (each open link gets the whole account again
++        // on every reconnect); it opens again when the app comes back to the screen.
++        if (BuildConfig.IS_TV) scope.launch { AppFront.on.collect { front -> if (!front) onAppBackground() } }
+     }
+ 
+     fun attach(h: CloudHost) { host = h; restart() }
+@@ -418,6 +421,17 @@ object Cloud {
+      */
+     fun onAppForeground() {
+         if (!started || !canSync) return
++        // TV 0.9.18: a link that is still up stays up (every reconnect downloads the whole account); one closed in the
++        // background opens again.
++        if (BuildConfig.IS_TV) {
++            if (streamJob?.isActive != true) {
++                lastResumeSync = System.currentTimeMillis()
++                streamJob = scope.launch { if (Feature.smallSync) SmallCloud.loop() else streamLoop() }
++                ActLog.add("SYNC", "live link open again (app in front)")
++                schedulePush(300)
++            }
++            return
++        }
+         val now = System.currentTimeMillis()
+         if (now - lastResumeSync < 20_000) return
+         lastResumeSync = now
+@@ -426,6 +440,14 @@ object Cloud {
+         restart()
+     }
+ 
++    /** TV 0.9.18: the app went to the background: the live link closes (changes made here are still sent). */
++    fun onAppBackground() {
++        if (!BuildConfig.IS_TV || streamJob == null) return
++        streamJob?.cancel(); streamJob = null
++        status.value = "Paused in the background"
++        ActLog.add("SYNC", "live link closed (app in the background)")
++    }
++
+     private fun atKey(path: String) = path
+     internal fun localAt(path: String) = atPrefs.getLong(atKey(path), 0L)
+     internal fun setLocalAt(path: String, at: Long) = atPrefs.edit().putLong(atKey(path), at).apply()
+@@ -443,8 +465,22 @@ object Cloud {
+         if (!waitingForCloud) setLocalAt(path, if (BuildConfig.IS_TV) maxOf(System.currentTimeMillis(), localAt(path) + 1) else System.currentTimeMillis())
+         synchronized(dirtyLock) { dirty.add(path) }
+         // TV 0.8.5: your place goes to the cloud at once (other devices see it within a second or two).
++        // TV 0.9.18: while a film plays here, your place (the whole Continue watching and episode lists) goes at most once a
++        // minute instead of every 15 s; leaving the player sends it at once ([flushSoon]).
++        if (BuildConfig.IS_TV && (path.endsWith("/prog") || path.endsWith("/eprog")) && PlayingSrc.open > 0) {
++            val wait = 60_000L - (System.currentTimeMillis() - lastPlacePush)
++            if (wait > 600) { schedulePush(wait); return }
++        }
+         schedulePush(if (path.endsWith("/prog")) (if (BuildConfig.IS_TV || Feature.smallSync) 600 else 5000) else 1500)
+     }
++    @Volatile private var lastPlacePush = 0L
++    @Volatile private var pushWaiting = false
++    /** TV 0.9.18: the player closed: what waits for the once-a-minute send goes now. */
++    fun flushSoon() {
++        if (!BuildConfig.IS_TV || !started) return
++        if (pushWaiting) { pushJob?.cancel(); pushJob = null }
++        schedulePush(300)
++    }
+ 
+     // ── what SmallCloud needs ──
+     internal fun dirty(path: String) { synchronized(dirtyLock) { dirty.add(path) }; schedulePush(300) }
+@@ -511,7 +547,8 @@ object Cloud {
+         if (!canSync || waitingForCloud) return
+         if (pushJob?.isActive == true) return
+         pushJob = scope.launch {
+-            delay(delayMs)
++            pushWaiting = true
++            try { delay(delayMs) } finally { pushWaiting = false }
+             var backoff = 3000L
+             while (isActive) {
+                 val batch = synchronized(dirtyLock) { dirty.toList().also { dirty.clear() } }
+@@ -552,6 +589,7 @@ object Cloud {
+             if (Feature.smallSync) with(SmallCloud) { extras(ats, inLists, cur) }
+         }
+         val ok = patch(u.uid, t, body)
++        if (ok && paths.any { it.endsWith("/prog") || it.endsWith("/eprog") }) lastPlacePush = System.currentTimeMillis()
+         if (ok && Feature.smallSync) SmallCloud.pushed(ats, inLists)
+         ActLog.add("SYNC", (if (ok) "sent " else "send failed · ") + paths.joinToString(", ") { it.substringAfterLast('/') })
+         return ok
+@@ -559,7 +597,8 @@ object Cloud {
+ 
+     /** print=silent: the server answers "done" instead of sending everything back. */
+     internal fun patch(uid: String, token: String, body: JsonObject): Boolean {
+-        val req = Request.Builder().url("${CloudConfig.DB_URL}/users/$uid.json?auth=$token${if (Feature.smallSync) "&print=silent" else ""}")
++        // TV 0.9.18: print=silent on TV too (the server sent every write back in full). Same data, same rules.
++        val req = Request.Builder().url("${CloudConfig.DB_URL}/users/$uid.json?auth=$token${if (Feature.smallSync || BuildConfig.IS_TV) "&print=silent" else ""}")
+             .patch(body.toString().toRequestBody(JSON)).build()
+         return http.newCall(req).execute().use { it.isSuccessful }
+     }
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index da9cbab..3d47906 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -5011,6 +5011,8 @@ fun PlayerScreen(
+             val d = curDur()
+             now?.let { n -> if (firstFrame) onProgress(reportPos(), if (d > 0) d else 0L, n.url, n.subs) }
+             if (firstFrame) Cloud.titleClosed(vm.current.value?.id)
++            // TV 0.9.18: your place waited for the once-a-minute send while the film played: it goes now.
++            if (BuildConfig.IS_TV) Cloud.flushSoon()
+             // TV 0.9.11: only this player's own record (the next episode's player has already started its own).
+             if (PlayTiming.active() && PlayTiming.session == timingId) PlayTiming.finish("left the player before the first picture")
+             player.release()
+-- 
+2.43.0
+
