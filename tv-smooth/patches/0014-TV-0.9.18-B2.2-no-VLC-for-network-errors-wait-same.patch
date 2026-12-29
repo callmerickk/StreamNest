@@ -1,0 +1,124 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:35:05 +0000
+Subject: [PATCH] TV 0.9.18 B2.2: no VLC for network errors (wait, same link
+ again); the heard language leads VLC, new players and quality changes, and
+ changes only after your own sound pick
+
+---
+ .../com/example/streamnest/PlayerScreen.kt    | 50 +++++++++++++++++--
+ 1 file changed, 47 insertions(+), 3 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 8be3916..41dcb38 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -1000,6 +1000,10 @@ fun PlayerScreen(
+     var wayIdx by remember { mutableIntStateOf(0) }
+     var loadTick by remember { mutableIntStateOf(0) }
+     var midRetries by remember { mutableIntStateOf(0) }
++    /** TV 0.9.18: same-link retries after a network error (never VLC for those). */
++    var ioRetries by remember { mutableIntStateOf(0) }
++    /** TV 0.9.18: when you last chose the sound yourself (Audio menu): only then may the locked language change. */
++    var audioByHandAt by remember { mutableLongStateOf(0L) }
+     // Where the video should start / continue (kept while a new link loads, so a switch never restarts at 0:00).
+     var resumeAt by remember { mutableLongStateOf(p.resumeMs) }
+     // Switching while playing: keep the last frame on screen (blurred) instead of the loading screen.
+@@ -1173,6 +1177,9 @@ fun PlayerScreen(
+             override fun onEnded() { playing = false }
+         }).also { vlc = it }
+         v.preferAudio = vm.qsLangs().filter { it != "original" } + listOfNotNull(vm.playerPref("audio").takeIf { it.isNotBlank() && it != "off" }?.let { runCatching { java.util.Locale(it).displayLanguage.lowercase() }.getOrNull() })
++        // TV 0.9.18: the language you are hearing comes first in VLC too (it used to pick by your general order only).
++        if (BuildConfig.IS_TV) lockLang()?.let { l -> runCatching { java.util.Locale(l).displayLanguage.lowercase() }.getOrNull() }?.takeIf { it.isNotBlank() }
++            ?.let { first -> v.preferAudio = (listOf(first) + v.preferAudio).distinct() }
+         val url = if (w.relay) Relay.wrap(n.url) else n.url
+         // Small files start after 1 s of cache; big / 4K / HEVC files get more so they don't stutter.
+         v.load(url, if (w.relay) emptyMap() else StreamHeaders.forUrl(n.url), n.subs, startMs, hw = w.hw, cachingMs = cachingFor(itemFor(n.url)))
+@@ -1188,6 +1195,8 @@ fun PlayerScreen(
+             val old = player
+             runCatching { old.stop() }
+             val np = buildPlayer(ctx, vm, isOn(opt("fastStart")), softVideo = soft)
++            // TV 0.9.18: a new player keeps the language you are hearing.
++            if (BuildConfig.IS_TV) lockLang()?.let { l -> np.trackSelectionParameters = np.trackSelectionParameters.buildUpon().setPreferredAudioLanguage(l).build() }
+             playerIsSoft = soft
+             player = np
+             mainPv[0]?.let { pv -> pv.player = np; videoView = pv }
+@@ -1247,6 +1256,7 @@ fun PlayerScreen(
+             plugin = itemFor(n.url)?.let { it.addonName.startsWith("CloudStream · ") || it.addonName.startsWith("Nuvio · ") } ?: vm.pluginMode())
+         wayIdx = 0
+         midRetries = 0
++        ioRetries = 0
+         // A link that doesn't show its type: one quick look first (DASH / HLS manifests behind proxy links).
+         if (StreamType.needsProbe(n.url, itemFor(n.url)?.fileName())) {
+             val seq = ++probeSeq[0]
+@@ -1664,6 +1674,34 @@ fun PlayerScreen(
+ 
+     /** Same link another way (software decoding, header relay, other engine) — quietly; then the next source. */
+     fun tryOtherWays(n: Now?, start: Long, code: String) {
++        // TV 0.9.18: a network error (IO_*) is never handed to VLC (VLC ignores the language lock and can't fix a dropped
++        // connection): another ExoPlayer way if there is one, else wait for the internet and retry the same link at the same
++        // second (3 times), then the next source.
++        if (BuildConfig.IS_TV && n != null && code.startsWith("IO_") && !code.contains("HTTP")) {
++            val exoIdx = ((wayIdx + 1) until ways.size).firstOrNull { !ways[it].vlc }
++            if (exoIdx != null) { wayIdx = exoIdx; resumeAt = start; startWay(n, start); return }
++            if (ioRetries < 3) {
++                ioRetries++
++                val round = ioRetries
++                PlayTiming.mark("network error ($code) — same link again at ${fmtTime(start)} (try $round of 3, no VLC)")
++                scope.launch {
++                    val cm = ctx.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
++                    fun online(): Boolean = runCatching {
++                        val c = cm?.getNetworkCapabilities(cm.activeNetwork ?: return@runCatching false) ?: return@runCatching false
++                        c.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET)
++                    }.getOrDefault(true)
++                    var waited = 0L
++                    while (isActive && !online() && waited < 60_000) { delay(1_000); waited += 1_000 }
++                    delay(1_500L * round)
++                    if (!isActive || now?.url != n.url || ioRetries != round) return@launch
++                    wayIdx = ways.indexOfFirst { !it.vlc }.coerceAtLeast(0)
++                    resumeAt = start
++                    startWay(n, start)
++                }
++                return
++            }
++            tryNextSource(n, start, code); return
++        }
+         // 0.9.6 (noVlc): a network failure (IO_*: HTTP error, timeout, dead host) can't be fixed by decoding differently:
+         // the "FFmpeg video" way is skipped (it would only repeat the slow failure).
+         var skip = 0
+@@ -3523,7 +3561,9 @@ fun PlayerScreen(
+         if (all.size < 2) return@LaunchedEffect
+         audioFixedFor += u
+         // The locked language first (a new copy of the film you're in the middle of), then this title's, then your order.
+-        val want = (listOfNotNull(lock?.takeIf { u != handUrl }?.let { langName(it) }, LangPick.current?.lowercase()) + vm.qsLangs().map { it.lowercase() }).distinct()
++        // TV 0.9.18: a copy you picked for its quality keeps the language you hear; only a sound choice of yours drops the lock.
++        val lockApplies = u != handUrl || (BuildConfig.IS_TV && SystemClock.elapsedRealtime() - audioByHandAt > 90_000)
++        val want = (listOfNotNull(lock?.takeIf { lockApplies }?.let { langName(it) }, LangPick.current?.lowercase()) + vm.qsLangs().map { it.lowercase() }).distinct()
+         val pick = want.firstNotNullOfOrNull { w -> all.firstOrNull { it.third == w && it.first.isTrackSupported(it.second) } } ?: return@LaunchedEffect
+         val cur = all.firstOrNull { it.first.isTrackSelected(it.second) }
+         if (cur?.third == pick.third) return@LaunchedEffect
+@@ -3539,6 +3579,9 @@ fun PlayerScreen(
+         delay(3_000)
+         val named = itemFor(u)?.languages().orEmpty().filter { it != "multi" && it != "original" }
+         val count = tracks.groups.filter { it.type == C.TRACK_TYPE_AUDIO }.sumOf { it.length }
++        // TV 0.9.18: once known, the language only changes after you chose the sound yourself (a quality change, retry or
++        // new player that came up in another language no longer moves the lock).
++        if (BuildConfig.IS_TV && heardLang != null && SystemClock.elapsedRealtime() - audioByHandAt > 90_000) return@LaunchedEffect
+         ((if (named.size == 1 && count < 2) langCodeOf(named[0]) else null) ?: audioLangNow())?.let { heardLang = it }
+     }
+     // ───── Watch next, loaded in the corner ─────
+@@ -6503,8 +6546,9 @@ fun PlayerScreen(
+                             val order = (listOfNotNull(LangPick.current) + vm.qsLangs()).distinct()
+                             AudioByLanguage(
+                                 tracks, player, order, groups, now?.url, cur?.languagesOrOriginal().orEmpty(), LangAhead.saved, panelFocus,
+-                                onTrack = { code -> vm.setPlayerPref("audio", code); langName(code)?.let { vm.setTitleLang(p.key, it) } },
+-                            ) { lang, v -> panel = null; vm.setTitleLang(p.key, lang); fadeTo(v, langLabel(lang), "Audio → ${langLabel(lang)}") }
++                                onTrack = { code -> audioByHandAt = SystemClock.elapsedRealtime(); if (BuildConfig.IS_TV && code.isNotBlank()) heardLang = code
++                                    vm.setPlayerPref("audio", code); langName(code)?.let { vm.setTitleLang(p.key, it) } },
++                            ) { lang, v -> audioByHandAt = SystemClock.elapsedRealtime(); panel = null; vm.setTitleLang(p.key, lang); fadeTo(v, langLabel(lang), "Audio → ${langLabel(lang)}") }
+                         }
+                     }
+                     CompositionLocalProvider(LocalFirstFocus provides panelFocus) {
+-- 
+2.43.0
+
