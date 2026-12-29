@@ -10,7 +10,7 @@ say() { echo "$*" | tee -a $R; }
 alive() { adb shell pidof $PKG | tr -d '\r'; }
 crashes() { adb logcat -d -b crash 2>/dev/null | grep -c "Process: $PKG" ; }
 say "device: $(adb shell getprop ro.build.version.release | tr -d '\r') · API $(adb shell getprop ro.build.version.sdk | tr -d '\r') · $(adb shell cat /proc/meminfo | head -1 | tr -s ' ')"
-say "heap limit: $(adb shell getprop dalvik.vm.heapgrowthlimit | tr -d '\r') / $(adb shell getprop dalvik.vm.heapsize | tr -d '\r')"
+say "heap limit: $(adb shell getprop dalvik.vm.heapgrowthlimit | tr -d '\r') / $(adb shell getprop dalvik.vm.heapsize | tr -d '\r') · low-RAM flag $(adb shell getprop ro.config.low_ram | tr -d '\r')"
 adb install -r "$APK" >/dev/null && say "installed $(basename $APK)" || { say "FAIL install"; exit 1; }
 adb logcat -c; adb logcat -b crash -c
 FAIL=0
@@ -30,6 +30,7 @@ say "return: $(start)"; sleep 8
 # 10 cold starts in a row (open and close).
 for i in $(seq 1 10); do adb shell am force-stop $PKG; sleep 1; t=$(start); sleep 6; [ -n "$(alive)" ] || { say "FAIL start $i"; FAIL=1; }; echo "start $i: $t" >> $R; done
 say "10 cold starts done"
+say "first screen: $(adb shell dumpsys activity activities | grep -m1 -E 'mResumedActivity|ResumedActivity' | tr -s ' ' | tr -d '\r')"
 say "memory end: $(adb shell dumpsys meminfo $PKG | grep -E 'TOTAL( PSS)?:|Java Heap:' | tr -s ' ' | tr -d '\r' | tr '\n' ' ')"
 N=$(crashes); say "crashes in the crash log: $N"
 [ "$N" = "0" ] || { FAIL=1; adb logcat -d -b crash | grep -A25 "Process: $PKG" | head -60 >> $R; }
