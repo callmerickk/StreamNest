@@ -1,0 +1,26 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:29:46 +0000
+Subject: [PATCH] TV 0.9.18 B1.4: no hidden WebView on the title page on weak
+ boxes
+
+---
+ StreamNest/app/src/main/java/com/example/streamnest/TvDetail.kt | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvDetail.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvDetail.kt
+index 2fa0e09..e300b5c 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvDetail.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvDetail.kt
+@@ -264,6 +264,8 @@ fun TvDetailScreen(
+     // time the video plays. The trailer player is warmed up too (the first one opened slowly on Fire TV).
+     LaunchedEffect(playTarget.target.videoId) {
+         runCatching { SlowAddons.watch(vm, cur.type, playTarget.target.videoId) }
++        // TV 0.9.18: a weak box (1 GB stick) makes no hidden WebView here (it cost memory on every title page).
++        if (TvSmall.weak) return@LaunchedEffect
+         delay(2500)
+         TvWarm.webView(ctx)
+     }
+-- 
+2.43.0
+
