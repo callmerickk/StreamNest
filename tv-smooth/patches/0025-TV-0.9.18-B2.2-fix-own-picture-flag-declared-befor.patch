@@ -1,0 +1,35 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:58:38 +0000
+Subject: [PATCH] TV 0.9.18 B2.2 fix: own picture flag (declared before use)
+
+---
+ .../app/src/main/java/com/example/streamnest/PlayerScreen.kt | 5 ++++-
+ 1 file changed, 4 insertions(+), 1 deletion(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 446aff4..15e7995 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -1029,6 +1029,9 @@ fun PlayerScreen(
+     var tvDecoderRetried by remember(p.key) { mutableStateOf(false) }
+     /** TV 0.9.18: same-link retries after a network error (never VLC for those). */
+     var ioRetries by remember { mutableIntStateOf(0) }
++    /** TV 0.9.18: this title has shown a picture in this play (a network error then means a dropped connection). */
++    var ioPictured by remember(p.key) { mutableStateOf(false) }
++    LaunchedEffect(firstFrame) { if (firstFrame) ioPictured = true }
+     /** TV 0.9.18: when you last chose the sound yourself (Audio menu): only then may the locked language change. */
+     var audioByHandAt by remember { mutableLongStateOf(0L) }
+     // Where the video should start / continue (kept while a new link loads, so a switch never restarts at 0:00).
+@@ -1708,7 +1711,7 @@ fun PlayerScreen(
+             val exoIdx = ((wayIdx + 1) until ways.size).firstOrNull { !ways[it].vlc }
+             if (exoIdx != null) { wayIdx = exoIdx; resumeAt = start; startWay(n, start); return }
+             // A link that never showed a picture gets one more try (after the internet is back); a film that was playing, three.
+-            if (ioRetries < (if (everPictured) 3 else 1)) {
++            if (ioRetries < (if (ioPictured) 3 else 1)) {
+                 ioRetries++
+                 val round = ioRetries
+                 PlayTiming.mark("network error ($code) — same link again at ${fmtTime(start)} (try $round, no VLC)")
+-- 
+2.43.0
+
