@@ -1,0 +1,54 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:42:16 +0000
+Subject: [PATCH] TV 0.9.18 B3.1: Home button pauses the film, saves the place
+ and frees the player; it reopens at the same second on return
+
+---
+ .../com/example/streamnest/PlayerScreen.kt    | 30 +++++++++++++++++++
+ 1 file changed, 30 insertions(+)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 3d47906..5faf83a 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -4977,6 +4977,36 @@ fun PlayerScreen(
+     // Your place is saved while you watch (every 30 s), the moment you pause, and right after a jump — not only when you
+     // leave — so Continue Watching and your other devices always have where you really are.
+     fun saveNow() { val d = curDur(); now?.let { n -> if (firstFrame && d > 0) onProgress(reportPos(), d, n.url, n.subs) } }
++    // TV 0.9.18: the Home button (app to the background) pauses the film, saves your place and lets the player's memory
++    // go (the player stops; nothing kept loading in the background). Back on the screen it reopens at the same second
++    // (a short reload), paused again if it was paused. Not in a Watch together room.
++    if (BuildConfig.IS_TV) DisposableEffect(Unit) {
++        val owner = ctx as? androidx.lifecycle.LifecycleOwner
++        var away: Triple<Now, Long, Boolean>? = null
++        val obs = androidx.lifecycle.LifecycleEventObserver { _, e ->
++            if (e == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
++                val n = now
++                if (n != null && firstFrame && !Together.active() && (ctx as? Activity)?.isChangingConfigurations != true) {
++                    val was = isPlayingNow()
++                    saveNow()
++                    val at = keepPos()
++                    away = Triple(n, at, was)
++                    runCatching { if (usingVlc) vlc?.stop() else { player.pause(); player.stop() } }
++                    PlayerCount.logRelease("Home pressed: film paused at ${fmtTime(at)}, its memory let go")
++                }
++            } else if (e == androidx.lifecycle.Lifecycle.Event.ON_START) {
++                val a = away ?: return@LifecycleEventObserver
++                away = null
++                if (now?.url != a.first.url) return@LifecycleEventObserver
++                ActLog.add("PLAY", "back from Home: reopening at ${fmtTime(a.second)}" + if (a.third) "" else " (paused)")
++                resumeAt = a.second
++                startWay(a.first, a.second)
++                if (!a.third && !usingVlc) runCatching { player.playWhenReady = false }
++            }
++        }
++        owner?.lifecycle?.addObserver(obs)
++        onDispose { owner?.lifecycle?.removeObserver(obs) }
++    }
+     LaunchedEffect(firstFrame) { if (!firstFrame) return@LaunchedEffect; while (true) { delay(if (BuildConfig.IS_TV) 15_000 else 30_000); if (playing) saveNow() } }
+     // smallSync: in between, a small line every 5 s, so the other devices follow along live.
+     LaunchedEffect(firstFrame) {
+-- 
+2.43.0
+
