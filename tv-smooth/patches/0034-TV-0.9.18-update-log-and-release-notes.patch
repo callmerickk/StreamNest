@@ -1,0 +1,71 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:44:00 +0000
+Subject: [PATCH] TV 0.9.18: update log and release notes
+
+---
+ StreamNest/RELEASE_NOTES.md                   | 15 +++++++++------
+ .../java/com/example/streamnest/Changelog.kt  | 19 +++++++++++++++++++
+ 2 files changed, 28 insertions(+), 6 deletions(-)
+
+diff --git a/StreamNest/RELEASE_NOTES.md b/StreamNest/RELEASE_NOTES.md
+index 60ae3f0..0fc9309 100644
+--- a/StreamNest/RELEASE_NOTES.md
++++ b/StreamNest/RELEASE_NOTES.md
+@@ -1,7 +1,10 @@
+-StreamX 0.9.81 · TV 0.9.17
++StreamX 0.9.81 · TV 0.9.18
+ 
+-- Music: lyrics word by word, sharper covers, and songs that find another copy when one won't play
+-- Fixed: the app could close by itself when some extra sources were on
+-- Your audio language stays the same when a video changes to another copy
+-- StreamX Music, faster starts and the new Watch together (new for everyone coming from 0.9.79)
+-- The developer can choose who has access
++TV:
++- Smoother on Fire TV Sticks: Home, rows and the player do less work, and use less memory
++- Fixed: the app could close when the card you were on was removed from a row
++- Your sound language stays the same after a quality change or a retry
++- Much less internet used for sync
++- The Home button pauses the film; it carries on at the same second when you come back
++
++Phone: unchanged (0.9.81).
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/Changelog.kt b/StreamNest/app/src/main/java/com/example/streamnest/Changelog.kt
+index da60e12..387da53 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/Changelog.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/Changelog.kt
+@@ -20,6 +20,14 @@ private val UserReleases get() = listOf(
+         "Your audio language stays the same when a video changes to another copy",
+         "The developer can choose who has access to StreamX",
+     )),
++    Release("TV 0.9.18", "29 Dec 2026", "Smoother and steadier on Fire TV Sticks", listOf(
++        "Fixed: the app could close when the card you were on was removed from a row",
++        "Changing quality, sound or source no longer leaves a second player running",
++        "Your sound language stays the same after a quality change, a retry or a new player",
++        "Home and the player do less work in the background, so moving around is smoother",
++        "Uses much less internet for sync, and less memory on small sticks",
++        "The Home button pauses the film and frees memory; it carries on at the same second when you come back",
++    )),
+     Release("TV 0.9.17", "27 Dec 2026", "Steadier, and access by approval", listOf(
+         "Fixed: the app could close by itself when some extra sources were on",
+         "Sources that keep failing rest for a while, so the working ones answer sooner",
+@@ -654,6 +662,17 @@ private val AllReleases get() = listOf(
+         "Plugin crash (missing DataStore) fixed; PluginShield keeps a plugin's error away from the app; no plugin pop-up screens",
+         "Access: AccessLocked around MainActivity and MusicActivity, xshared/devconfig/access/s, live; TVs too",
+     )),
++    Release("TV 0.9.18", "29 Dec 2026", "Stable and smooth plan, builds 1-3 (versionCode 75)", listOf(
++        "Focus targets guarded (orFocusDefault); one quiet swap at a time, second player always released; player open/release log lines",
++        "No warm-up searches on weak boxes; no hidden title-page WebView on weak boxes; Home decode and row build off the main thread",
++        "Arrow keys log key + screen only; hero deck waits for the whole remote; frame and memory lines on TV; time-to-Home line",
++        "Weak boxes: reload with held frame instead of a second player, 12 picture downloads / 2 decodes, 4 s back buffer",
++        "Language lock: VLC and new players prefer the heard language; never VLC for IO errors; the lock moves only after your own pick",
++        "PluginSources.focus on TV; AI picks cached 12 h, 2 at a time; wide pictures only near focus; card width read in layout",
++        "TV memory watch; Home pictures freed when the film plays; subtitle cap on TV; derived position reads in the player",
++        "Sync: print=silent on TV writes, live link closed in the background, place sent once a minute during a film; saves off main",
++        "Home button pauses and frees the player; steady hold-to-scroll; previews only on the seek bar; 30 s keyframe jumps; safe-decoder retry",
++    )),
+     Release("TV 0.9.17", "27 Dec 2026", "Shared code of Xstream 0.9.44 (versionCode 74)", listOf(
+         "Plugin crash fix, access by approval, dead sources rest",
+     )),
+-- 
+2.43.0
+
