@@ -1,0 +1,74 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:43:30 +0000
+Subject: [PATCH] TV 0.9.18 B3.6: safe-decoder retry of the same file before
+ VLC; 4 s back buffer on weak boxes; the video buffer halves while memory is
+ short (72 MB stays the ceiling)
+
+---
+ .../com/example/streamnest/PlayerScreen.kt    | 34 ++++++++++++++++++-
+ 1 file changed, 33 insertions(+), 1 deletion(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 8cf8078..1a771ab 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -281,8 +281,18 @@ fun buildPlayer(ctx: android.content.Context, vm: AppViewModel, fast: Boolean, c
+         if (tv) 30_000 else if (diet) DataDiet.PHONE_MIN_MS else 25_000,
+         if (tv) 60_000 else if (diet) DataDiet.PHONE_MAX_MS else if (BuildConfig.HAS_LIVE || topTier) 120_000 else 60_000,
+         if (fast) 1_500 else 2_500, if (fast) 3_000 else 5_000,
+-        budgetMb * 1024 * 1024, false, if (tv) 10_000 else 20_000, true) {
++        // TV 0.9.18: a weak box keeps 4 s behind the playing point (was 10 s), for quick small jumps back.
++        budgetMb * 1024 * 1024, false, if (tv) (if (TvSmall.weak) 4_000 else 10_000) else 20_000, true) {
++        private var shrunk = false
+         override fun shouldContinueLoading(parameters: androidx.media3.exoplayer.LoadControl.Parameters): Boolean {
++            // TV 0.9.18: memory short (the app's memory over 75 % full): the buffer stops at half its size until it eases.
++            // The usual size (72 MB on a 1 GB stick) stays the ceiling.
++            if (tv) {
++                val rt = Runtime.getRuntime()
++                val short = (rt.totalMemory() - rt.freeMemory()) > rt.maxMemory() * 0.75
++                if (short != shrunk) { shrunk = short; ActLog.add("PLAY", if (short) "memory short — video buffer held to ${budgetMb / 2} MB" else "memory fine again — video buffer back to $budgetMb MB") }
++                if (short && allocator.totalBytesAllocated >= budgetMb * 1024L * 1024L / 2 && parameters.bufferedDurationUs >= 5_000_000L) return false
++            }
+             // 0.9.78: ~5 s / 6 MB. The byte cap waits until enough is loaded to start (3 s), so a big 4K file still
+             // shows "ready" — never past the old 16 MB ceiling.
+             if (hold0?.get() == true) {
+@@ -1015,6 +1025,8 @@ fun PlayerScreen(
+     var wayIdx by remember { mutableIntStateOf(0) }
+     var loadTick by remember { mutableIntStateOf(0) }
+     var midRetries by remember { mutableIntStateOf(0) }
++    /** TV 0.9.18: the same file was tried again with the safe decoder set-up (once per play, before any VLC way). */
++    var tvDecoderRetried by remember(p.key) { mutableStateOf(false) }
+     /** TV 0.9.18: same-link retries after a network error (never VLC for those). */
+     var ioRetries by remember { mutableIntStateOf(0) }
+     /** TV 0.9.18: when you last chose the sound yourself (Audio menu): only then may the locked language change. */
+@@ -2116,6 +2128,26 @@ fun PlayerScreen(
+                     return
+                 }
+                 DecoderSafe.noteError(vm, ctx, error, tracks)
++                // TV 0.9.18: the video decoder refused the file: once, the same file again from the same second with a new
++                // player in the safe decoder set-up (noted just above), before the other ways (VLC) are tried.
++                val n0 = now
++                if (BuildConfig.IS_TV && n0 != null && !tvDecoderRetried && error.errorCode in listOf(PlaybackException.ERROR_CODE_DECODER_INIT_FAILED,
++                        PlaybackException.ERROR_CODE_DECODING_FAILED, PlaybackException.ERROR_CODE_DECODER_QUERY_FAILED)) {
++                    tvDecoderRetried = true
++                    val at = keepPos()
++                    PlayTiming.late("TV: the video decoder refused (${error.errorCodeName.removePrefix("ERROR_CODE_")}) — same file again with the safe decoder set-up, before VLC")
++                    val old = player
++                    runCatching { old.stop() }
++                    val np = buildPlayer(ctx, vm, isOn(opt("fastStart")), softVideo = playerIsSoft)
++                    lockLang()?.let { l -> np.trackSelectionParameters = np.trackSelectionParameters.buildUpon().setPreferredAudioLanguage(l).build() }
++                    player = np
++                    mainPv[0]?.let { pv -> pv.player = np; videoView = pv }
++                    runCatching { old.release() }
++                    PlayerCount.logRelease("decoder retry: old player let go")
++                    resumeAt = at
++                    startWay(n0, at)
++                    return
++                }
+                 onEngineError(error.errorCodeName.removePrefix("ERROR_CODE_"))
+             }
+             override fun onTracksChanged(t: Tracks) {
+-- 
+2.43.0
+
