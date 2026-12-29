@@ -1,0 +1,30 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:30:12 +0000
+Subject: [PATCH] TV 0.9.18 B1.6: arrow keys log only key and screen (no
+ screen-tree walk per arrow)
+
+---
+ .../app/src/main/java/com/example/streamnest/ActLog.kt      | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/ActLog.kt b/StreamNest/app/src/main/java/com/example/streamnest/ActLog.kt
+index 81d1031..a62951b 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/ActLog.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/ActLog.kt
+@@ -181,7 +181,11 @@ object ActLog {
+     fun onKey(root: View, e: KeyEvent) {
+         if (e.action != KeyEvent.ACTION_UP) return
+         val name = KeyEvent.keyCodeToString(e.keyCode).removePrefix("KEYCODE_")
+-        val focus = runCatching { focusedLabel(root) }.getOrNull()
++        // TV 0.9.18: arrow keys log only the key and the screen (walking the whole screen tree on every arrow cost frames
++        // while scrolling); OK / Back / the other keys still name what had focus.
++        val arrow = e.keyCode == KeyEvent.KEYCODE_DPAD_UP || e.keyCode == KeyEvent.KEYCODE_DPAD_DOWN ||
++            e.keyCode == KeyEvent.KEYCODE_DPAD_LEFT || e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
++        val focus = if (BuildConfig.IS_TV && arrow) null else runCatching { focusedLabel(root) }.getOrNull()
+         add("KEY", "$name · $screen" + (focus?.let { " › $it" } ?: ""))
+         if (BuildConfig.IS_TV) TvSmall.lastKey = "$name · $screen" + (focus?.let { " › ${it.take(40)}" } ?: "")
+     }
+-- 
+2.43.0
+
