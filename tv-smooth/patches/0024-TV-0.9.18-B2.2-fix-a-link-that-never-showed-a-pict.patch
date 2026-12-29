@@ -1,0 +1,31 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:58:27 +0000
+Subject: [PATCH] TV 0.9.18 B2.2 fix: a link that never showed a picture gets
+ one network retry, a playing film three
+
+---
+ .../app/src/main/java/com/example/streamnest/PlayerScreen.kt | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 1a771ab..446aff4 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -1707,10 +1707,11 @@ fun PlayerScreen(
+         if (BuildConfig.IS_TV && n != null && code.startsWith("IO_") && !code.contains("HTTP")) {
+             val exoIdx = ((wayIdx + 1) until ways.size).firstOrNull { !ways[it].vlc }
+             if (exoIdx != null) { wayIdx = exoIdx; resumeAt = start; startWay(n, start); return }
+-            if (ioRetries < 3) {
++            // A link that never showed a picture gets one more try (after the internet is back); a film that was playing, three.
++            if (ioRetries < (if (everPictured) 3 else 1)) {
+                 ioRetries++
+                 val round = ioRetries
+-                PlayTiming.mark("network error ($code) — same link again at ${fmtTime(start)} (try $round of 3, no VLC)")
++                PlayTiming.mark("network error ($code) — same link again at ${fmtTime(start)} (try $round, no VLC)")
+                 scope.launch {
+                     val cm = ctx.getSystemService(android.content.Context.CONNECTIVITY_SERVICE) as? android.net.ConnectivityManager
+                     fun online(): Boolean = runCatching {
+-- 
+2.43.0
+
