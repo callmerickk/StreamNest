@@ -1,0 +1,102 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:28:29 +0000
+Subject: [PATCH] TV 0.9.18 B1.1: guard custom focus targets (gone card ->
+ Default, no crash)
+
+---
+ .../src/main/java/com/example/streamnest/TvCommon.kt  | 11 ++++++++++-
+ .../src/main/java/com/example/streamnest/TvDetail.kt  |  4 ++--
+ .../src/main/java/com/example/streamnest/TvHome.kt    |  2 +-
+ .../src/main/java/com/example/streamnest/TvStart.kt   |  4 ++--
+ 4 files changed, 15 insertions(+), 6 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvCommon.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvCommon.kt
+index a36a5a5..eadec3b 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvCommon.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvCommon.kt
+@@ -172,6 +172,15 @@ fun Modifier.tvCard(
+         .clickable(interactionSource = interaction, indication = null) { click.value() }
+ }
+ 
++/** TV 0.9.18: the requester if a card still holds it, else Default. Sending focus to a requester whose card is gone
++ *  (e.g. the focused last card of a row was removed) crashed the app; Default lets Compose pick the nearest card. */
++fun FocusRequester?.orFocusDefault(): FocusRequester {
++    val r = this ?: return FocusRequester.Default
++    if (r === FocusRequester.Default || r === FocusRequester.Cancel) return r
++    // freeFocus() only releases a captured card (ours never capture); it throws when no card holds the requester.
++    return if (runCatching { r.freeFocus() }.isSuccess) r else FocusRequester.Default
++}
++
+ /** Calls [onLeftEdge] (and consumes the key) when LEFT is pressed while focus is inside this element. */
+ fun Modifier.tvLeftEdge(onLeftEdge: (() -> Unit)?): Modifier =
+     if (onLeftEdge == null) this else onPreviewKeyEvent { e ->
+@@ -275,7 +284,7 @@ fun <T> TvRow(
+                     .bigScreenRowMouse(state) // 0.9.5: mouse wheel (Shift) / drag moves the row in big-screen mode
+                     .onFocusChanged { if (it.hasFocus) rowFocus.value?.invoke() }
+                     .focusProperties {
+-                        enter = { if (lastIdx >= 0 && attachedIdx[0] == lastIdx) lastFr else if (lastIdx < 0 && firstOn[0]) firstFr else FocusRequester.Default }
++                        enter = { if (lastIdx >= 0 && attachedIdx[0] == lastIdx) lastFr.orFocusDefault() else if (lastIdx < 0 && firstOn[0]) firstFr.orFocusDefault() else FocusRequester.Default }
+                     }
+                     .focusGroup(),
+                 state = state,
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvDetail.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvDetail.kt
+index 26923b3..2fa0e09 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvDetail.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvDetail.kt
+@@ -463,7 +463,7 @@ fun TvDetailScreen(
+             Modifier.align(if (content) Alignment.TopStart else Alignment.BottomStart)
+                 .padding(start = 70.dp, top = 52.dp, bottom = 34.dp)
+                 // Entering the tab row (DOWN from the actions, UP from the content) always lands on the current tab.
+-                .focusProperties { enter = { tabReqs[tab] ?: FocusRequester.Default } }
++                .focusProperties { enter = { tabReqs[tab].orFocusDefault() } }
+                 .focusGroup(),
+             horizontalArrangement = Arrangement.spacedBy(14.dp),
+             verticalAlignment = Alignment.CenterVertically,
+@@ -653,7 +653,7 @@ private fun TdEpisodes(
+         if (i > 0) epList.scrollToItem((i - 1).coerceAtLeast(0))
+     }
+     Row(Modifier.fillMaxSize()
+-        .focusProperties { enter = { if (epList.layoutInfo.visibleItemsInfo.any { it.key == nextId }) epReq else FocusRequester.Default } }
++        .focusProperties { enter = { if (epList.layoutInfo.visibleItemsInfo.any { it.key == nextId }) epReq.orFocusDefault() else FocusRequester.Default } }
+         .focusGroup()) {
+         // Seasons (focus = select)
+         LazyColumn(Modifier.padding(start = 70.dp).width(124.dp).fillMaxHeight(), contentPadding = PaddingValues(top = 22.dp, bottom = 40.dp),
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
+index 6a0cbca..5de339f 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
+@@ -366,7 +366,7 @@ fun TvHomeScreen(
+                             restoreIndex = rIdx, restoreRequester = restoreFr, onLeftEdge = onLeftEdge,
+                             onRowFocus = { bgImage.value = null; trailerFor.value = null; scrollToSection(ord); prefetchAfter(ord) }, onItemFocus = itemFocus,
+                         ) { _, p, mod ->
+-                            TvContinueCard(vm, p, mod.focusProperties { up = binFr }.tvLongPress { cwMenu = p }) {
++                            TvContinueCard(vm, p, mod.focusProperties { up = binFr.orFocusDefault() }.tvLongPress { cwMenu = p }) {
+                                 if (p.finished()) onOpen(p.asMeta())
+                                 else onPlay(Screen.Player(p.title, p.url, p.subs, p.key, p.image, p.positionMs))
+                             }
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvStart.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvStart.kt
+index cfd66f2..b20cb61 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvStart.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvStart.kt
+@@ -351,7 +351,7 @@ fun TvProfileGate(vm: AppViewModel, active: Boolean, onResume: ((Progress) -> Un
+                 Row(
+                     Modifier.padding(top = 16.dp)
+                         .focusRequester(resumeFr)
+-                        .focusProperties { down = frs.getOrNull(shownIdx) ?: FocusRequester.Default; left = stackFr; up = stackFr }
++                        .focusProperties { down = frs.getOrNull(shownIdx).orFocusDefault(); left = stackFr.orFocusDefault(); up = stackFr.orFocusDefault() }
+                         .tvCard(19.dp, scale = 1.05f) { pick(shown, front) }
+                         .clip(CircleShape).background(Color.White).padding(horizontal = 20.dp, vertical = 9.dp),
+                     verticalAlignment = Alignment.CenterVertically,
+@@ -383,7 +383,7 @@ fun TvProfileGate(vm: AppViewModel, active: Boolean, onResume: ((Progress) -> Un
+                     Box(
+                         Modifier.size(64.dp)
+                             .focusRequester(frs[i])
+-                            .then(if (front != null) Modifier.focusProperties { up = if (stack.size > 1) stripFr else stackFr } else Modifier)
++                            .then(if (front != null) Modifier.focusProperties { up = (if (stack.size > 1) stripFr else stackFr).orFocusDefault() } else Modifier)
+                             .onFocusChanged { if (it.isFocused) focusedIdx = i else if (focusedIdx == i) focusedIdx = -1 }
+                             .tvCard(32.dp, scale = 1f, ring = false) { if (p == null) { cancelled = true; adding = true } else pick(p) }
+                             .drawBehind {
+-- 
+2.43.0
+
