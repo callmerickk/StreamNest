@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:35:21 +0000
+Subject: [PATCH] TV 0.9.18 B2.1: weak boxes reload with a held frame instead
+ of a second player for asked changes; the reload keeps the heard language
+
+---
+ .../src/main/java/com/example/streamnest/PlayerScreen.kt   | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 41dcb38..89941cb 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -3734,6 +3734,10 @@ fun PlayerScreen(
+             swLog(auto, (why ?: label ?: "switch") + " — blocked", st.stream.url, "not switched: HDR isn't allowed"); return
+         }
+         swLog(auto, why ?: label ?: "switch", st.stream.url, "reloaded from the same second")
++        // TV 0.9.18: the reloaded copy starts in the language you are hearing (unless this switch is a sound choice).
++        if (BuildConfig.IS_TV && !usingVlc && why?.startsWith("Audio →") != true) lockLang()?.let { l ->
++            runCatching { player.trackSelectionParameters = player.trackSelectionParameters.buildUpon().setPreferredAudioLanguage(l).build() }
++        }
+         hdrBackTo = if (auto || upgrade) now?.url else null
+         val keep = keepPos()
+         val addonSubs = now?.subs.orEmpty().filter { sub -> st.stream.subtitles.orEmpty().none { it.url == sub.url } }
+@@ -3813,6 +3817,9 @@ fun PlayerScreen(
+                           laneHdr: Boolean = true, lane4k: Boolean = true): Boolean {
+         swapFail = null
+         val url = c.stream.url ?: return false
++        // TV 0.9.18: a weak box (1 GB stick) never opens a second full player for a change you asked for (quality, audio,
++        // source): the caller reloads this player at the same second instead, with the last frame held on screen.
++        if (asked && TvSmall.weak) { swLog(false, why, url, "weak box: reloaded at the same second (held frame), no second player"); return false }
+         // TV 0.9.18: never two quiet swaps at once (each one is a second full player). An automatic one waits its turn by
+         // giving up; one you asked for makes the running one stop, then waits for it to let go of its player.
+         if (BuildConfig.IS_TV && swapBusy[0]) {
+-- 
+2.43.0
+
