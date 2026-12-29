@@ -1,0 +1,50 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:40:42 +0000
+Subject: [PATCH] TV 0.9.18 B3.5a: your place is written to storage off the
+ main thread, in order (TV)
+
+---
+ .../main/java/com/example/streamnest/AppViewModel.kt | 12 ++++++++++--
+ 1 file changed, 10 insertions(+), 2 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/AppViewModel.kt b/StreamNest/app/src/main/java/com/example/streamnest/AppViewModel.kt
+index f477629..abc4d8a 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/AppViewModel.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/AppViewModel.kt
+@@ -515,6 +515,12 @@ class AppViewModel(app: Application) : AndroidViewModel(app), CloudHost {
+     }
+     private fun placeOf(key: String): Long = maxOf(epProgress.value[key]?.updated ?: 0L, progress.value.firstOrNull { it.key == key }?.updated ?: 0L)
+ 
++    /** TV 0.9.18: the place you are at is written to storage on one background thread, in order (it was encoded on the
++     *  main thread every 15 s while a film played: up to 300 episodes each time). */
++    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
++    private val tvSaveLane = Dispatchers.Default.limitedParallelism(1)
++    private fun tvSave(block: () -> Unit) { viewModelScope.launch(tvSaveLane) { runCatching(block) } }
++
+     fun saveProgress(p0: Progress) {
+         val p = if (Feature.smallSync) p0.copy(updated = Cloud.placeAt(current.value?.id, placeOf(p0.key))) else p0
+         if (p.positionMs < 10_000) return
+@@ -524,7 +530,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app), CloudHost {
+             // Every episode keeps its own place (newest 300).
+             val m = epProgress.value + (p.key to p)
+             epProgress.value = if (m.size > 300) m.entries.sortedByDescending { it.value.updated }.take(300).associate { it.key to it.value } else m
+-            lib.edit().putString("eprog", Api.json.encodeToString(epProgress.value)).apply()
++            if (BuildConfig.IS_TV) { val snap = epProgress.value; tvSave { lib.edit().putString("eprog", Api.json.encodeToString(snap)).apply() } }
++            else lib.edit().putString("eprog", Api.json.encodeToString(epProgress.value)).apply()
+             if (!Feature.smallSync) markCur("eprog")
+         }
+         // One entry per series (the latest episode). A finished EPISODE stays (at 100%) so Continue Watching can offer
+@@ -539,7 +546,8 @@ class AppViewModel(app: Application) : AndroidViewModel(app), CloudHost {
+         // No limit: every title you started stays (and syncs with your cloud) until it is finished or removed.
+         progress.value = (if (done && !series) others else listOf(if (done) p.copy(positionMs = p.durationMs) else p) + others)
+         if (done && !series && !BuildConfig.IS_TV) addWatched(p)
+-        val ed = lib.edit().putString("progress", Api.json.encodeToString(progress.value))
++        val ed = if (BuildConfig.IS_TV) lib.edit().also { val snap = progress.value; tvSave { lib.edit().putString("progress", Api.json.encodeToString(snap)).apply() } }
++            else lib.edit().putString("progress", Api.json.encodeToString(progress.value))
+         if (done && p.key !in doneKeys.value) {
+             doneKeys.value = doneKeys.value + p.key
+             doneMs.value = doneMs.value + p.durationMs
+-- 
+2.43.0
+
