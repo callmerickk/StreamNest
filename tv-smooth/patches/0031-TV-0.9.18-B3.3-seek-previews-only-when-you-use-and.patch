@@ -1,0 +1,38 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:42:44 +0000
+Subject: [PATCH] TV 0.9.18 B3.3: seek previews only when you use and rest on
+ the seek bar
+
+---
+ .../src/main/java/com/example/streamnest/PlayerScreen.kt   | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 5faf83a..7fca999 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -906,7 +906,9 @@ fun PlayerScreen(
+     }
+     DisposableEffect(thumbs) { onDispose { thumbs?.close() } }
+     // Open the file for previews a little after playback starts, so the first seek-bar frame shows quickly.
+-    LaunchedEffect(thumbs, firstFrame) { if (firstFrame && thumbs != null) { delay(1500); thumbs.warmUp() } }
++    // TV 0.9.18: not on TV — the file is opened for previews only once you use the seek bar (it cost a second connection
++    // and decoder on the stick for every film, used or not).
++    LaunchedEffect(thumbs, firstFrame) { if (!BuildConfig.IS_TV && firstFrame && thumbs != null) { delay(1500); thumbs.warmUp() } }
+     val audio = remember { ctx.getSystemService(android.content.Context.AUDIO_SERVICE) as AudioManager }
+     val maxVol = remember { audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1) }
+     var autoNextDone by remember { mutableStateOf(false) }
+@@ -7051,7 +7053,8 @@ private fun SeekPreview(thumbs: SeekThumbs?, ms: Long, frac: Float, modifier: Mo
+         val t = thumbs ?: return@LaunchedEffect
+         t.cached(ms)?.let { img = it; imgBucket = bucket; loading = false; return@LaunchedEffect }
+         loading = true
+-        delay(90)
++        // TV 0.9.18: a frame is made only once the remote rests on the bar (~0.45 s), not for every step you pass.
++        delay(if (tv) 450 else 90)
+         val b = t.frameAt(ms)
+         if (b != null) { img = b; imgBucket = bucket }
+         loading = false
+-- 
+2.43.0
+
