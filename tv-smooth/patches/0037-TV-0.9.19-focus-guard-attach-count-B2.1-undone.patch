@@ -1,0 +1,207 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 20:36:46 +0000
+Subject: [PATCH] =?UTF-8?q?TV=200.9.19:=20focus=20guard=20reads=20an=20att?=
+ =?UTF-8?q?ach=20count=20(no=20focus=20calls=20inside=20the=20search,=20fi?=
+ =?UTF-8?q?xes=20=E2=96=BC=20into=20the=20rows);=20B2.1=20undone=20(Upgrad?=
+ =?UTF-8?q?e=20quality=20works=20again);=20versionCode=2076?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+---
+ StreamNest/RELEASE_NOTES.md                   | 10 +++---
+ StreamNest/app/build.gradle.kts               |  4 +--
+ .../java/com/example/streamnest/Changelog.kt  |  8 +++++
+ .../com/example/streamnest/PlayerScreen.kt    |  5 ++-
+ .../java/com/example/streamnest/TvCommon.kt   | 34 +++++++++++++++----
+ .../java/com/example/streamnest/TvHome.kt     |  2 +-
+ .../java/com/example/streamnest/TvStart.kt    |  6 ++--
+ 7 files changed, 48 insertions(+), 21 deletions(-)
+
+diff --git a/StreamNest/RELEASE_NOTES.md b/StreamNest/RELEASE_NOTES.md
+index 0fc9309..c2682f1 100644
+--- a/StreamNest/RELEASE_NOTES.md
++++ b/StreamNest/RELEASE_NOTES.md
+@@ -1,10 +1,8 @@
+-StreamX 0.9.81 · TV 0.9.18
++StreamX 0.9.81 · TV 0.9.19
+ 
+ TV:
+-- Smoother on Fire TV Sticks: Home, rows and the player do less work, and use less memory
+-- Fixed: the app could close when the card you were on was removed from a row
+-- Your sound language stays the same after a quality change or a retry
+-- Much less internet used for sync
+-- The Home button pauses the film; it carries on at the same second when you come back
++- Fixed: ▼ from the top cards goes to Pick up where you left off and the other rows again
++- Fixed: Upgrade quality switches to the better copy again
++- Everything from TV 0.9.18: smoother on Fire TV Sticks, steadier sound language, much less internet for sync
+ 
+ Phone: unchanged (0.9.81).
+diff --git a/StreamNest/app/build.gradle.kts b/StreamNest/app/build.gradle.kts
+index a51e44b..23503d8 100644
+--- a/StreamNest/app/build.gradle.kts
++++ b/StreamNest/app/build.gradle.kts
+@@ -75,8 +75,8 @@ android {
+         create("tv") {
+             dimension = "device"
+             applicationIdSuffix = ".tv"
+-            versionCode = 75
+-            versionName = "TV 0.9.18"
++            versionCode = 76
++            versionName = "TV 0.9.19"
+             buildConfigField("boolean", "IS_TV", "true")
+             buildConfigField("boolean", "HAS_LIVE", "false")
+             buildConfigField("boolean", "HAS_MUSIC", "false")
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/Changelog.kt b/StreamNest/app/src/main/java/com/example/streamnest/Changelog.kt
+index 387da53..9146e07 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/Changelog.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/Changelog.kt
+@@ -20,6 +20,10 @@ private val UserReleases get() = listOf(
+         "Your audio language stays the same when a video changes to another copy",
+         "The developer can choose who has access to StreamX",
+     )),
++    Release("TV 0.9.19", "30 Dec 2026", "Fixes for 0.9.18", listOf(
++        "Fixed: ▼ from the top cards goes to Pick up where you left off and the other rows again",
++        "Fixed: Upgrade quality switches to the better copy again",
++    )),
+     Release("TV 0.9.18", "29 Dec 2026", "Smoother and steadier on Fire TV Sticks", listOf(
+         "Fixed: the app could close when the card you were on was removed from a row",
+         "Changing quality, sound or source no longer leaves a second player running",
+@@ -662,6 +666,10 @@ private val AllReleases get() = listOf(
+         "Plugin crash (missing DataStore) fixed; PluginShield keeps a plugin's error away from the app; no plugin pop-up screens",
+         "Access: AccessLocked around MainActivity and MusicActivity, xshared/devconfig/access/s, live; TVs too",
+     )),
++    Release("TV 0.9.19", "30 Dec 2026", "0.9.18 fixes (versionCode 76)", listOf(
++        "orFocusDefault reads an attach count (tvFocusRequester) instead of calling freeFocus inside the focus search (it cancelled ▼ into the rows)",
++        "B2.1 undone: weak boxes use the quiet second player for asked switches again (the reload's 12 s limit dropped Upgrade back to quick play)",
++    )),
+     Release("TV 0.9.18", "29 Dec 2026", "Stable and smooth plan, builds 1-3 (versionCode 75)", listOf(
+         "Focus targets guarded (orFocusDefault); one quiet swap at a time, second player always released; player open/release log lines",
+         "No warm-up searches on weak boxes; no hidden title-page WebView on weak boxes; Home decode and row build off the main thread",
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 15e7995..f09273f 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -3878,9 +3878,8 @@ fun PlayerScreen(
+                           laneHdr: Boolean = true, lane4k: Boolean = true): Boolean {
+         swapFail = null
+         val url = c.stream.url ?: return false
+-        // TV 0.9.18: a weak box (1 GB stick) never opens a second full player for a change you asked for (quality, audio,
+-        // source): the caller reloads this player at the same second instead, with the last frame held on screen.
+-        if (asked && TvSmall.weak) { swLog(false, why, url, "weak box: reloaded at the same second (held frame), no second player"); return false }
++        // TV 0.9.19: 0.9.18's "weak box reloads instead" is undone: the reload had to show a picture within 12 s, so
++        // Upgrade quality to a VegaMovies file fell back to the quick server; the quiet second player waits up to 25 s.
+         // TV 0.9.18: never two quiet swaps at once (each one is a second full player). An automatic one waits its turn by
+         // giving up; one you asked for makes the running one stop, then waits for it to let go of its player.
+         if (BuildConfig.IS_TV && swapBusy[0]) {
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvCommon.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvCommon.kt
+index c84594d..eba1d60 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvCommon.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvCommon.kt
+@@ -172,14 +172,36 @@ fun Modifier.tvCard(
+         .clickable(interactionSource = interaction, indication = null) { click.value() }
+ }
+ 
+-/** TV 0.9.18: the requester if a card still holds it, else Default. Sending focus to a requester whose card is gone
+- *  (e.g. the focused last card of a row was removed) crashed the app; Default lets Compose pick the nearest card. */
++/**
++ * TV 0.9.19: which focus requesters a card holds right now, counted by a tiny modifier node that is attached and
++ * detached with the card ([tvFocusRequester]). 0.9.18 asked the requester itself (freeFocus) from inside a focus
++ * search, which cancelled the move: ▼ from the top cards no longer reached the rows.
++ */
++private object TvFocusAttach { val count = java.util.WeakHashMap<FocusRequester, IntArray>() }
++private class TvFocusAttachNode(var r: FocusRequester) : Modifier.Node() {
++    override fun onAttach() { TvFocusAttach.count.getOrPut(r) { IntArray(1) }[0]++ }
++    override fun onDetach() { TvFocusAttach.count[r]?.let { it[0] = (it[0] - 1).coerceAtLeast(0) } }
++}
++private data class TvFocusAttachElement(val r: FocusRequester) : androidx.compose.ui.node.ModifierNodeElement<TvFocusAttachNode>() {
++    override fun create() = TvFocusAttachNode(r)
++    override fun update(node: TvFocusAttachNode) {
++        if (node.r === r) return
++        if (node.isAttached) { TvFocusAttach.count[node.r]?.let { it[0] = (it[0] - 1).coerceAtLeast(0) }; TvFocusAttach.count.getOrPut(r) { IntArray(1) }[0]++ }
++        node.r = r
++    }
++}
++/** A focus requester whose card [orFocusDefault] can tell is still there. */
++fun Modifier.tvFocusRequester(r: FocusRequester): Modifier = this.then(TvFocusAttachElement(r)).focusRequester(r)
++
++/** TV 0.9.18/0.9.19: the requester if a card still holds it, else Default (sending focus to a requester whose card is
++ *  gone, e.g. the focused last card of a row was removed, crashed the app). It only reads the count above, so it is safe
++ *  inside a focus search. A requester never put on with [tvFocusRequester] is returned as it is. */
+ @OptIn(ExperimentalComposeUiApi::class)
+ fun FocusRequester?.orFocusDefault(): FocusRequester {
+     val r = this ?: return FocusRequester.Default
+     if (r === FocusRequester.Default || r === FocusRequester.Cancel) return r
+-    // freeFocus() only releases a captured card (ours never capture); it throws when no card holds the requester.
+-    return if (runCatching { r.freeFocus() }.isSuccess) r else FocusRequester.Default
++    val c = TvFocusAttach.count[r] ?: return r
++    return if (c[0] > 0) r else FocusRequester.Default
+ }
+ 
+ /** Calls [onLeftEdge] (and consumes the key) when LEFT is pressed while focus is inside this element. */
+@@ -266,7 +288,7 @@ fun <T> TvRow(
+     val rowFocus = rememberUpdatedState(onRowFocus)
+     val itemFocus = rememberUpdatedState(onItemFocus)
+     val edgeMod = remember(firstFr) {
+-        Modifier.focusRequester(firstFr).onPreviewKeyEvent { e ->
++        Modifier.tvFocusRequester(firstFr).onPreviewKeyEvent { e ->
+             val cb = leftEdge.value
+             if (cb != null && e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) { cb(firstFr); true } else false
+         }
+@@ -303,7 +325,7 @@ fun <T> TvRow(
+                     if (i == 0) DisposableEffect(Unit) { onDispose { firstOn[0] = false } }
+                     if (i == restoreIndex && restoreRequester != null) m = m.focusRequester(restoreRequester)
+                     if (i == lastIdx) {
+-                        m = m.focusRequester(lastFr).onGloballyPositioned { attachedIdx[0] = i }
++                        m = m.tvFocusRequester(lastFr).onGloballyPositioned { attachedIdx[0] = i }
+                         DisposableEffect(i) {
+                             onDispose { if (attachedIdx[0] == i) attachedIdx[0] = -1 }
+                         }
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
+index 61125cf..b2a703b 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
+@@ -370,7 +370,7 @@ fun TvHomeScreen(
+                     when (s) {
+                         is TvHomeSec.Cw -> TvRow(
+                             s.items, key = { it.key }, title = continueTitle, state = state.row(s.key), spacing = 16.dp,
+-                            titleEnd = { TvBinButton(Modifier.focusRequester(binFr)) { cwManage = true } },
++                            titleEnd = { TvBinButton(Modifier.tvFocusRequester(binFr)) { cwManage = true } },
+                             restoreIndex = rIdx, restoreRequester = restoreFr, onLeftEdge = onLeftEdge,
+                             onRowFocus = { bgImage.value = null; trailerFor.value = null; scrollToSection(ord); prefetchAfter(ord) }, onItemFocus = itemFocus,
+                         ) { _, p, mod ->
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvStart.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvStart.kt
+index b20cb61..e93e1be 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvStart.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvStart.kt
+@@ -294,7 +294,7 @@ fun TvProfileGate(vm: AppViewModel, active: Boolean, onResume: ((Progress) -> Un
+                 stack.getOrNull((stackIdx + 2) % n)?.takeIf { n > 2 }?.let { GateCard(it, Modifier.offset(x = 120.dp, y = 16.dp).size(360.dp, 203.dp).graphicsLayer { rotationZ = 6f; alpha = 0.5f }, small = true) }
+                 key(front.key) {
+                     GateCard(front, Modifier.offset(x = 40.dp, y = 0.dp).size(400.dp, 225.dp)
+-                        .focusRequester(stackFr)
++                        .tvFocusRequester(stackFr)
+                         .onFocusChanged { stackFocused = it.isFocused }
+                         .onPreviewKeyEvent { e ->
+                             if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+@@ -312,7 +312,7 @@ fun TvProfileGate(vm: AppViewModel, active: Boolean, onResume: ((Progress) -> Un
+             }
+             // The small cards: one strip the remote selects as a whole; ◀ ▶ change the big card.
+             if (n > 1) Row(Modifier.padding(start = 136.dp, top = 352.dp).width(400.dp).graphicsLayer { alpha = enter.value }
+-                .focusRequester(stripFr)
++                .tvFocusRequester(stripFr)
+                 .onFocusChanged { stripFocused = it.isFocused }
+                 .onPreviewKeyEvent { e ->
+                     if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+@@ -382,7 +382,7 @@ fun TvProfileGate(vm: AppViewModel, active: Boolean, onResume: ((Progress) -> Un
+                 ) {
+                     Box(
+                         Modifier.size(64.dp)
+-                            .focusRequester(frs[i])
++                            .tvFocusRequester(frs[i])
+                             .then(if (front != null) Modifier.focusProperties { up = (if (stack.size > 1) stripFr else stackFr).orFocusDefault() } else Modifier)
+                             .onFocusChanged { if (it.isFocused) focusedIdx = i else if (focusedIdx == i) focusedIdx = -1 }
+                             .tvCard(32.dp, scale = 1f, ring = false) { if (p == null) { cancelled = true; adding = true } else pick(p) }
+-- 
+2.43.0
+
