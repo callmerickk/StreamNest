@@ -1,0 +1,58 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:59:38 +0000
+Subject: [PATCH] TV 0.9.18 Firebase fix: closing the live link cancels its
+ call (the socket used to stay open until the next event)
+
+---
+ .../app/src/main/java/com/example/streamnest/Cloud.kt  | 10 +++++++++-
+ 1 file changed, 9 insertions(+), 1 deletion(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/Cloud.kt b/StreamNest/app/src/main/java/com/example/streamnest/Cloud.kt
+index eaf48d0..b91ad62 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/Cloud.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/Cloud.kt
+@@ -392,6 +392,8 @@ object Cloud {
+ 
+     private fun stopSync() {
+         streamJob?.cancel(); streamJob = null
++        // TV 0.9.18: the old link's socket closes too (it stayed open next to the new one after a restart).
++        if (BuildConfig.IS_TV) runCatching { liveCall?.cancel() }
+         pushJob?.cancel(); pushJob = null
+     }
+ 
+@@ -441,9 +443,11 @@ object Cloud {
+     }
+ 
+     /** TV 0.9.18: the app went to the background: the live link closes (changes made here are still sent). */
++    @Volatile private var liveCall: okhttp3.Call? = null
+     fun onAppBackground() {
+         if (!BuildConfig.IS_TV || streamJob == null) return
+         streamJob?.cancel(); streamJob = null
++        runCatching { liveCall?.cancel() }
+         status.value = "Paused in the background"
+         ActLog.add("SYNC", "live link closed (app in the background)")
+     }
+@@ -613,7 +617,9 @@ object Cloud {
+             val t0 = System.currentTimeMillis(); var stage = "connect"; var events = 0
+             val result = runCatching {
+                 val req = Request.Builder().url("${CloudConfig.DB_URL}/users/${u.uid}.json?auth=$t").header("Accept", "text/event-stream").build()
+-                sse.newCall(req).execute().use { r ->
++                // TV 0.9.18: the call is kept so closing the link really closes it (a cancelled job alone left the socket
++                // reading until the next event).
++                sse.newCall(req).also { liveCall = it }.execute().use { r ->
+                     if (!r.isSuccessful) { stage = "HTTP ${r.code}"; return@use if (r.code == 401) "denied" else "error" }
+                     stage = "open ${r.protocol}"
+                     val src = r.body?.source() ?: return@use "error"
+@@ -638,6 +644,8 @@ object Cloud {
+                 if (e is kotlinx.coroutines.CancellationException) throw e   // stopped on purpose: not an error
+                 stage += " · ${e.javaClass.simpleName}: ${e.message?.take(80)}"; "error"
+             }
++            liveCall = null
++            if (BuildConfig.IS_TV && kotlin.coroutines.coroutineContext[Job]?.isActive == false) return   // closed on purpose (background)
+             when (result) {
+                 "reauth" -> tokenLock.withLock { idExp = 0L }
+                 "denied" -> {
+-- 
+2.43.0
+
