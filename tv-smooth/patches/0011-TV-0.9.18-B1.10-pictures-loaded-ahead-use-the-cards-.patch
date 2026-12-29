@@ -1,0 +1,105 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:31:39 +0000
+Subject: [PATCH] TV 0.9.18 B1.10: pictures loaded ahead use the cards' size
+ mode (FILL, inexact)
+
+---
+ .../src/main/java/com/example/streamnest/TvCommon.kt   |  8 ++++++--
+ .../app/src/main/java/com/example/streamnest/TvHome.kt | 10 +++++-----
+ .../src/main/java/com/example/streamnest/TvLoading.kt  |  4 ++--
+ 3 files changed, 13 insertions(+), 9 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvCommon.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvCommon.kt
+index eadec3b..158e966 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvCommon.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvCommon.kt
+@@ -198,8 +198,12 @@ fun tvImage(url: String?, w: Dp, h: Dp): ImageRequest? {
+ }
+ 
+ /** The same request outside composition (used to pre-load the next hero card into the memory cache). */
+-fun tvRequest(ctx: android.content.Context, url: String, wPx: Int, hPx: Int): ImageRequest =
+-    ImageRequest.Builder(ctx).data(url).size(wPx, hPx).allowRgb565(true).crossfade(false).build()
++fun tvRequest(ctx: android.content.Context, url: String, wPx: Int, hPx: Int, fill: Boolean = false): ImageRequest =
++    ImageRequest.Builder(ctx).data(url).size(wPx, hPx).allowRgb565(true).crossfade(false)
++        // TV 0.9.18: a picture loaded ahead uses the cards' own mode (Crop = FILL, not exact), so the card finds it in
++        // memory; before, the preload was decoded a second way and the card decoded it again.
++        .apply { if (fill && BuildConfig.IS_TV) { scale(coil.size.Scale.FILL); precision(coil.size.Precision.INEXACT) } }
++        .build()
+ 
+ // ───────────── Scrolling ─────────────
+ 
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
+index 8575348..9f4e9ea 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvHome.kt
+@@ -243,7 +243,7 @@ fun TvHomeScreen(
+         runCatching {
+             val loader = coil.Coil.imageLoader(preCtx)
+             fun px(v: androidx.compose.ui.unit.Dp) = with(density) { v.roundToPx() }
+-            fun go(u: String?, w: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp) { if (!u.isNullOrBlank()) loader.enqueue(tvRequest(preCtx, u, px(w), px(h))) }
++            fun go(u: String?, w: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp) { if (!u.isNullOrBlank()) loader.enqueue(tvRequest(preCtx, u, px(w), px(h), fill = true)) }
+             val rows = if (TvWeak.on) 3 else 5
+             val per = if (TvWeak.on) 6 else 9
+             sections.take(rows).forEach { s ->
+@@ -340,7 +340,7 @@ fun TvHomeScreen(
+                     if (s2.numbered || !prefetched.add(s2.key)) continue
+                     val wide2 = tvLandscapeRow(s2.items)
+                     val wPx2 = with(pfD) { (if (wide2) 200.dp else 120.dp).roundToPx() }; val hPx2 = with(pfD) { (if (wide2) 112.dp else 180.dp).roundToPx() }
+-                    s2.items.take(8).forEach { m -> (m.poster ?: backdropOf(m))?.let { u -> pfCtx.imageLoader.enqueue(tvRequest(pfCtx, u, wPx2, hPx2)) } }
++                    s2.items.take(8).forEach { m -> (m.poster ?: backdropOf(m))?.let { u -> pfCtx.imageLoader.enqueue(tvRequest(pfCtx, u, wPx2, hPx2, fill = true)) } }
+                 }
+             }
+             LazyColumn(Modifier.fillMaxSize(), state = ls, contentPadding = PaddingValues(bottom = 90.dp)) {
+@@ -534,7 +534,7 @@ private fun TvHeroDeck(
+                     val nm = items[next].meta
+                     val nu = backdropOf(nm) ?: nm.poster
+                     val ok = nu == null || kotlinx.coroutines.withTimeoutOrNull(4_000) {
+-                        ctx.imageLoader.execute(tvRequest(ctx, nu, wPx, hPx)) is coil.request.SuccessResult
++                        ctx.imageLoader.execute(tvRequest(ctx, nu, wPx, hPx, fill = true)) is coil.request.SuccessResult
+                     } == true
+                     if (ok && System.currentTimeMillis() - lastKey[0] > (if (wide) 6000 else 7500)) page = next
+                 }
+@@ -545,7 +545,7 @@ private fun TvHeroDeck(
+             listOf(items.getOrNull((p + 1) % items.size), items.getOrNull((p - 1 + items.size) % items.size)).forEach { e ->
+                 val m = e?.meta ?: return@forEach
+                 val url = backdropOf(m) ?: m.poster ?: return@forEach
+-                ctx.imageLoader.enqueue(tvRequest(ctx, url, wPx, hPx))
++                ctx.imageLoader.enqueue(tvRequest(ctx, url, wPx, hPx, fill = true))
+             }
+         }
+ 
+@@ -634,7 +634,7 @@ private fun TvHeroDeck(
+                     val mm = items[pp.coerceIn(0, items.lastIndex)].meta
+                     Box(Modifier.fillMaxSize().clip(cardShape)) {
+                         val url = backdropOf(mm) ?: mm.poster
+-                        val art = remember(url, wPx) { url?.let { tvRequest(ctx, it, wPx, hPx) } }
++                        val art = remember(url, wPx) { url?.let { tvRequest(ctx, it, wPx, hPx, fill = true) } }
+                         // TV 0.9.4: on Live / Curve the picture sits lower (its top shows), so the curved top never cuts faces.
+                         if (art != null) AsyncImage(art, mm.name, Modifier.fillMaxSize().graphicsLayer { alpha = artAlpha }, contentScale = ContentScale.Crop,
+                             alignment = if (wide) androidx.compose.ui.BiasAlignment(0f, -0.75f) else Alignment.Center)
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvLoading.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvLoading.kt
+index a9844d8..f98bf87 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvLoading.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvLoading.kt
+@@ -94,7 +94,7 @@ private fun MomentBackground(stills: List<String>) {
+     val two = remember(stills) { stills.take(2) }
+     var i by remember(two) { mutableIntStateOf(0) }
+     LaunchedEffect(two) {
+-        two.getOrNull(1)?.let { ctx.imageLoader.enqueue(tvRequest(ctx, it, 640, 360)) }
++        two.getOrNull(1)?.let { ctx.imageLoader.enqueue(tvRequest(ctx, it, 640, 360, fill = true)) }
+         if (two.size < 2) return@LaunchedEffect
+         while (true) { delay(12_000); i = 1 - i }
+     }
+@@ -106,7 +106,7 @@ private fun MomentBackground(stills: List<String>) {
+         // Zoom in on the first picture, zoom out on the second: a slow cinematic push and pull.
+         val (s0, s1, dx) = if (k == 0) Triple(1.04f, 1.16f, -0.02f) else Triple(1.16f, 1.04f, 0.02f)
+         AsyncImage(
+-            tvRequest(ctx, url, 640, 360), null,
++            tvRequest(ctx, url, 640, 360, fill = true), null,
+             Modifier.fillMaxSize().graphicsLayer {
+                 val v = t.value
+                 val sc = s0 + (s1 - s0) * v
+-- 
+2.43.0
+
