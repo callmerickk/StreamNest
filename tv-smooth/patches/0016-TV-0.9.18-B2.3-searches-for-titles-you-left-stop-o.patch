@@ -1,0 +1,59 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:35:35 +0000
+Subject: [PATCH] TV 0.9.18 B2.3: searches for titles you left stop on TV too
+ (title page and film start)
+
+---
+ .../src/main/java/com/example/streamnest/PlayerScreen.kt   | 7 ++++++-
+ .../src/main/java/com/example/streamnest/PluginSources.kt  | 2 +-
+ .../app/src/main/java/com/example/streamnest/TvDetail.kt   | 2 ++
+ 3 files changed, 9 insertions(+), 2 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 89941cb..fc08f03 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -716,7 +716,12 @@ fun PlayerScreen(
+     var failure by remember { mutableStateOf<String?>(null) }
+     DisposableEffect(Unit) { TrailerHold.on.value = true; onDispose { TrailerHold.on.value = false } }
+     // 0.9.77: the title playing keeps its source searches when another title page opens.
+-    DisposableEffect(p.key) { PluginSources.playingKey = p.key; onDispose { if (PluginSources.playingKey == p.key) PluginSources.playingKey = null } }
++    DisposableEffect(p.key) {
++        PluginSources.playingKey = p.key
++        // TV 0.9.18: the film starts — searches for other titles stop (this title's own, used for upgrades and fallbacks, go on).
++        if (BuildConfig.IS_TV) PluginSources.focus(p.key)
++        onDispose { if (PluginSources.playingKey == p.key) PluginSources.playingKey = null }
++    }
+     LaunchedEffect(Unit) { SourceHealth.init(ctx) }
+     // Developer report when this title ends with no picture (what each plugin answered, from which phone).
+     LaunchedEffect(failure) {
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PluginSources.kt b/StreamNest/app/src/main/java/com/example/streamnest/PluginSources.kt
+index 583752c..8449628 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PluginSources.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PluginSources.kt
+@@ -538,7 +538,7 @@ object PluginSources {
+     /** 0.9.77: the title you're on now (and the one playing). Searches still running for other titles are stopped. */
+     @Volatile var playingKey: String? = null
+     fun focus(id: String): Int {
+-        if (BuildConfig.IS_TV) return 0
++        // TV 0.9.18: on for TV too (old title searches kept running on the stick while you watched or browsed on).
+         val keep = setOfNotNull(id.substringBefore(':'), playingKey?.substringBefore(':'))
+         var n = 0
+         answers.entries.toList().forEach { e ->
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvDetail.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvDetail.kt
+index e300b5c..680416c 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvDetail.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvDetail.kt
+@@ -263,6 +263,8 @@ fun TvDetailScreen(
+     // CNCVerse (the HD server) needs time to find its files: asked as soon as the page opens, so they're there by the
+     // time the video plays. The trailer player is warmed up too (the first one opened slowly on Fire TV).
+     LaunchedEffect(playTarget.target.videoId) {
++        // TV 0.9.18: searches still running for titles you left are stopped (as on the phone).
++        PluginSources.focus(playTarget.target.videoId)
+         runCatching { SlowAddons.watch(vm, cur.type, playTarget.target.videoId) }
+         // TV 0.9.18: a weak box (1 GB stick) makes no hidden WebView here (it cost memory on every title page).
+         if (TvSmall.weak) return@LaunchedEffect
+-- 
+2.43.0
+
