@@ -1,0 +1,123 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Tue, 29 Dec 2026 18:38:25 +0000
+Subject: [PATCH] TV 0.9.18 B2.8: TV memory watch (other titles' answers,
+ paused player, then pictures), answers let go in the background, Home
+ pictures freed once the film plays
+
+---
+ .../com/example/streamnest/MainActivity.kt    |  3 +-
+ .../java/com/example/streamnest/MemWatch.kt   | 37 +++++++++++++++++++
+ .../com/example/streamnest/PlayerScreen.kt    | 10 +++++
+ .../main/java/com/example/streamnest/TvApp.kt |  5 ++-
+ 4 files changed, 53 insertions(+), 2 deletions(-)
+
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/MainActivity.kt b/StreamNest/app/src/main/java/com/example/streamnest/MainActivity.kt
+index 0f69536..5e1a3e5 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/MainActivity.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/MainActivity.kt
+@@ -30,7 +30,7 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
+         runCatching { FrameStats.attach(this) }
+         // 0.9.2: crash reports (Crashlytics): keys, account code and log lines; set up on a background thread.
+         CrashReports.start(this)
+-        if (BuildConfig.IS_TV) TvSmall.on(this)
++        if (BuildConfig.IS_TV) { TvSmall.on(this); MemWatch.tvStart(this) }
+         if (BuildConfig.IS_TV && savedInstanceState == null) { TvSmall.startedAt = android.os.SystemClock.elapsedRealtime(); TvSmall.checkLastRun(this) }
+         // The phone rebuilt the screen (a display change the app doesn't handle itself): say what changed.
+         if (savedInstanceState != null) ActLog.add("APP", "screen rebuilt by Android" + (lastCfg?.let { " · " + cfgDiff(resources.configuration.diff(it)) } ?: ""))
+@@ -177,6 +177,7 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
+         // cleared only when it's critical (15+), so posters no longer vanish and reload at every small squeeze.
+         // TV 0.9.15: Fire TV sends "critical" within the first second of every start even with 300 MB free; obeying it threw
+         // away every poster, so each one loaded twice. Pictures are cleared only when memory is really short.
++        if (BuildConfig.IS_TV && level == android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) MemWatch.tvBackground()
+         if (BuildConfig.IS_TV && level >= android.content.ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != android.content.ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+             val early = android.os.SystemClock.elapsedRealtime() - TvSmall.startedAt < 20_000
+             if (!early && TvSmall.reallyShort(this)) {
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/MemWatch.kt b/StreamNest/app/src/main/java/com/example/streamnest/MemWatch.kt
+index 169f8b8..d58cfc6 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/MemWatch.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/MemWatch.kt
+@@ -39,6 +39,43 @@ object MemWatch {
+         }
+     }
+ 
++    /** TV 0.9.18: the TV's own memory watch, every 15 s for the whole run (the TV used to free only pictures, and only when
++     *  Android said memory was really short). Over 70 % of the app's memory: other titles' source answers and the paused
++     *  player go; over 80 %: the pictures kept in memory too (they reload from disk). */
++    @Volatile private var tvJob: Job? = null
++    fun tvStart(ctx: Context) {
++        if (!BuildConfig.IS_TV || tvJob?.isActive == true) return
++        val app = ctx.applicationContext
++        tvJob = scope.launch {
++            while (true) {
++                delay(15_000)
++                val rt = Runtime.getRuntime()
++                val used = (rt.totalMemory() - rt.freeMemory()).toDouble() / rt.maxMemory()
++                if (used > 0.70) tvRelieve(app, used > 0.80, "${(used * 100).toInt()} % of app memory")
++            }
++        }
++    }
++    /** TV 0.9.18: the app went to the background: answers for titles not on screen are let go. */
++    fun tvBackground() {
++        if (!BuildConfig.IS_TV) return
++        val n = runCatching { PluginSources.running() }.getOrDefault(0)
++        runCatching { PluginSources.trimExcept(currentId) }
++        ActLog.add("APP", "to background · other titles' source answers let go ($n searches were running)")
++    }
++    @Volatile private var tvLast = 0L
++    private fun tvRelieve(ctx: Context, pictures: Boolean, why: String) {
++        val now = System.currentTimeMillis()
++        if (now - tvLast < 20_000) return
++        tvLast = now
++        android.os.Handler(android.os.Looper.getMainLooper()).post {
++            runCatching { PluginSources.trimExcept(currentId) }
++            runCatching { Preloader.release() }
++            if (pictures) runCatching { coil.Coil.imageLoader(ctx).memoryCache?.clear() }
++            ActLog.add("APP", "memory high ($why) — let go of other titles' source answers, the paused player" + (if (pictures) " and pictures in memory" else "") +
++                " · ${TvSmall.mem(ctx)}")
++        }
++    }
++
+     /** Over 75 %: free what can be made again later. At most every 10 s. */
+     fun relieve(ctx: Context, why: String) {
+         val now = System.currentTimeMillis()
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index fc08f03..4de6477 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -1862,6 +1862,16 @@ fun PlayerScreen(
+     // from that source is used for this title.
+     // 0.9.76 (Xstream 0.8.17): memory every 5 s for the first 30 s of each video (phones), and every minute after: above
+     // 85 % the picture memory is let go.
++    // TV 0.9.18: once the film's picture is on, Home's pictures leave memory (they come back from disk when you return).
++    val homePicsFreed = remember { booleanArrayOf(false) }
++    if (BuildConfig.IS_TV) LaunchedEffect(firstFrame) {
++        if (!firstFrame || homePicsFreed[0]) return@LaunchedEffect
++        homePicsFreed[0] = true
++        delay(2_000)
++        val mb = runCatching { coil.Coil.imageLoader(ctx).memoryCache?.size?.div(1048576) }.getOrNull() ?: 0
++        runCatching { coil.Coil.imageLoader(ctx).memoryCache?.clear() }
++        ActLog.add("PLAY", "film on screen — $mb MB of Home pictures let go")
++    }
+     // TV 0.9.18: the same memory lines on TV (they prove what the TV changes saved).
+     LaunchedEffect(now?.url) {
+         if (now == null) return@LaunchedEffect
+diff --git a/StreamNest/app/src/main/java/com/example/streamnest/TvApp.kt b/StreamNest/app/src/main/java/com/example/streamnest/TvApp.kt
+index 627585f..8ed2a90 100644
+--- a/StreamNest/app/src/main/java/com/example/streamnest/TvApp.kt
++++ b/StreamNest/app/src/main/java/com/example/streamnest/TvApp.kt
+@@ -105,7 +105,10 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+         val pre = if (BuildConfig.IS_TV) "TV " else "Big "
+         ActLog.screen = if (profile == null) pre + "Who's watching" else pre + (top?.let { it::class.simpleName } ?: tab.name)
+         ActLog.add("SCREEN", ActLog.screen + (top?.let { " · " + it.toString().take(80) } ?: ""))
+-        if (BuildConfig.IS_TV) { TvSmall.lastScreen = ActLog.screen; FrameStats.onScreen(ActLog.screen) }
++        if (BuildConfig.IS_TV) {
++            TvSmall.lastScreen = ActLog.screen; FrameStats.onScreen(ActLog.screen)
++            MemWatch.currentId = (top as? TvRoute.Detail)?.meta?.id ?: (top as? TvRoute.Player)?.p?.key
++        }
+         else {
+             MemWatch.currentId = (top as? TvRoute.Detail)?.meta?.id ?: (top as? TvRoute.Player)?.p?.key
+             MemWatch.onScreen(vm.appContext, ActLog.screen); FrameStats.onScreen(ActLog.screen)
+-- 
+2.43.0
+
