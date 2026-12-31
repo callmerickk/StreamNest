@@ -1,150 +1,67 @@
-# Round 2: the real path. "dump" adds the screen's text (for checking only).
+# Round 3. A made-up collection ("Weekend Picks", public catalog rows) is put on the emulator so the collection
+# page can be reached without an account.
 start
-wait 0.5
-shot 01-opening-a
-wait 1.0
-shot 01-opening-b
-wait 6
-shot 02-signin-link-phone
+wait 4
+adbroot
+shell am force-stop com.example.streamnest.tv
+push today/tools/collection.json /data/local/tmp/col.json
+shell cp /data/local/tmp/col.json /data/data/com.example.streamnest.tv/files/collections_p1.json && chown $(stat -c %u:%g /data/data/com.example.streamnest.tv) /data/data/com.example.streamnest.tv/files/collections_p1.json && chmod 600 /data/data/com.example.streamnest.tv/files/collections_p1.json && ls -l /data/data/com.example.streamnest.tv/files/collections_p1.json
+start
+wait 7
 key right
 key ok
-wait 0.8
-shot 03-whos-watching
+wait 0.6
 key left
-wait 1.5
-shot 03b-whos-watching-kids-selected dump
 key right
 key ok
 wait 8
-shot 04-quick-guide dump
 key back
 wait 3
-shot 05-first-run-look-picker dump
 key back
 wait 12
-shot 06-home-top-menu-closed dump
+shot y-home dump
+# film page from Popular Movies
+key down
+wait 1
+key down
+wait 3
+key ok
+wait 9
+shot 20-film-page dump
+key down
+wait 3
+shot 20b-film-tabs dump
+key down
+wait 3
+shot 20c-film-tab-content dump
 key right
 wait 3
-shot 06b-home-top-next-card
-key down
+shot 20d-film-cast dump
+key right
 wait 3
-shot 06c-home-top-play-button dump
-key down
+shot 20e-film-trailers dump
+key up 4 0.8
 wait 3
-shot 07-home-card-selected dump
-key right 3 1.0
-wait 2
-shot 07b-home-card-selected-4th
-key down
-wait 3
-shot 08-home-row2 dump
-key down
-wait 3
-shot 08b-home-row3 dump
-key down
-wait 3
-shot 08c-home-row4 dump
-key down
-wait 3
-shot 08d-home-row5 dump
-key right 30 0.35
-wait 3
-shot 09-home-row-end dump
-key up 12 0.5
-wait 3
-shot x-home-back-top dump
-# recording: down three rows, right six cards, open a film, back
-recstart
-wait 2
-key down 3 1.2
-key right 6 0.9
-key ok
-wait 7
-key back
-wait 4
-recstop 30-recording-rows-film-back
-wait 2
-shot x-after-recording dump
-key back
-wait 2
-shot 10-side-menu-open dump
-key up
-wait 1
+shot y-film-top dump
 key ok
 wait 4
-shot 12-search dump
-key ok
-wait 4
-shot 13-search-keyboard dump
-text dune
-wait 2
-shot 13b-search-keyboard-typed
-key 66
-wait 9
-shot 14-search-results dump
-key down
-wait 2
-shot 14b-search-result-selected dump
-key ok
-wait 8
-shot 15-film-page dump
-key down
-wait 2
-shot 15b-film-page-tabs dump
-key down
-wait 3
-shot 15c-film-more-like-this dump
-key back
-wait 3
-key back
-wait 3
-shot x-after-film-back dump
-key back
-wait 2
-key ok
-wait 4
-shot x-search-keyboard-2 dump
-text breaking bad
-key 66
-wait 9
-key down
-wait 2
-key ok
-wait 8
-shot 16-series-page dump
-key down
-wait 3
-shot 16b-series-tabs dump
-key down
-wait 3
-shot 16c-series-episodes dump
-key down
-wait 2
-shot 16d-series-episodes-down dump
-key back
-wait 3
-shot x-series-after-back dump
-key up 3 0.8
-key ok
-wait 4
-shot 17-player-loading dump
+shot 21-player-loading dump
+wait 12
+shot 21b-player-12s dump
 wait 15
-shot 17b-player-after-15s dump
+shot 21c-player-27s dump
 key down
 wait 2
-shot 17c-player-down dump
+shot 21d-player-down dump
 key ok
 wait 3
-shot 17d-player-panel dump
+shot 21e-player-ok dump
 key back
-wait 2
+wait 3
+shot y-player-back1 dump
 key back
-wait 2
+wait 3
+shot y-player-back2 dump
 key back
-wait 2
-shot x-after-player dump
-key back
-wait 2
-key back
-wait 2
-shot x-reset dump
+wait 3
+shot y-player-back3 dump

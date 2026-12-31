@@ -1,0 +1,5 @@
+{"collections":[{"id":"weekend","title":"Weekend Picks","viewMode":"TABBED_GRID","showAllTab":true,"folders":[
+ {"id":"films","title":"Big films","tileShape":"LANDSCAPE","sources":[{"provider":"addon","addonId":"com.linvo.cinemeta","catalogId":"top","type":"movie","title":"Big films"}]},
+ {"id":"shows","title":"Binge shows","tileShape":"LANDSCAPE","sources":[{"provider":"addon","addonId":"com.linvo.cinemeta","catalogId":"top","type":"series","title":"Binge shows"}]},
+ {"id":"rated","title":"Top rated","tileShape":"LANDSCAPE","sources":[{"provider":"addon","addonId":"com.linvo.cinemeta","catalogId":"imdbRating","type":"movie","title":"Top rated"}]}
+]}]}

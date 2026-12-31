@@ -1,6 +1,7 @@
 #!/bin/bash
 # Drives StreamX TV on the emulator with remote keys and takes screenshots, from a plan file (run by tv-shots.yml).
-# Plan lines:  start · key <up|down|left|right|ok|back|menu|code> [times] [pause s] · wait <s> · shot <name> [dump]
+# Plan lines:  start · adbroot · push <file> <device path> · shell <cmd>
+#              start · key <up|down|left|right|ok|back|menu|code> [times] [pause s] · wait <s> · shot <name> [dump]
 #              text <letters> · recstart · recstop <name> · # comment
 set -u
 PLAN=${1:-today/tools/plan.txt}
@@ -20,6 +21,9 @@ while IFS= read -r -u 3 line || [ -n "$line" ]; do
     start) adb shell am start -W -n $PKG/com.example.streamnest.MainActivity >/dev/null; say "started";;
     key) c=$(code $2); n=${3:-1}; p=${4:-0.8}; for i in $(seq 1 $n); do adb shell input keyevent $c; sleep $p; done; say "key $2 x$n";;
     wait) sleep $2;;
+    shell) shift; say "shell: $(adb shell "$*" 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-200)";;
+    adbroot) say "root: $(adb root 2>&1 | tr -d '\r')"; sleep 3; adb wait-for-device;;
+    push) adb push "$2" "$3" >/dev/null 2>&1 && say "pushed $2" || say "push FAILED $2";;
     text) shift; adb shell input text "$(echo "$*" | sed 's/ /%s/g')"; say "text $*";;
     shot) N=$((N+1)); adb exec-out screencap -p > $OUT/$2.png; s=$(stat -c %s $OUT/$2.png 2>/dev/null || echo 0)
           if [ "${3:-}" = dump ]; then timeout 25 adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 && adb pull /sdcard/ui.xml $OUT/$2.xml >/dev/null 2>&1; fi
