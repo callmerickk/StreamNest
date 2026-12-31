@@ -65,3 +65,181 @@ shot y-player-back2 dump
 key back
 wait 3
 shot y-player-back3 dump
+# ── series page (fresh start each section: Who's watching opens Me by itself) ──
+shell am force-stop com.example.streamnest.tv
+start
+wait 16
+key down 3 1.2
+wait 3
+shot y-series-row dump
+key ok
+wait 9
+shot 22-series-page dump
+key down
+wait 3
+shot 22b-series-episodes-tab dump
+key down
+wait 3
+shot 22c-series-episodes dump
+key down
+wait 3
+shot 22d-series-episodes-down dump
+key up
+key up
+key right
+wait 3
+shot 22e-series-more-like-this dump
+# ── collection ──
+shell am force-stop com.example.streamnest.tv
+start
+wait 16
+key down 4 1.2
+wait 3
+shot 23-home-collection-row dump
+key ok
+wait 8
+shot 24-collection-page dump
+key down
+wait 3
+shot 24b-collection-down dump
+key right 2 1
+wait 3
+shot 24c-collection-right dump
+# ── search ──
+shell am force-stop com.example.streamnest.tv
+start
+wait 16
+key back
+wait 2
+shot 25-side-menu-open dump
+key up
+key ok
+wait 4
+shot 26-search-empty dump
+key ok
+wait 4
+shot 26b-search-keyboard dump
+text dune
+wait 2
+shot 26c-search-keyboard-typed
+key 66
+wait 6
+key back
+wait 3
+shot 26d-search-after-typing dump
+key back
+wait 3
+shot 26e-search-after-back dump
+# ── library ──
+shell am force-stop com.example.streamnest.tv
+start
+wait 16
+key back
+wait 2
+key down
+key ok
+wait 5
+shot 27-library dump
+key down
+wait 2
+shot 27b-library-down dump
+key right
+wait 2
+shot 27c-library-right dump
+# ── my space ──
+shell am force-stop com.example.streamnest.tv
+start
+wait 16
+key back
+wait 2
+key down 2
+key ok
+wait 5
+shot 28-my-space dump
+key down
+wait 2
+shot 28b-my-space-down dump
+key down
+wait 2
+shot 28c-my-space-down2 dump
+# ── settings, each section ──
+shell am force-stop com.example.streamnest.tv
+start
+wait 16
+key back
+wait 2
+key down 3
+key ok
+wait 4
+shot 29-settings dump
+key ok
+wait 4
+shot 29a-settings-account dump
+key back
+wait 2
+key down
+key ok
+wait 4
+shot 29b-settings-layout dump
+key back
+wait 2
+key down
+key ok
+wait 4
+shot 29c-settings-sources dump
+key back
+wait 2
+key down
+key ok
+wait 4
+shot 29d-settings-playback dump
+key back
+wait 2
+key down
+key ok
+wait 4
+shot 29e-settings-network dump
+key back
+wait 2
+key down
+key ok
+wait 4
+shot 29f-settings-integrations dump
+key ok
+wait 4
+shot 29f2-settings-integrations-first-item dump
+key back
+wait 2
+key back
+wait 2
+key down
+key ok
+wait 4
+shot 29g-settings-notifications dump
+key back
+wait 2
+key down
+key ok
+wait 4
+shot 29h-settings-licenses dump
+key back
+wait 2
+key down
+key ok
+wait 4
+shot 29i-settings-update-log dump
+key back
+wait 2
+key down
+key ok
+wait 4
+shot 29j-settings-advanced dump
+# ── exit question ──
+shell am force-stop com.example.streamnest.tv
+start
+wait 16
+key back
+wait 2
+key back
+wait 2
+shot 31-exit-question dump
