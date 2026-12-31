@@ -1,11 +1,10 @@
-# Round 3. A made-up collection ("Weekend Picks", public catalog rows) is put on the emulator so the collection
-# page can be reached without an account.
+# Round 4 (last): what round 3 missed. Setup as before: made-up collection, skip sign-in, profile "Me".
 start
 wait 4
 adbroot
 shell am force-stop com.example.streamnest.tv
 push today/tools/collection.json /data/local/tmp/col.json
-shell cp /data/local/tmp/col.json /data/data/com.example.streamnest.tv/files/collections_p1.json && chown $(stat -c %u:%g /data/data/com.example.streamnest.tv) /data/data/com.example.streamnest.tv/files/collections_p1.json && chmod 600 /data/data/com.example.streamnest.tv/files/collections_p1.json && ls -l /data/data/com.example.streamnest.tv/files/collections_p1.json
+shell cp /data/local/tmp/col.json /data/data/com.example.streamnest.tv/files/collections_p1.json && chown $(stat -c %u:%g /data/data/com.example.streamnest.tv) /data/data/com.example.streamnest.tv/files/collections_p1.json && chmod 600 /data/data/com.example.streamnest.tv/files/collections_p1.json
 start
 wait 7
 key right
@@ -19,150 +18,56 @@ key back
 wait 3
 key back
 wait 12
-shot y-home dump
-# film page from Popular Movies
-key down
-wait 1
-key down
+# ── film page: Cast and Trailers tabs, then the player's Choose source ──
+key down 2 1
 wait 3
 key ok
 wait 9
-shot 20-film-page dump
 key down
 wait 3
-shot 20b-film-tabs dump
+key right
+wait 3
+shot 40-film-cast-tab dump
 key down
 wait 3
-shot 20c-film-tab-content dump
+shot 40b-film-cast-row dump
+key up
 key right
 wait 3
-shot 20d-film-cast dump
-key right
+shot 41-film-trailers-tab dump
+key down
 wait 3
-shot 20e-film-trailers dump
+shot 41b-film-trailers-row dump
 key up 4 0.8
-wait 3
-shot y-film-top dump
+wait 2
+key ok
+wait 30
+shot 42-player-no-source dump
+key right
+wait 2
+shot 42b-player-choose-source-focused dump
 key ok
 wait 4
-shot 21-player-loading dump
-wait 12
-shot 21b-player-12s dump
-wait 15
-shot 21c-player-27s dump
-key down
-wait 2
-shot 21d-player-down dump
-key ok
-wait 3
-shot 21e-player-ok dump
-key back
-wait 3
-shot y-player-back1 dump
-key back
-wait 3
-shot y-player-back2 dump
-key back
-wait 3
-shot y-player-back3 dump
-# ── series page (fresh start each section: Who's watching opens Me by itself) ──
-shell am force-stop com.example.streamnest.tv
-start
-wait 16
-key down 3 1.2
-wait 3
-shot y-series-row dump
-key ok
-wait 9
-shot 22-series-page dump
-key down
-wait 3
-shot 22b-series-episodes-tab dump
-key down
-wait 3
-shot 22c-series-episodes dump
-key down
-wait 3
-shot 22d-series-episodes-down dump
-key up
-key up
-key right
-wait 3
-shot 22e-series-more-like-this dump
-# ── collection ──
+shot 43-player-sources-panel dump
+wait 10
+shot 43b-player-sources-panel-10s dump
+# ── collection: open a folder ──
 shell am force-stop com.example.streamnest.tv
 start
 wait 16
 key down 4 1.2
 wait 3
-shot 23-home-collection-row dump
 key ok
 wait 8
-shot 24-collection-page dump
+key down
+wait 2
+key ok
+wait 8
+shot 44-collection-folder-big-films dump
 key down
 wait 3
-shot 24b-collection-down dump
-key right 2 1
-wait 3
-shot 24c-collection-right dump
-# ── search ──
-shell am force-stop com.example.streamnest.tv
-start
-wait 16
-key back
-wait 2
-shot 25-side-menu-open dump
-key up
-key ok
-wait 4
-shot 26-search-empty dump
-key ok
-wait 4
-shot 26b-search-keyboard dump
-text dune
-wait 2
-shot 26c-search-keyboard-typed
-key 66
-wait 6
-key back
-wait 3
-shot 26d-search-after-typing dump
-key back
-wait 3
-shot 26e-search-after-back dump
-# ── library ──
-shell am force-stop com.example.streamnest.tv
-start
-wait 16
-key back
-wait 2
-key down
-key ok
-wait 5
-shot 27-library dump
-key down
-wait 2
-shot 27b-library-down dump
-key right
-wait 2
-shot 27c-library-right dump
-# ── my space ──
-shell am force-stop com.example.streamnest.tv
-start
-wait 16
-key back
-wait 2
-key down 2
-key ok
-wait 5
-shot 28-my-space dump
-key down
-wait 2
-shot 28b-my-space-down dump
-key down
-wait 2
-shot 28c-my-space-down2 dump
-# ── settings, each section ──
+shot 44b-collection-folder-down dump
+# ── settings: integrations (scrolled), notifications, licenses, update log, advanced ──
 shell am force-stop com.example.streamnest.tv
 start
 wait 16
@@ -171,75 +76,69 @@ wait 2
 key down 3
 key ok
 wait 4
-shot 29-settings dump
+key down 5 0.8
 key ok
 wait 4
-shot 29a-settings-account dump
-key back
+key down 6 0.6
 wait 2
-key down
-key ok
-wait 4
-shot 29b-settings-layout dump
-key back
+shot 45-settings-integrations-down6 dump
+key down 6 0.6
 wait 2
-key down
-key ok
-wait 4
-shot 29c-settings-sources dump
-key back
+shot 45b-settings-integrations-down12 dump
+key down 6 0.6
 wait 2
-key down
-key ok
-wait 4
-shot 29d-settings-playback dump
-key back
+shot 45c-settings-integrations-down18 dump
+key left 3 0.6
 wait 2
-key down
-key ok
-wait 4
-shot 29e-settings-network dump
-key back
-wait 2
-key down
-key ok
-wait 4
-shot 29f-settings-integrations dump
-key ok
-wait 4
-shot 29f2-settings-integrations-first-item dump
-key back
-wait 2
-key back
-wait 2
-key down
-key ok
-wait 4
-shot 29g-settings-notifications dump
-key back
-wait 2
-key down
-key ok
-wait 4
-shot 29h-settings-licenses dump
-key back
-wait 2
-key down
-key ok
-wait 4
-shot 29i-settings-update-log dump
-key back
-wait 2
-key down
-key ok
-wait 4
-shot 29j-settings-advanced dump
-# ── exit question ──
+shot y-settings-after-left dump
 shell am force-stop com.example.streamnest.tv
 start
 wait 16
 key back
 wait 2
+key down 3
+key ok
+wait 4
+key down 6 0.8
+key ok
+wait 4
+shot 46-settings-notifications dump
+shell am force-stop com.example.streamnest.tv
+start
+wait 16
 key back
 wait 2
-shot 31-exit-question dump
+key down 3
+key ok
+wait 4
+key down 7 0.8
+key ok
+wait 4
+shot 47-settings-licenses dump
+shell am force-stop com.example.streamnest.tv
+start
+wait 16
+key back
+wait 2
+key down 3
+key ok
+wait 4
+key down 8 0.8
+key ok
+wait 4
+shot 48-settings-update-log dump
+shell am force-stop com.example.streamnest.tv
+start
+wait 16
+key back
+wait 2
+key down 3
+key ok
+wait 4
+key down 9 0.8
+key ok
+wait 4
+shot 49-settings-advanced dump
+key down 5 0.6
+wait 2
+shot 49b-settings-advanced-down dump
