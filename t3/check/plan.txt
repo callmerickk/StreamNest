@@ -1,0 +1,67 @@
+# T3a check on the emulator (crashes, focus, Back to the same card, player). Never proves smoothness: only the Stick's logs do.
+start
+wait 7
+key right
+key ok
+wait 1
+key right
+key ok
+wait 8
+key back
+wait 3
+key back
+wait 12
+shot 01-home dump
+key down 2 1
+wait 2
+shot 02-row-first-card dump
+key right 6 0.15
+shot 03-row-right6-fast
+wait 1.5
+shot 03b-row-right6-rested dump
+hold right
+wait 1.5
+shot 04-after-hold dump
+key ok
+wait 6
+shot 05-title-page dump
+key back
+wait 0.5
+shot 06-back-home-half-second dump
+wait 2
+shot 06b-back-home dump
+key down 1 0.6
+key down 1 0.6
+key down 1 0.6
+wait 1.5
+shot 07-down3 dump
+key up 1 0.6
+wait 1.5
+shot 08-up1 dump
+key left 14 0.25
+wait 1.5
+shot 09-sidebar-open dump
+key right
+wait 1.5
+shot 10-sidebar-closed dump
+key ok
+wait 7
+shot 11-title-page-2 dump
+key ok
+wait 35
+shot 12-player
+key back
+wait 4
+shot 13-title-after-film dump
+wait 10
+key back
+wait 1
+shot 14-home-after-film dump
+key down 1 0.6
+key right 3 0.4
+key ok
+wait 6
+key back
+wait 1
+shot 15-back-home-again dump
+actlog
