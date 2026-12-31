@@ -14,7 +14,7 @@ adb install -r "$APK" >/dev/null && say "installed $(basename "$APK")" || { say 
 adb logcat -c; adb logcat -b crash -c
 code() { case $1 in up) echo 19;; down) echo 20;; left) echo 21;; right) echo 22;; ok) echo 23;; back) echo 4;; menu) echo 82;; *) echo $1;; esac; }
 N=0
-while IFS= read -r line || [ -n "$line" ]; do
+while IFS= read -r -u 3 line || [ -n "$line" ]; do
   line=${line%%#*}; set -- $line; [ $# -eq 0 ] && continue
   case $1 in
     start) adb shell am start -W -n $PKG/com.example.streamnest.MainActivity >/dev/null; say "started";;
@@ -29,7 +29,7 @@ while IFS= read -r line || [ -n "$line" ]; do
     recstop) adb shell pkill -INT screenrecord; sleep 3; wait ${REC:-0} 2>/dev/null; adb pull /sdcard/rec.mp4 $OUT/$2.mp4 >/dev/null 2>&1; say "recording saved $2.mp4";;
     *) say "unknown: $line";;
   esac
-done < "$PLAN"
+done 3< "$PLAN"
 adb logcat -d -b crash > $OUT/crash.txt 2>/dev/null || true
 adb logcat -d | grep -iE "$PKG|AndroidRuntime|ActivityManager: (ANR|Process)" | tail -400 > $OUT/logcat-tail.txt || true
 say "crashes: $(grep -c "Process: $PKG" $OUT/crash.txt)"
