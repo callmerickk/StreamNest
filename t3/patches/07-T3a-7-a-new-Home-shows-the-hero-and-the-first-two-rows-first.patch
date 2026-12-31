@@ -1,0 +1,51 @@
+From 868de63caa10cc41ea0b77d85380ae5044bdafd8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:35:30 +0000
+Subject: [PATCH] T3a 7: a new Home shows the hero and the first two rows
+ first, the rest a frame later; fade only (TV only)
+
+---
+ app/src/main/java/com/example/streamnest/TvApp.kt  | 3 ++-
+ app/src/main/java/com/example/streamnest/TvHome.kt | 8 ++++++--
+ 2 files changed, 8 insertions(+), 3 deletions(-)
+
+diff --git a/app/src/main/java/com/example/streamnest/TvApp.kt b/app/src/main/java/com/example/streamnest/TvApp.kt
+index 24a4980..87f0085 100644
+--- a/app/src/main/java/com/example/streamnest/TvApp.kt
++++ b/app/src/main/java/com/example/streamnest/TvApp.kt
+@@ -269,7 +269,8 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+         val homeIn = remember(profile?.id) { androidx.compose.animation.core.Animatable(if (prevPid.value == null && profile != null) 0f else 1f) }
+         SideEffect { prevPid.value = profile?.id }
+         LaunchedEffect(homeIn) { homeIn.animateTo(1f, androidx.compose.animation.core.tween(380, easing = androidx.compose.animation.core.FastOutSlowInEasing)) }
+-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = homeIn.value; val sc = 0.98f + 0.02f * homeIn.value; scaleX = sc; scaleY = sc }
++        // TV T3 (#3): on TV Home only fades in (no scale: scaling the whole first Home frame cost the stick frames).
++        Box(Modifier.fillMaxSize().graphicsLayer { alpha = homeIn.value; if (!BuildConfig.IS_TV) { val sc = 0.98f + 0.02f * homeIn.value; scaleX = sc; scaleY = sc } }
+             .background(if (Palette.glass) Color(0xFF05060A) else Bg)) {
+             // TV 0.9.3 Glass theme: a soft blur of the poster you are on behind every page (a tiny picture stretched —
+             // blurry by itself, almost free on a stick), the see-through page colour on top.
+diff --git a/app/src/main/java/com/example/streamnest/TvHome.kt b/app/src/main/java/com/example/streamnest/TvHome.kt
+index c7c4534..be7d9c8 100644
+--- a/app/src/main/java/com/example/streamnest/TvHome.kt
++++ b/app/src/main/java/com/example/streamnest/TvHome.kt
+@@ -378,7 +378,11 @@ fun TvHomeScreen(
+     }
+     // TV T3 #2: each row's "last card" requester, so Back from a title page (Home was kept alive) lands on that card.
+     val rowLast = remember { HashMap<String, FocusRequester>() }
+-    // TV T3: the rows past the screen are made only once Home's first frames are up (#3 / #7).
++    // TV T3 (#3): a new Home's first frame has the hero and the first two rows; the other rows come one frame later.
++    // (Not when Home is made again to land on a card further down: that row has to be there for the focus to land.)
++    var allRows by remember { mutableStateOf(!BuildConfig.IS_TV || (state.focusRow != null && state.focusRow != DeckRow)) }
++    if (BuildConfig.IS_TV) LaunchedEffect(Unit) { withFrameNanos { }; withFrameNanos { }; allRows = true }
++    // TV T3: the rows past the screen are made only once Home's first frames are up (#5 / #7).
+     var extOn by remember { mutableStateOf(false) }
+     if (BuildConfig.IS_TV) LaunchedEffect(Unit) { withFrameNanos { }; withFrameNanos { }; delay(400); extOn = true }
+     if (BuildConfig.IS_TV) LaunchedEffect(Unit) {
+@@ -454,7 +458,7 @@ fun TvHomeScreen(
+                         shown = shown,
+                     ) else if (loading && showHero) TvDeckPlaceholder() else Spacer(Modifier.height(54.dp))
+                 }
+-                itemsIndexed(sections, key = { _, s -> s.key }, contentType = { _, s ->
++                itemsIndexed(if (allRows) sections else sections.take(2), key = { _, s -> s.key }, contentType = { _, s ->
+                     when (s) { is TvHomeSec.Cw -> "cw"; is TvHomeSec.Col -> "col"; is TvHomeSec.Metas -> "row" }
+                 }) { ord, s ->
+                     val rIdx = if (s.key == restoreRow) restoreIdx else if (restoreRow == null && ord == 0 && deck.isEmpty()) 0 else -1
