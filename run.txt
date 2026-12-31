@@ -1,0 +1,51 @@
+18:13:28 device: Android 9 · Physical size: 1920x1080 · Physical density: 320 · MemTotal: 1016364 kB
+18:13:56 installed app-tv-debug.apk
+18:13:58 started
+18:14:06 key right x1
+18:14:07 key ok x1
+18:14:10 key left x1
+18:14:11 key right x1
+18:14:12 key ok x1
+18:14:21 key back x1
+18:14:25 key back x1
+18:14:39 key down x2
+18:14:43 key ok x1
+18:14:54 shot y-film (1380226 bytes, app alive)
+18:14:55 key ok x1
+18:15:49 shot 50-player-playing (1556140 bytes, app alive)
+18:15:52 key ok x1
+18:15:55 shot 50b-player-controls (39892 bytes, app alive)
+18:15:57 key down x1
+18:16:00 shot 50c-player-controls-down (41079 bytes, app alive)
+18:16:01 key right x1
+18:16:05 shot 50d-player-controls-right (44256 bytes, app alive)
+18:16:06 key right x1
+18:16:10 shot 50e-player-controls-right2 (40931 bytes, app alive)
+18:16:11 key ok x1
+18:16:16 shot 50f-player-panel (85920 bytes, app alive)
+18:16:19 key back x1
+18:16:23 key up x1
+18:16:30 shot 50g-player-controls-up (221598 bytes, app alive)
+18:16:33 key ok x1
+18:16:38 shot 50h-player-panel-2 (810441 bytes, app alive)
+18:16:40 key back x1
+18:16:44 key left x1
+18:16:59 shot 50i-player-seek-left (191543 bytes, app alive)
+18:17:08 shot 50j-player-controls-hidden (871454 bytes, app alive)
+18:17:08 shell: 
+18:17:10 started
+18:17:27 key back x1
+18:17:32 key down x3
+18:17:33 key ok x1
+18:17:42 key down x5
+18:17:43 key ok x1
+18:17:53 key down x10
+18:17:57 shot 51-integrations-10 (117248 bytes, app alive)
+18:18:03 key down x10
+18:18:06 shot 51b-integrations-20 (117248 bytes, app alive)
+18:18:13 key down x10
+18:18:16 shot 51c-integrations-30 (117248 bytes, app alive)
+18:18:22 key down x10
+18:18:26 shot 51d-integrations-40 (117248 bytes, app alive)
+18:18:26 crashes: 0
+18:18:26 done, 15 shots
