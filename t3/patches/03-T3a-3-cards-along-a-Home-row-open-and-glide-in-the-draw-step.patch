@@ -1,0 +1,446 @@
+From 7370fe87e79d34d90c95b87a4cdf67c0ffa7fe58 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:32:45 +0000
+Subject: [PATCH] T3a 3: cards along a Home row open and glide in the draw step
+ with one spring (TV only)
+
+---
+ .../java/com/example/streamnest/TvCommon.kt   | 191 +++++++++++++++++-
+ .../java/com/example/streamnest/TvHome.kt     | 122 ++++++++++-
+ 2 files changed, 306 insertions(+), 7 deletions(-)
+
+diff --git a/app/src/main/java/com/example/streamnest/TvCommon.kt b/app/src/main/java/com/example/streamnest/TvCommon.kt
+index 393ba7f..7b9c075 100644
+--- a/app/src/main/java/com/example/streamnest/TvCommon.kt
++++ b/app/src/main/java/com/example/streamnest/TvCommon.kt
+@@ -77,6 +77,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
+ import androidx.compose.ui.input.key.type
+ import androidx.compose.ui.layout.ContentScale
+ import androidx.compose.ui.layout.onGloballyPositioned
++import androidx.compose.ui.layout.layout
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.platform.LocalDensity
+ import androidx.compose.ui.text.font.FontWeight
+@@ -251,6 +252,122 @@ fun TvManualScroll(content: @Composable () -> Unit) {
+     CompositionLocalProvider(LocalTvRowSpec provides platform, LocalBringIntoViewSpec provides TvNoAutoScroll, content = content)
+ }
+ 
++
++// ───────────── TV T3: glide (one spring per row, moves only in the draw step) ─────────────
++
++/**
++ * TV T3: a spring set by feel, like Xstream's surfSpring: [response] = about how long it takes to arrive (s), [damping]
++ * = 1 no bounce, lower = a little bounce. A new target keeps the current speed (holding a key glides instead of
++ * starting from zero at every step). Stepped by [TvRowMotion]'s frame loop; [value] is read only while drawing.
++ */
++class TvSpring(start: Float, private val response: Float = 0.30f, private val damping: Float = 0.86f, private val rest: Float = 0.002f) {
++    val state = androidx.compose.runtime.mutableFloatStateOf(start)
++    var value: Float
++        get() = state.floatValue
++        set(v) { state.floatValue = v }
++    var target = start
++    var velocity = 0f
++    fun snap(v: Float) { value = v; target = v; velocity = 0f }
++    /** Advances [dt] seconds; false once it rests on the target. */
++    fun step(dt: Float): Boolean {
++        var x = value; var v = velocity
++        if (x == target && v == 0f) return false
++        val k = (2f * Math.PI.toFloat() / response).let { it * it }
++        val c = 4f * Math.PI.toFloat() * damping / response
++        var left = dt
++        while (left > 0f) {
++            val h = minOf(left, 1f / 240f)
++            v += (-k * (x - target) - c * v) * h
++            x += v * h
++            left -= h
++        }
++        if (kotlin.math.abs(x - target) < rest && kotlin.math.abs(v) < rest * 10f) { value = target; velocity = 0f; return false }
++        value = x; velocity = v
++        return true
++    }
++}
++
++/**
++ * TV T3 (#5): how one Home row moves. Layout changes once per key (the focused card gets its open width at once and
++ * the row jumps to its new scroll place); what you see follows smoothly in the draw step:
++ *  - [f]: where the "open" is, in card numbers (a spring towards the focused card),
++ *  - [openAmt]: 1 while the row has focus, 0 when focus left it,
++ *  - [lag]: how far the drawn row still is from its laid-out scroll place (px, springs to 0).
++ * A card draws [vis] wide (its picture is laid out at the open width and cut in the draw step); the cards after it are
++ * moved by [offset]. Cards that don't open ([openPx] = [basePx]) only follow [lag].
++ */
++@androidx.compose.runtime.Stable
++class TvRowMotion(val basePx: Float, val openPx: Float, val extPx: Int) {
++    val f = TvSpring(0f)
++    val openAmt = TvSpring(0f)
++    val lag = TvSpring(0f, rest = 0.5f)
++    /** The card laid out open (the row's focused card), -1 when the row has no focus. */
++    val layF = androidx.compose.runtime.mutableIntStateOf(-1)
++    val expands get() = openPx > basePx + 0.5f
++    private var running = false
++
++    fun vis(k: Int): Float {
++        if (!expands) return basePx
++        val d = kotlin.math.abs(k - f.value)
++        return if (d >= 1f) basePx else basePx + (openPx - basePx) * (1f - d) * openAmt.value
++    }
++    fun lay(k: Int): Float = if (k == layF.intValue && expands) openPx else basePx
++
++    /** Draw-step move of card [j]: the row's lag plus the width the cards before it draw more (or less) than laid out. */
++    fun offset(j: Int): Float {
++        var x = lag.value
++        if (!expands) return x
++        val lf = layF.intValue
++        val fv = f.value
++        val lo = kotlin.math.floor(fv).toInt() - 1
++        val hi = kotlin.math.ceil(fv).toInt() + 1
++        for (k in lo..minOf(hi, j - 1)) if (k >= 0) x += vis(k) - lay(k)
++        if (lf in 0 until j && (lf < lo || lf > hi)) x += vis(lf) - lay(lf)
++        return x
++    }
++
++    fun focusAt(i: Int, scope: kotlinx.coroutines.CoroutineScope) {
++        if (layF.intValue < 0) { f.snap(i.toFloat()); openAmt.target = 1f } else f.target = i.toFloat()
++        layF.intValue = i
++        kick(scope)
++    }
++    fun rowLeft(scope: kotlinx.coroutines.CoroutineScope) {
++        layF.intValue = -1
++        openAmt.target = 0f
++        kick(scope)
++    }
++    /** The row was scrolled [px] at once (laid out): the drawn row stays where it was and glides after. */
++    fun scrolled(px: Float, scope: kotlinx.coroutines.CoroutineScope) {
++        if (px == 0f) return
++        lag.value = lag.value + px; lag.target = 0f
++        kick(scope)
++    }
++    fun kick(scope: kotlinx.coroutines.CoroutineScope) {
++        if (running) return
++        running = true
++        scope.launch {
++            try {
++                var last = 0L
++                while (true) {
++                    val moving = androidx.compose.runtime.withFrameNanos { t ->
++                        val dt = if (last == 0L) 1f / 60f else ((t - last) / 1e9f).coerceIn(0f, 1f / 20f)
++                        last = t
++                        val a = f.step(dt); val b = openAmt.step(dt); val c = lag.step(dt)
++                        a || b || c
++                    }
++                    if (!moving) break
++                }
++            } finally { running = false }
++        }
++    }
++}
++
++val LocalTvRowMotion = staticCompositionLocalOf<TvRowMotion?> { null }
++val LocalTvRowIndex = androidx.compose.runtime.compositionLocalOf { -1 }
++
++/** How far a gliding row is laid out past the screen on each side, so the cards that are still drawn while it moves exist. */
++private val TvGlideExt = 360.dp
++
+ // ───────────── Rows ─────────────
+ 
+ @Composable
+@@ -283,8 +400,41 @@ fun <T> TvRow(
+     onItemFocus: ((Int) -> Unit)? = null,
+     /** TV T3: the requester the row puts on its last focused card (Home keeps one per row to land Back on that card). */
+     lastRequester: FocusRequester? = null,
++    /** TV T3 (#5): glide — the row and its opening card move in the draw step with one spring (TV app only). */
++    glide: Boolean = false,
++    /** With [glide]: a card's width closed and open (both the same for cards that don't open). */
++    cardBase: Dp = 0.dp,
++    cardOpen: Dp = 0.dp,
+     itemContent: @Composable (index: Int, item: T, itemModifier: Modifier) -> Unit,
+ ) {
++    val glideOn = glide && BuildConfig.IS_TV
++    val density = androidx.compose.ui.platform.LocalDensity.current
++    val motion = if (glideOn) remember(density, cardBase, cardOpen) {
++        with(density) { TvRowMotion(cardBase.toPx(), maxOf(cardOpen, cardBase).toPx(), TvGlideExt.roundToPx()) }
++    } else null
++    val glideScope = androidx.compose.runtime.rememberCoroutineScope()
++    val edgePx = with(density) { TvEdge.toPx() }
++    val rowW = remember { intArrayOf(0) }
++    // After a card got focus (and the row was laid out with it open): scroll at once so it is fully on screen; the
++    // drawn row stays where it was and glides there (the lag).
++    fun settle() {
++        val mo = motion ?: return
++        val i = mo.layF.intValue
++        if (i < 0 || rowW[0] <= 0) return
++        val info = state.layoutInfo
++        val it = info.visibleItemsInfo.firstOrNull { v -> v.index == i } ?: return
++        val x = it.offset - info.viewportStartOffset - mo.extPx    // card's left edge on screen, in the row
++        val left = edgePx
++        val right = rowW[0] - edgePx
++        val d = when {
++            x < left -> x - left
++            x + it.size > right -> minOf(x + it.size - right, x - left)
++            else -> 0f
++        }.toFloat()
++        if (kotlin.math.abs(d) < 0.5f) return
++        val used = state.dispatchRawDelta(d)
++        mo.scrolled(used, glideScope)
++    }
+     val firstFr = remember { FocusRequester() }
+     val leftEdge = rememberUpdatedState(onLeftEdge)
+     val rowFocus = rememberUpdatedState(onRowFocus)
+@@ -303,7 +453,7 @@ fun <T> TvRow(
+     val attachedIdx = remember { intArrayOf(-1) }
+     // TV 0.8.5: a row you haven't been in yet starts at its first card (not the card under the one you came from).
+     val firstOn = remember { booleanArrayOf(false) }
+-    val rowSpec = LocalTvRowSpec.current ?: LocalBringIntoViewSpec.current
++    val rowSpec = if (glideOn) TvNoAutoScroll else LocalTvRowSpec.current ?: LocalBringIntoViewSpec.current
+     Column(modifier.fillMaxWidth()) {
+         if (title != null && titleEnd != null) Row(Modifier.fillMaxWidth().padding(end = TvEdge), verticalAlignment = Alignment.Bottom) {
+             TvRowTitle(title, Modifier.weight(1f)); titleEnd()
+@@ -311,14 +461,29 @@ fun <T> TvRow(
+         CompositionLocalProvider(LocalBringIntoViewSpec provides rowSpec) {
+             LazyRow(
+                 Modifier.fillMaxWidth()
++                    // TV T3: a gliding row is laid out wider than the screen (past both sides), so cards that are still
++                    // drawn on screen while the row catches up exist.
++                    .then(if (motion == null) Modifier else Modifier.layout { m, c ->
++                        if (!c.hasBoundedWidth) { val p = m.measure(c); layout(p.width, p.height) { p.place(0, 0) } }
++                        else {
++                            rowW[0] = c.maxWidth
++                            val w = c.maxWidth + 2 * motion.extPx
++                            val p = m.measure(c.copy(minWidth = w, maxWidth = w))
++                            layout(c.maxWidth, p.height) { p.place(-motion.extPx, 0) }
++                        }
++                    })
+                     .bigScreenRowMouse(state) // 0.9.5: mouse wheel (Shift) / drag moves the row in big-screen mode
+-                    .onFocusChanged { if (it.hasFocus) rowFocus.value?.invoke() }
++                    .onFocusChanged {
++                        if (it.hasFocus) rowFocus.value?.invoke()
++                        if (motion != null && !it.hasFocus && motion.layF.intValue >= 0) motion.rowLeft(glideScope)
++                    }
+                     .focusProperties {
+                         enter = { if (lastIdx >= 0 && attachedIdx[0] == lastIdx) lastFr.orFocusDefault() else if (lastIdx < 0 && firstOn[0]) firstFr.orFocusDefault() else FocusRequester.Default }
+                     }
+                     .focusGroup(),
+                 state = state,
+-                contentPadding = PaddingValues(start = TvEdge, end = TvEdge, top = 10.dp, bottom = 12.dp),
++                contentPadding = if (motion == null) PaddingValues(start = TvEdge, end = TvEdge, top = 10.dp, bottom = 12.dp)
++                    else PaddingValues(start = TvEdge + TvGlideExt, end = TvEdge + TvGlideExt, top = 10.dp, bottom = 12.dp),
+                 horizontalArrangement = Arrangement.spacedBy(spacing),
+             ) {
+                 itemsIndexed(items, key = { _, it -> key(it) }) { i, it ->
+@@ -333,8 +498,24 @@ fun <T> TvRow(
+                             onDispose { if (attachedIdx[0] == i) attachedIdx[0] = -1 }
+                         }
+                     }
+-                    m = m.onFocusChanged { f -> if (f.hasFocus) { if (lastIdx != i) lastIdx = i; itemFocus.value?.invoke(i) } }
+-                    itemContent(i, it, m)
++                    m = m.onFocusChanged { f ->
++                        if (f.hasFocus) {
++                            if (lastIdx != i) lastIdx = i
++                            if (motion != null && motion.layF.intValue != i) {
++                                motion.focusAt(i, glideScope)
++                                // two frames: the first one lays the row out with this card open, then it is moved fully on screen
++                                glideScope.launch { androidx.compose.runtime.withFrameNanos { }; androidx.compose.runtime.withFrameNanos { }; settle() }
++                            }
++                            itemFocus.value?.invoke(i)
++                        }
++                    }
++                    if (motion == null) itemContent(i, it, m)
++                    else {
++                        val laidOpen by remember(i) { androidx.compose.runtime.derivedStateOf { motion.layF.intValue == i } }
++                        Box(Modifier.zIndex(if (laidOpen) 1f else 0f).graphicsLayer { translationX = motion.offset(i) }) {
++                            CompositionLocalProvider(LocalTvRowMotion provides motion, LocalTvRowIndex provides i) { itemContent(i, it, m) }
++                        }
++                    }
+                 }
+             }
+         }
+diff --git a/app/src/main/java/com/example/streamnest/TvHome.kt b/app/src/main/java/com/example/streamnest/TvHome.kt
+index c30cd5d..fa26bfd 100644
+--- a/app/src/main/java/com/example/streamnest/TvHome.kt
++++ b/app/src/main/java/com/example/streamnest/TvHome.kt
+@@ -34,6 +34,7 @@ import androidx.compose.ui.geometry.CornerRadius
+ import androidx.compose.ui.geometry.Offset
+ import androidx.compose.ui.geometry.Size
+ import androidx.compose.ui.graphics.drawscope.Stroke
++import androidx.compose.ui.graphics.drawscope.clipPath
+ import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.ui.input.key.onKeyEvent
+ import androidx.compose.foundation.border
+@@ -401,6 +402,7 @@ fun TvHomeScreen(
+                             restoreIndex = rIdx, restoreRequester = restoreFr, onLeftEdge = onLeftEdge,
+                             onRowFocus = { bgImage.value = null; trailerFor.value = null; scrollToSection(ord); prefetchAfter(ord) }, onItemFocus = itemFocus,
+                             lastRequester = if (BuildConfig.IS_TV) rowLast.getOrPut(s.key) { FocusRequester() } else null,
++                            glide = true, cardBase = 420.dp, cardOpen = 600.dp,
+                         ) { _, p, mod ->
+                             TvContinueCard(vm, p, mod.focusProperties { up = binFr.orFocusDefault() }.tvLongPress { cwMenu = p }) {
+                                 if (p.finished()) onOpen(p.asMeta())
+@@ -412,6 +414,7 @@ fun TvHomeScreen(
+                             restoreIndex = rIdx, restoreRequester = restoreFr, onLeftEdge = onLeftEdge,
+                             onRowFocus = { trailerFor.value = null; scrollToSection(ord) }, onItemFocus = itemFocus,
+                             lastRequester = if (BuildConfig.IS_TV) rowLast.getOrPut(s.key) { FocusRequester() } else null,
++                            glide = true,
+                         ) { _, f, mod ->
+                             TvFolderTile(f, mod, onFocus = { if (it) bgImage.value = f.hero ?: f.cover ?: s.c.backdrop }) { onOpenCollection(s.c, f) }
+                         }
+@@ -422,6 +425,7 @@ fun TvHomeScreen(
+                                 restoreIndex = rIdx, restoreRequester = restoreFr, onLeftEdge = onLeftEdge,
+                                 onRowFocus = { bgImage.value = null; scrollToSection(ord); prefetchAfter(ord) }, onItemFocus = itemFocus,
+                                 lastRequester = if (BuildConfig.IS_TV) rowLast.getOrPut(s.key) { FocusRequester() } else null,
++                                glide = true, cardBase = 120.dp, cardOpen = if (s.numbered || wide) 120.dp else 360.dp,
+                             ) { idx, m, mod ->
+                                 if (s.numbered) Row(verticalAlignment = Alignment.Bottom) {
+                                     Text("${idx + 1}", Modifier.padding(end = 2.dp), fontSize = 84.sp, fontWeight = FontWeight.Black, color = Color(0x33FFFFFF), lineHeight = 84.sp)
+@@ -873,8 +877,11 @@ private val NextBadge = Brush.verticalGradient(listOf(Color(0xFFF0242E), Color(0
+ fun TvContinueCard(vm: AppViewModel, p: Progress, modifier: Modifier = Modifier, onClick: () -> Unit) {
+     val shape = remember { RoundedCornerShape(14.dp) }
+     var focused by remember { mutableStateOf(false) }
++    // TV T3 (#5): in a gliding Home row the card opens in the draw step (see TvGlideExpandCard); elsewhere as before.
++    val motion = LocalTvRowMotion.current?.takeIf { it.expands }
++    val index = LocalTvRowIndex.current
+     // Focused: the card opens wider with the title's details (ratings, story, time left, the next episode).
+-    val w by androidx.compose.animation.core.animateDpAsState(if (focused) 600.dp else 420.dp, tween(220), label = "cwW")
++    val w = if (motion == null) androidx.compose.animation.core.animateDpAsState(if (focused) 600.dp else 420.dp, tween(220), label = "cwW").value else 420.dp
+     val req = tvImage(p.image, 600.dp, 236.dp)
+     var badge by remember(p.key, p.positionMs) { mutableStateOf(if (p.finished()) null else CwBadge(CwBadge.LEFT, cwTimeLeft(p))) }
+     LaunchedEffect(p.key, p.positionMs) { if (p.finished()) badge = runCatching { vm.cwBadge(p) }.getOrNull() }
+@@ -888,7 +895,7 @@ fun TvContinueCard(vm: AppViewModel, p: Progress, modifier: Modifier = Modifier,
+     val playingElsewhere = remember(liveMap, tick, p.key) {
+         liveMap[vm.current.value?.id]?.let { (k, at) -> k.substringBefore(":") == p.key.substringBefore(":") && System.currentTimeMillis() - at < 150_000 } == true
+     }
+-    Box(modifier.size(w, 236.dp).tvCard(14.dp, scale = 1f, onFocus = { focused = it }, onClick = onClick).clip(shape).background(Surface1)) {
++    val body: @Composable androidx.compose.foundation.layout.BoxScope.(Boolean) -> Unit = { focused ->
+         if (req != null) AsyncImage(req, p.title, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+         Box(Modifier.fillMaxSize().background(if (focused) CwInfoShade else CwShade))
+         if (playingElsewhere && !focused) Row(Modifier.align(Alignment.TopEnd).padding(12.dp).clip(RoundedCornerShape(6.dp)).background(Color(0xE6E50914))
+@@ -943,6 +950,38 @@ fun TvContinueCard(vm: AppViewModel, p: Progress, modifier: Modifier = Modifier,
+             Box(Modifier.fillMaxWidth(p.fraction()).fillMaxHeight().background(BrandRed))
+         }
+     }
++    if (motion == null) Box(modifier.size(w, 236.dp).tvCard(14.dp, scale = 1f, onFocus = { focused = it }, onClick = onClick).clip(shape).background(Surface1)) { body(focused) }
++    else {
++        val laidOpen by remember(index) { androidx.compose.runtime.derivedStateOf { motion.layF.intValue == index } }
++        val wide by remember(index) { androidx.compose.runtime.derivedStateOf { motion.layF.intValue == index || motion.vis(index) > motion.basePx + 0.5f } }
++        val ring by animateFloatAsState(if (focused) 1f else 0f, tween(150), label = "cwRing")
++        Box(modifier.size(if (laidOpen) 600.dp else 420.dp, 236.dp).tvCard(14.dp, scale = 1f, ring = false, onFocus = { focused = it }, onClick = onClick)) {
++            Box(
++                Modifier
++                    .layout { mm, c ->
++                        val inner = (if (wide) 600.dp else 420.dp).roundToPx()
++                        val pl = mm.measure(androidx.compose.ui.unit.Constraints.fixed(inner, 236.dp.roundToPx()))
++                        layout(c.maxWidth, pl.height) { pl.place(0, 0) }
++                    }
++                    .drawWithContent {
++                        val vw = if (wide) motion.vis(index).coerceAtMost(size.width) else size.width
++                        val r = 14.dp.toPx()
++                        val clip = androidx.compose.ui.graphics.Path().apply {
++                            addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, vw, size.height, CornerRadius(r, r)))
++                        }
++                        clipPath(clip) {
++                            drawRect(Surface1, size = Size(vw, size.height))
++                            this@drawWithContent.drawContent()
++                        }
++                        if (ring > 0.01f) {
++                            val o = 2.5.dp.toPx() + 1.dp.toPx()
++                            drawRoundRect(TvFocusEdge, topLeft = Offset(-o, -o), size = Size(vw + 2 * o, size.height + 2 * o),
++                                cornerRadius = CornerRadius(r + o, r + o), style = Stroke(2.dp.toPx()), alpha = ring)
++                        }
++                    },
++            ) { body(wide) }
++        }
++    }
+ }
+ 
+ private val CwInfoShade = Brush.horizontalGradient(0f to Color(0xF20A0B10), 0.5f to Color(0xB30A0B10), 1f to Color(0x330A0B10))
+@@ -985,6 +1024,8 @@ fun CwBadgeView(b: CwBadge, modifier: Modifier = Modifier, small: Boolean = fals
+  */
+ @Composable
+ fun TvExpandCard(m: Meta, modifier: Modifier = Modifier, onFocus: (Boolean) -> Unit = {}, nearFocus: (() -> Boolean)? = null, onClick: () -> Unit) {
++    val motion = LocalTvRowMotion.current
++    if (motion != null && motion.expands) { TvGlideExpandCard(m, motion, LocalTvRowIndex.current, modifier, onFocus, nearFocus, onClick); return }
+     var focused by remember { mutableStateOf(false) }
+     val wAnim = androidx.compose.animation.core.animateDpAsState(if (focused) 360.dp else 120.dp, tween(200), label = "expand")
+     val shape = remember { RoundedCornerShape(10.dp) }
+@@ -1037,6 +1078,83 @@ fun TvExpandCard(m: Meta, modifier: Modifier = Modifier, onFocus: (Boolean) -> U
+     }
+ }
+ 
++/**
++ * TV T3 (#5): the same opening card, moved by its row ([TvRowMotion]). Its size is laid out once per key (open while it
++ * is the row's focused card); the opening and closing you see is a cut in the draw step, so nothing is laid out again
++ * while it moves. While it closes it keeps its wide picture (laid out past its own bounds) until it is a poster again.
++ */
++@Composable
++private fun TvGlideExpandCard(m: Meta, motion: TvRowMotion, index: Int, modifier: Modifier, onFocus: (Boolean) -> Unit, nearFocus: (() -> Boolean)?, onClick: () -> Unit) {
++    var focused by remember { mutableStateOf(false) }
++    val laidOpen by remember(index) { androidx.compose.runtime.derivedStateOf { motion.layF.intValue == index } }
++    val wide by remember(index) { androidx.compose.runtime.derivedStateOf { motion.layF.intValue == index || motion.vis(index) > motion.basePx + 0.5f } }
++    val open by remember(index) { androidx.compose.runtime.derivedStateOf { motion.layF.intValue == index && motion.vis(index) >= motion.openPx - 10f } }
++    val ring by animateFloatAsState(if (focused) 1f else 0f, tween(150), label = "glideRing")
++    val posterReq = tvImage(m.poster ?: backdropOf(m), 120.dp, 180.dp)
++    val wideReq = tvImage(backdropOf(m) ?: m.poster, 360.dp, 180.dp)
++    val ctx = LocalContext.current
++    LaunchedEffect(wideReq) {
++        if (wideReq == null) return@LaunchedEffect
++        if (nearFocus != null) androidx.compose.runtime.snapshotFlow { nearFocus() }.first { it }
++        delay(if (nearFocus != null) 150 else 400); runCatching { ctx.imageLoader.enqueue(wideReq) }
++    }
++    Box(modifier.size(if (laidOpen) 360.dp else 120.dp, 180.dp).tvCard(10.dp, scale = 1f, ring = false, onFocus = { f -> focused = f; onFocus(f) }, onClick = onClick)) {
++        Box(
++            Modifier
++                .layout { mm, c ->
++                    val inner = (if (wide) 360.dp else 120.dp).roundToPx()
++                    val pl = mm.measure(androidx.compose.ui.unit.Constraints.fixed(inner, 180.dp.roundToPx()))
++                    layout(c.maxWidth, pl.height) { pl.place(0, 0) }
++                }
++                .drawWithContent {
++                    val w = if (wide) motion.vis(index).coerceAtMost(size.width) else size.width
++                    val r = 10.dp.toPx()
++                    val clip = androidx.compose.ui.graphics.Path().apply {
++                        addRoundRect(androidx.compose.ui.geometry.RoundRect(0f, 0f, w, size.height, CornerRadius(r, r)))
++                    }
++                    clipPath(clip) {
++                        drawRect(Surface1, size = Size(w, size.height))
++                        this@drawWithContent.drawContent()
++                    }
++                    if (ring > 0.01f) {
++                        val o = 2.5.dp.toPx() + 1.dp.toPx()
++                        drawRoundRect(TvFocusEdge, topLeft = Offset(-o, -o), size = Size(w + 2 * o, size.height + 2 * o),
++                            cornerRadius = CornerRadius(r + o, r + o), style = Stroke(2.dp.toPx()), alpha = ring)
++                    }
++                },
++        ) {
++            if (!wide) {
++                if (posterReq != null) AsyncImage(posterReq, m.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
++                else Text(m.name, Modifier.align(Alignment.Center).padding(8.dp), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 3)
++            } else {
++                if (wideReq != null) AsyncImage(wideReq, m.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
++                Box(Modifier.fillMaxSize().background(ExpandShade))
++                if (open) TvExpandWords(m, Modifier.align(Alignment.BottomStart))
++            }
++        }
++    }
++}
++
++/** The words of an open card (shared by both ways of opening it). */
++@Composable
++private fun TvExpandWords(m: Meta, modifier: Modifier) {
++    Column(modifier.padding(14.dp).width(250.dp)) {
++        val rating = m.imdbRating?.toDoubleOrNull()
++        if (rating != null) Text("IMDb ${m.imdbRating}", Modifier.clip(RoundedCornerShape(4.dp)).background(Color(0xFFF5C518))
++            .padding(horizontal = 5.dp, vertical = 1.dp), fontSize = 9.sp, fontWeight = FontWeight.Black, color = Color.Black)
++        var logoFailed by remember(m.id) { mutableStateOf(false) }
++        val logoReq = tvImage(logoOf(m), 200.dp, 50.dp)
++        if (logoReq != null && !logoFailed) AsyncImage(logoReq, m.name, Modifier.padding(top = 6.dp).widthIn(max = 200.dp).height(42.dp),
++            contentScale = ContentScale.Fit, alignment = Alignment.BottomStart, onError = { logoFailed = true })
++        else Text(m.name, Modifier.padding(top = 6.dp), fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
++        val line = (listOfNotNull(m.releaseInfo?.take(4), m.runtime) + m.genres.orEmpty().take(2)).filter { it.isNotBlank() }.joinToString(" • ")
++        if (line.isNotBlank()) Text(line, Modifier.padding(top = 4.dp), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, color = Color(0xFFE6E8EE), maxLines = 1)
++        m.description?.takeIf { it.isNotBlank() }?.let {
++            Text(it, Modifier.padding(top = 3.dp), fontSize = 9.5.sp, lineHeight = 13.sp, color = Color(0xFFCFD3DC), maxLines = 2, overflow = TextOverflow.Ellipsis)
++        }
++    }
++}
++
+ private val ExpandShade = Brush.horizontalGradient(0f to Color(0xE6000000), 0.6f to Color(0x66000000), 1f to Color.Transparent)
+ 
+ private val FolderShade = Brush.verticalGradient(0.4f to Color.Transparent, 1f to Color(0xB3000000))
