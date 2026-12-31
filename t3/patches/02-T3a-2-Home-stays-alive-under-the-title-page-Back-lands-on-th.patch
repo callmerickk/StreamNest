@@ -1,0 +1,316 @@
+From 116a5d3c4c1273988e4448b6a93a0502114cb035 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:29:12 +0000
+Subject: [PATCH] T3a 2: Home stays alive under the title page; Back lands on
+ the same card (TV only)
+
+---
+ .../com/example/streamnest/MainActivity.kt    |  7 ++
+ .../main/java/com/example/streamnest/TvApp.kt | 98 +++++++++++++------
+ .../java/com/example/streamnest/TvCommon.kt   |  5 +-
+ .../java/com/example/streamnest/TvHome.kt     | 40 +++++++-
+ 4 files changed, 117 insertions(+), 33 deletions(-)
+
+diff --git a/app/src/main/java/com/example/streamnest/MainActivity.kt b/app/src/main/java/com/example/streamnest/MainActivity.kt
+index e40038c..a4d8cb3 100644
+--- a/app/src/main/java/com/example/streamnest/MainActivity.kt
++++ b/app/src/main/java/com/example/streamnest/MainActivity.kt
+@@ -362,6 +362,13 @@ object TvSmall {
+      *  Known once MainActivity has started; false on phones and before that. */
+     val weak: Boolean get() = BuildConfig.IS_TV && small == true
+ 
++    /** TV T3: the box's free memory in MB (-1 when unknown). */
++    fun boxFreeMb(ctx: android.content.Context): Long = runCatching {
++        val mi = android.app.ActivityManager.MemoryInfo()
++        (ctx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(mi)
++        mi.availMem / 1048576
++    }.getOrDefault(-1L)
++
+     fun mem(ctx: android.content.Context): String = runCatching {
+         val rt = Runtime.getRuntime()
+         val mi = android.app.ActivityManager.MemoryInfo()
+diff --git a/app/src/main/java/com/example/streamnest/TvApp.kt b/app/src/main/java/com/example/streamnest/TvApp.kt
+index 8ed2a90..24a4980 100644
+--- a/app/src/main/java/com/example/streamnest/TvApp.kt
++++ b/app/src/main/java/com/example/streamnest/TvApp.kt
+@@ -48,6 +48,7 @@ import androidx.compose.ui.graphics.Color
+ import androidx.compose.ui.graphics.graphicsLayer
+ import androidx.compose.ui.input.key.onPreviewKeyEvent
+ import androidx.compose.ui.input.pointer.pointerInput
++import androidx.compose.ui.layout.layout
+ import androidx.compose.ui.platform.LocalContext
+ import androidx.compose.ui.platform.LocalFocusManager
+ import androidx.compose.ui.focus.FocusDirection
+@@ -174,6 +175,33 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+     }
+     val focusManager = LocalFocusManager.current
+     val homeState = remember(profile?.id) { TvHomeState() }
++    // TV T3 #2: Home kept alive under the title page (see the layer below). Shown = nothing on top of it.
++    val homeKeep = remember { mutableStateOf(true) }
++    val homeShown = remember { androidx.compose.runtime.derivedStateOf { stack.isEmpty() } }
++    if (BuildConfig.IS_TV) LaunchedEffect(stack.isEmpty(), stack.any { it is TvRoute.Player }) {
++        if (stack.isEmpty()) { homeKeep.value = true; return@LaunchedEffect }
++        if (stack.any { it is TvRoute.Player }) {
++            if (homeKeep.value) { homeKeep.value = false; ActLog.add("APP", "film started — Home under the title page let go · ${TvSmall.mem(ctx)}") }
++            return@LaunchedEffect
++        }
++        // Back on a title page after a film: Home is made again (hidden) once the remote has rested 3 s and the box has
++        // 200 MB free, so the next Back is quick too.
++        if (!homeKeep.value) {
++            while (true) {
++                delay(1_000)
++                if (android.os.SystemClock.elapsedRealtime() - TvIdle.lastKeyAt < 3_000) continue
++                if (TvSmall.boxFreeMb(ctx) >= 200) break
++            }
++            homeKeep.value = true
++            ActLog.add("APP", "Home made again under the title page (remote resting) · ${TvSmall.mem(ctx)}")
++        }
++        // While a title page covers Home: let Home go when the box gets short of memory.
++        while (homeKeep.value) {
++            delay(5_000)
++            val free = TvSmall.boxFreeMb(ctx)
++            if (free in 0 until 150) { homeKeep.value = false; ActLog.add("APP", "memory short (box free $free MB) — Home under the title page let go") }
++        }
++    }
+     val searchQuery = remember(profile?.id) { mutableStateOf("") }
+     val opening = remember { arrayOfNulls<Job>(1) }
+     var voteFor by remember { mutableStateOf<Meta?>(null) }
+@@ -255,33 +283,13 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+             // TV 0.8.5: Turbo + Elite from the start (no question); Settings can still change both.
+             else if (profile == null && texts["streamMode"] == null) LaunchedEffect(Unit) { vm.setText("streamMode", "elite"); ActLog.add("APP", "TV: Turbo + Elite on by default") }
+             else if (profile == null) TvProfileGate(vm, active = !showSplash || splashFading, onResume = { r -> tab = TvTab.Home; play(Screen.Player(r.title, r.url, r.subs, r.key, r.image, r.positionMs)) }) { tab = TvTab.Home }
+-            else when (val top = stack.lastOrNull()) {
+-                is TvRoute.Player -> key(top) {
+-                    val p = top.p
+-                    // TV 0.9.10: Play manually from the player's episode menu: the title page's sources list for that episode.
+-                    TvEpNav.manual = { m, epId -> if (stack.isNotEmpty()) stack[stack.lastIndex] = TvRoute.Detail(m, autoPlay = true, manual = true, ep = epId) }
+-                    PlayerScreen(vm, p, onBack = pop, onReplace = { next -> if (stack.isNotEmpty()) stack[stack.lastIndex] = TvRoute.Player(next) }, onProgress = { pos, dur, url, subs ->
+-                        if (p.key.isNotEmpty() && url.isNotEmpty()) vm.saveProgress(Progress(p.key, p.title, p.image, url, subs, pos, dur, System.currentTimeMillis()))
+-                        // "How was it?" once you've really watched something (10 min or 30%).
+-                        val base = p.key.substringBefore(":")
+-                        val prev = vm.votes.value[base]
+-                        val watchedEnough = pos >= 10 * 60_000L || (dur > 0 && pos >= dur * 0.3)
+-                        val askAgain = prev == null || (prev.v == 0 && System.currentTimeMillis() - prev.at > 3L * 24 * 3600_000)
+-                        if (base.isNotEmpty() && watchedEnough && askAgain && isOn(texts["askVote"] ?: "yes")) {
+-                            voteFor = p.meta?.copy(id = base) ?: Meta(id = base, type = p.type.ifBlank { if (p.key.contains(":")) "series" else "movie" },
+-                                name = p.title.substringBefore("  S"), poster = p.image)
+-                        }
+-                    })
+-                }
+-                is TvRoute.Detail -> key(top) {
+-                    TvDetailScreen(vm, top.meta, onBack = pop, onOpen = openMeta, onPlay = play,
+-                        onPerson = { c -> push(TvRoute.Person(Screen.Person(c.id, c.name, c.photo))) },
+-                        autoPlay = top.autoPlay && !top.played, onAutoPlayed = { top.played = true }, autoManual = top.manual, autoEp = top.ep)
+-                }
+-                is TvRoute.Person -> key(top) { Box(Modifier.fillMaxSize().background(Bg)) { PersonScreen(vm, top.p, onBack = pop, onOpen = openMeta) } }
+-                is TvRoute.Collection -> key(top) { TvCollectionScreen(vm, top.c, top.f, onBack = pop, onOpen = openMeta) }
+-                is TvRoute.Settings -> key(top) { TvSettingsPage(vm, top.start, onClose = pop) }
+-                null -> {
++            else {
++              val top = stack.lastOrNull()
++              // TV T3 #2: Home stays alive (composed, measured, not placed: not drawn and never focused) under a title page,
++              // so Back shows it at once on the same card. It is let go when a film starts or the box runs short of memory.
++              if (top == null || (BuildConfig.IS_TV && homeKeep.value && stack.none { it is TvRoute.Player })) Box(
++                  Modifier.fillMaxSize().then(if (top == null) Modifier else TvHiddenLayer)
++              ) {
+                     val edge: (FocusRequester) -> Unit = { fr -> openSidebar(fr) }
+                     // TV 0.9.0: side bar style (Settings › Look). Floating / Hidden give the page the whole screen.
+                     val barStyle = TvLook.bar(texts)
+@@ -311,7 +319,7 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+                       CompositionLocalProvider(LocalTvEdge provides when (barStyle) { "floating" -> 74.dp; "orbit" -> 82.dp; "hidden" -> 36.dp; else -> TvRailEdge }) {
+                         when (tab) {
+                             TvTab.Home -> TvHomeScreen(vm, onOpen = openMeta, onPlay = play, onPlayMeta = playMeta, onManualMeta = manualMeta,
+-                                onOpenCollection = { c, f -> push(TvRoute.Collection(c, f)) }, onLeftEdge = edge, state = homeState)
++                                onOpenCollection = { c, f -> push(TvRoute.Collection(c, f)) }, onLeftEdge = edge, state = homeState, shown = homeShown)
+                             TvTab.Search -> TvSearchScreen(vm, searchQuery, onOpen = openMeta, onLeftEdge = edge)
+                             TvTab.Library -> TvLibraryHub(vm, onOpen = openMeta, onPlay = play, onLeftEdge = edge)
+                             TvTab.MySpace -> TvMySpaceScreen(vm, onSwitchProfile = { vm.leaveProfile() }, onPlay = play, onLeftEdge = edge)
+@@ -328,7 +336,34 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+                         onProfile = { sidebar = false; vm.leaveProfile() },
+                         onClose = { closeSidebar() },
+                     )
++              }
++              if (top != null) when (top) {
++                is TvRoute.Player -> key(top) {
++                    val p = top.p
++                    // TV 0.9.10: Play manually from the player's episode menu: the title page's sources list for that episode.
++                    TvEpNav.manual = { m, epId -> if (stack.isNotEmpty()) stack[stack.lastIndex] = TvRoute.Detail(m, autoPlay = true, manual = true, ep = epId) }
++                    PlayerScreen(vm, p, onBack = pop, onReplace = { next -> if (stack.isNotEmpty()) stack[stack.lastIndex] = TvRoute.Player(next) }, onProgress = { pos, dur, url, subs ->
++                        if (p.key.isNotEmpty() && url.isNotEmpty()) vm.saveProgress(Progress(p.key, p.title, p.image, url, subs, pos, dur, System.currentTimeMillis()))
++                        // "How was it?" once you've really watched something (10 min or 30%).
++                        val base = p.key.substringBefore(":")
++                        val prev = vm.votes.value[base]
++                        val watchedEnough = pos >= 10 * 60_000L || (dur > 0 && pos >= dur * 0.3)
++                        val askAgain = prev == null || (prev.v == 0 && System.currentTimeMillis() - prev.at > 3L * 24 * 3600_000)
++                        if (base.isNotEmpty() && watchedEnough && askAgain && isOn(texts["askVote"] ?: "yes")) {
++                            voteFor = p.meta?.copy(id = base) ?: Meta(id = base, type = p.type.ifBlank { if (p.key.contains(":")) "series" else "movie" },
++                                name = p.title.substringBefore("  S"), poster = p.image)
++                        }
++                    })
++                }
++                is TvRoute.Detail -> key(top) {
++                    TvDetailScreen(vm, top.meta, onBack = pop, onOpen = openMeta, onPlay = play,
++                        onPerson = { c -> push(TvRoute.Person(Screen.Person(c.id, c.name, c.photo))) },
++                        autoPlay = top.autoPlay && !top.played, onAutoPlayed = { top.played = true }, autoManual = top.manual, autoEp = top.ep)
+                 }
++                is TvRoute.Person -> key(top) { Box(Modifier.fillMaxSize().background(Bg)) { PersonScreen(vm, top.p, onBack = pop, onOpen = openMeta) } }
++                is TvRoute.Collection -> key(top) { TvCollectionScreen(vm, top.c, top.f, onBack = pop, onOpen = openMeta) }
++                is TvRoute.Settings -> key(top) { TvSettingsPage(vm, top.start, onClose = pop) }
++              }
+             }
+         }
+         if (profile != null && stack.lastOrNull() !is TvRoute.Player) voteFor?.let { m ->
+@@ -364,3 +399,10 @@ private fun TvSettingsPage(vm: AppViewModel, start: String, onClose: () -> Unit)
+         }
+     }
+ }
++
++/** TV T3 #2: Home under a title page is measured (it keeps its rows, scroll places and pictures) but not placed, so it is
++ *  not drawn and the remote's focus search skips it. */
++private val TvHiddenLayer: Modifier = Modifier.layout { m, c ->
++    val p = m.measure(c)
++    layout(p.width, p.height) {}
++}
+diff --git a/app/src/main/java/com/example/streamnest/TvCommon.kt b/app/src/main/java/com/example/streamnest/TvCommon.kt
+index eba1d60..393ba7f 100644
+--- a/app/src/main/java/com/example/streamnest/TvCommon.kt
++++ b/app/src/main/java/com/example/streamnest/TvCommon.kt
+@@ -281,6 +281,8 @@ fun <T> TvRow(
+     onLeftEdge: ((FocusRequester) -> Unit)? = null,
+     onRowFocus: (() -> Unit)? = null,
+     onItemFocus: ((Int) -> Unit)? = null,
++    /** TV T3: the requester the row puts on its last focused card (Home keeps one per row to land Back on that card). */
++    lastRequester: FocusRequester? = null,
+     itemContent: @Composable (index: Int, item: T, itemModifier: Modifier) -> Unit,
+ ) {
+     val firstFr = remember { FocusRequester() }
+@@ -296,7 +298,8 @@ fun <T> TvRow(
+     // Coming back into the row focuses the card that was focused last. (Done by hand: Modifier.focusRestorer pins
+     // lazy items and crashed with "Release should only be called once" when a screen left while holding a pin.)
+     var lastIdx by remember { mutableIntStateOf(-1) }
+-    val lastFr = remember { FocusRequester() }
++    val ownLastFr = remember { FocusRequester() }
++    val lastFr = lastRequester ?: ownLastFr
+     val attachedIdx = remember { intArrayOf(-1) }
+     // TV 0.8.5: a row you haven't been in yet starts at its first card (not the card under the one you came from).
+     val firstOn = remember { booleanArrayOf(false) }
+diff --git a/app/src/main/java/com/example/streamnest/TvHome.kt b/app/src/main/java/com/example/streamnest/TvHome.kt
+index b2a703b..c30cd5d 100644
+--- a/app/src/main/java/com/example/streamnest/TvHome.kt
++++ b/app/src/main/java/com/example/streamnest/TvHome.kt
+@@ -143,6 +143,8 @@ fun TvHomeScreen(
+     onOpenCollection: (NCollection, NFolder) -> Unit,
+     onLeftEdge: (FocusRequester) -> Unit,
+     state: TvHomeState = remember { TvHomeState() },
++    /** TV T3 #2: false while a title page covers Home (Home is kept alive under it): no focus, no hero slides, no loads. */
++    shown: State<Boolean> = remember { mutableStateOf(true) },
+ ) {
+     val allShelves by vm.shelves.collectAsStateWithLifecycle()
+     val loading by vm.loading.collectAsStateWithLifecycle()
+@@ -248,6 +250,7 @@ fun TvHomeScreen(
+     val preCtx = androidx.compose.ui.platform.LocalContext.current
+     LaunchedEffect(sections) {
+         delay(250)
++        androidx.compose.runtime.snapshotFlow { shown.value }.first { it }
+         runCatching {
+             val loader = coil.Coil.imageLoader(preCtx)
+             fun px(v: androidx.compose.ui.unit.Dp) = with(density) { v.roundToPx() }
+@@ -309,10 +312,10 @@ fun TvHomeScreen(
+     val restoreIdx = state.focusIndex
+     val hasContent = deck.isNotEmpty() || sections.isNotEmpty()
+     LaunchedEffect(deck.isNotEmpty(), sections.isNotEmpty(), loading) {
+-        if (!hasContent) return@LaunchedEffect
++        if (!hasContent || !shown.value) return@LaunchedEffect
+         withFrameNanos { }
+         delay(30)
+-        if (homeFocused[0]) return@LaunchedEffect
++        if (homeFocused[0] || !shown.value) return@LaunchedEffect
+         when {
+             restoreRow != null && restoreRow != DeckRow && restoreFr.tryFocus() -> Unit
+             deck.isNotEmpty() && deckFr.tryFocus() -> Unit
+@@ -322,11 +325,34 @@ fun TvHomeScreen(
+     }
+     val refocusTick = state.refocus.intValue
+     LaunchedEffect(refocusTick) {
+-        if (refocusTick == 0) return@LaunchedEffect
++        if (refocusTick == 0 || !shown.value) return@LaunchedEffect
+         withFrameNanos { }
+         val ok = if (restoreRow != null && restoreRow != DeckRow) restoreFr.tryFocus() else false
+         if (!ok && !deckFr.tryFocus()) restoreFr.tryFocus()
+     }
++    // TV T3 #2: each row's "last card" requester, so Back from a title page (Home was kept alive) lands on that card.
++    val rowLast = remember { HashMap<String, FocusRequester>() }
++    if (BuildConfig.IS_TV) LaunchedEffect(Unit) {
++        var was = shown.value
++        androidx.compose.runtime.snapshotFlow { shown.value }.collect { now ->
++            if (now && !was) {
++                val t0 = android.os.SystemClock.elapsedRealtime()
++                for (attempt in 0 until 4) {
++                    withFrameNanos { }
++                    if (homeFocused[0]) break
++                    val row = state.focusRow
++                    val back = when {
++                        row == DeckRow -> deckFr.tryFocus()
++                        row != null -> rowLast[row]?.orFocusDefault()?.takeIf { it !== FocusRequester.Default }?.tryFocus() == true
++                        else -> false
++                    }
++                    if (back) { ActLog.add("APP", "back on Home · same card (${row}) · ${android.os.SystemClock.elapsedRealtime() - t0} ms"); break }
++                    if (attempt == 3 && !deckFr.tryFocus()) restoreFr.tryFocus()
++                }
++            }
++            was = now
++        }
++    }
+ 
+     Box(Modifier.fillMaxSize().onFocusChanged { homeFocused[0] = it.hasFocus; if (!it.hasFocus) trailerFor.value = null }.focusGroup()) {
+         val tid = trailerId
+@@ -360,6 +386,7 @@ fun TvHomeScreen(
+                         onPlay = onPlayMeta,
+                         onOpen = onOpen,
+                         style = homeStyle,
++                        shown = shown,
+                     ) else if (loading && showHero) TvDeckPlaceholder() else Spacer(Modifier.height(54.dp))
+                 }
+                 itemsIndexed(sections, key = { _, s -> s.key }, contentType = { _, s ->
+@@ -373,6 +400,7 @@ fun TvHomeScreen(
+                             titleEnd = { TvBinButton(Modifier.tvFocusRequester(binFr)) { cwManage = true } },
+                             restoreIndex = rIdx, restoreRequester = restoreFr, onLeftEdge = onLeftEdge,
+                             onRowFocus = { bgImage.value = null; trailerFor.value = null; scrollToSection(ord); prefetchAfter(ord) }, onItemFocus = itemFocus,
++                            lastRequester = if (BuildConfig.IS_TV) rowLast.getOrPut(s.key) { FocusRequester() } else null,
+                         ) { _, p, mod ->
+                             TvContinueCard(vm, p, mod.focusProperties { up = binFr.orFocusDefault() }.tvLongPress { cwMenu = p }) {
+                                 if (p.finished()) onOpen(p.asMeta())
+@@ -383,6 +411,7 @@ fun TvHomeScreen(
+                             s.folders, key = { it.id }, title = s.c.title, state = state.row(s.key),
+                             restoreIndex = rIdx, restoreRequester = restoreFr, onLeftEdge = onLeftEdge,
+                             onRowFocus = { trailerFor.value = null; scrollToSection(ord) }, onItemFocus = itemFocus,
++                            lastRequester = if (BuildConfig.IS_TV) rowLast.getOrPut(s.key) { FocusRequester() } else null,
+                         ) { _, f, mod ->
+                             TvFolderTile(f, mod, onFocus = { if (it) bgImage.value = f.hero ?: f.cover ?: s.c.backdrop }) { onOpenCollection(s.c, f) }
+                         }
+@@ -392,6 +421,7 @@ fun TvHomeScreen(
+                                 s.items, key = { it.type + it.id }, title = s.title, state = state.row(s.key),
+                                 restoreIndex = rIdx, restoreRequester = restoreFr, onLeftEdge = onLeftEdge,
+                                 onRowFocus = { bgImage.value = null; scrollToSection(ord); prefetchAfter(ord) }, onItemFocus = itemFocus,
++                                lastRequester = if (BuildConfig.IS_TV) rowLast.getOrPut(s.key) { FocusRequester() } else null,
+                             ) { idx, m, mod ->
+                                 if (s.numbered) Row(verticalAlignment = Alignment.Bottom) {
+                                     Text("${idx + 1}", Modifier.padding(end = 2.dp), fontSize = 84.sp, fontWeight = FontWeight.Black, color = Color(0x33FFFFFF), lineHeight = 84.sp)
+@@ -490,6 +520,7 @@ private fun TvHeroDeck(
+     onPlay: (Meta) -> Unit,
+     onOpen: (Meta) -> Unit,
+     style: String = "sliding",
++    shown: State<Boolean>? = null,
+ ) {
+     // TV 0.9.3: Live / Curve are the same big card as Sliding (the whole picture shows), with Xstream Live's curved bottom
+     // and red glow, or the curved-screen edges — no cards peeking behind.
+@@ -535,7 +566,8 @@ private fun TvHeroDeck(
+                 delay(if (wide) 6500 else 8000)
+                 val idle = System.currentTimeMillis() - lastKey[0] > (if (wide) 6000 else 7500) &&
+                     // TV 0.9.18: also quiet everywhere else (it slid while you moved along the rows below) and on screen.
+-                    (!BuildConfig.IS_TV || (android.os.SystemClock.elapsedRealtime() - TvIdle.lastKeyAt > (if (wide) 6000 else 7500) && AppFront.on.value))
++                    (!BuildConfig.IS_TV || (android.os.SystemClock.elapsedRealtime() - TvIdle.lastKeyAt > (if (wide) 6000 else 7500) && AppFront.on.value &&
++                        shown?.value != false)) // TV T3: not while a title page covers Home
+                 if (idle && trailerId == null && listState.firstVisibleItemIndex == 0) {
+                     // TV 0.9.14: the next card's picture is loaded first and the card only slides once it's there (it used to
+                     // slide in empty and the picture popped in afterwards).
