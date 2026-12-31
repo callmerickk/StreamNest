@@ -1,0 +1,106 @@
+From 85057de74def6c915418138630c75296d12b6518 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:34:01 +0000
+Subject: [PATCH] T3a 5: side menu opens with a spring read only in the draw
+ step; capsule drawn, not re-laid out (TV only)
+
+---
+ .../java/com/example/streamnest/TvSidebar.kt  | 57 ++++++++++++++++---
+ 1 file changed, 50 insertions(+), 7 deletions(-)
+
+diff --git a/app/src/main/java/com/example/streamnest/TvSidebar.kt b/app/src/main/java/com/example/streamnest/TvSidebar.kt
+index b41af89..2d088f4 100644
+--- a/app/src/main/java/com/example/streamnest/TvSidebar.kt
++++ b/app/src/main/java/com/example/streamnest/TvSidebar.kt
+@@ -96,7 +96,17 @@ fun TvRail(
+ ) {
+     val profile by vm.current.collectAsStateWithLifecycle()
+     val close by rememberUpdatedState(onClose)
+-    val p by animateFloatAsState(if (open) 1f else 0f, tween(200), label = "rail")
++    // TV T3 (#10): the menu's opening is a spring read only in the draw step (it was a 200 ms tween read while composing,
++    // so the whole menu was made again on every frame). Composition reads only a few yes/no steps of it. Phones keep the tween.
++    val pState: androidx.compose.runtime.State<Float> = if (BuildConfig.IS_TV) {
++        val a = remember { androidx.compose.animation.core.Animatable(if (open) 1f else 0f) }
++        LaunchedEffect(open) { a.animateTo(if (open) 1f else 0f, androidx.compose.animation.core.spring(dampingRatio = 0.9f, stiffness = 420f)) }
++        a.asState()
++    } else animateFloatAsState(if (open) 1f else 0f, tween(200), label = "rail")
++    val p by pState
++    val pShown by remember { androidx.compose.runtime.derivedStateOf { pState.value > 0.01f } }
++    val pFull by remember { androidx.compose.runtime.derivedStateOf { pState.value >= 0.99f } }
++    val pSolid by remember { androidx.compose.runtime.derivedStateOf { pState.value > 0.3f } }
+     val items = listOf(
+         RailItem(TvTab.Search, t("navSearch"), Icons.Default.Search),
+         RailItem(TvTab.Home, t("navHome"), Icons.Default.Home),
+@@ -120,10 +130,10 @@ fun TvRail(
+     val sameCapsule = style == openStyle && (style == "floating" || style == "orbit")
+     // TV 0.9.6: a floating / orbit bar that opens dims the page behind it a little, so it never melts into a bright
+     // picture or the Glass background.
+-    if (p > 0.01f && (openStyle == "floating" || openStyle == "orbit"))
++    if (pShown && (openStyle == "floating" || openStyle == "orbit"))
+         Box(Modifier.fillMaxSize().graphicsLayer { alpha = p }.background(Brush.horizontalGradient(0f to Color(0x99000000), 0.35f to Color(0x4D000000), 0.6f to Color.Transparent)))
+     // Open backgrounds (alpha only while animating).
+-    if (p > 0.01f && !sameCapsule) when (openStyle) {
++    if (pShown && !sameCapsule) when (openStyle) {
+         "slim" -> Box(Modifier.fillMaxSize().graphicsLayer { alpha = p }.background(RailScrim))
+         "dark" -> Box(Modifier.fillMaxHeight().width(250.dp).graphicsLayer { alpha = p }.background(Color(0xF50A0B0F)))
+         "solid" -> Box(Modifier.fillMaxHeight().width(250.dp).graphicsLayer { alpha = p }.background(Color(0xFF15161C))
+@@ -133,13 +143,20 @@ fun TvRail(
+         }
+     }
+     // Closed strip.
+-    if (p < 0.99f || sameCapsule) when (style) {
++    if (!pFull || sameCapsule) when (style) {
+         "solid" -> Box(Modifier.fillMaxHeight().width(TvRailW).graphicsLayer { alpha = 1f - p }.background(Color(0xFF15161C))
+             .drawBehind { drawRect(Color(0xFF23252E), androidx.compose.ui.geometry.Offset(size.width - 1f, 0f), androidx.compose.ui.geometry.Size(1f, size.height)) })
+         "floating", "orbit" -> Box(Modifier.fillMaxHeight().width(250.dp).graphicsLayer { if (!sameCapsule) alpha = 1f - p }) {
+             // One capsule that grows with the names when the open look is the same; else it fades out.
+-            val w = if (sameCapsule) (if (style == "orbit") 60.dp else 52.dp) + ((232 - (if (style == "orbit") 60 else 52)) * p).dp else (if (style == "orbit") 60.dp else 52.dp)
+-            RailCapsule(style == "orbit", w, capH, accent, Modifier.align(Alignment.CenterStart), solid = sameCapsule && p > 0.3f)
++            val closedW = if (style == "orbit") 60.dp else 52.dp
++            if (BuildConfig.IS_TV && sameCapsule) {
++                // TV T3 (#10): laid out once at its open width; the width you see is drawn from the spring (no layout per frame).
++                RailCapsule(style == "orbit", 232.dp, capH, accent, Modifier.align(Alignment.CenterStart), solid = pSolid,
++                    drawnW = { closedW.toPx() + (232.dp - closedW).toPx() * p }, shadow = pFull)
++            } else {
++                val w = if (sameCapsule) closedW + ((232 - (if (style == "orbit") 60 else 52)) * p).dp else closedW
++                RailCapsule(style == "orbit", w, capH, accent, Modifier.align(Alignment.CenterStart), solid = sameCapsule && p > 0.3f)
++            }
+         }
+         else -> Unit
+     }
+@@ -189,8 +206,34 @@ fun TvRail(
+  * standing up: dark navy glass, red at both ends of the border, a soft halo).
+  */
+ @Composable
+-private fun RailCapsule(orbit: Boolean, w: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp, accent: Color, modifier: Modifier, solid: Boolean = false) {
++private fun RailCapsule(orbit: Boolean, w: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp, accent: Color, modifier: Modifier, solid: Boolean = false,
++                        drawnW: (androidx.compose.ui.graphics.drawscope.DrawScope.() -> Float)? = null, shadow: Boolean = true) {
+     val cap = RoundedCornerShape(26.dp)
++    if (drawnW != null) {
++        // TV T3 (#10): the same capsule drawn by hand at the width the spring says (corners stay round), in the draw step.
++        Box(
++            modifier.padding(start = 6.dp).width(w).height(h)
++                .then(if (solid && shadow) Modifier.shadow(18.dp, cap, ambientColor = Color.Black, spotColor = Color.Black) else Modifier)
++                .drawBehind {
++                    val cw = drawnW().coerceIn(1f, size.width)
++                    val sz = androidx.compose.ui.geometry.Size(cw, size.height)
++                    val cr = androidx.compose.ui.geometry.CornerRadius(26.dp.toPx())
++                    if (orbit) drawOval(Brush.radialGradient(listOf(Color(0x332A3570), Color.Transparent), androidx.compose.ui.geometry.Offset(0f, size.height / 2f), size.height * 0.6f),
++                        androidx.compose.ui.geometry.Offset(-size.height * 0.3f, 0f), androidx.compose.ui.geometry.Size(size.height * 0.6f, size.height))
++                    val fill = if (orbit) Brush.horizontalGradient(listOf(Color(0xF0151A2B), Color(0xF50F1014)), 0f, cw)
++                        else if (solid) Brush.verticalGradient(listOf(Color(0xEB16171F), Color(0xF00C0D12))) else Brush.verticalGradient(listOf(Color(0xB80E1016), Color(0xB80E1016)))
++                    drawRoundRect(fill, size = sz, cornerRadius = cr)
++                    val edge = if (orbit) Brush.verticalGradient(listOf(accent.copy(alpha = 0.5f), Color(0x14FFFFFF), Color(0x14FFFFFF), accent.copy(alpha = 0.5f)))
++                        else if (solid) Brush.verticalGradient(listOf(Color(0x59FFFFFF), Color(0x1FFFFFFF))) else Brush.verticalGradient(listOf(Color(0x40FFFFFF), Color(0x26FFFFFF)))
++                    val sw = 1.dp.toPx()
++                    drawRoundRect(edge, topLeft = androidx.compose.ui.geometry.Offset(sw / 2f, sw / 2f), size = androidx.compose.ui.geometry.Size(cw - sw, size.height - sw),
++                        cornerRadius = androidx.compose.ui.geometry.CornerRadius(26.dp.toPx() - sw / 2f), style = androidx.compose.ui.graphics.drawscope.Stroke(sw))
++                    if (!orbit) drawRect(Brush.verticalGradient(listOf(Color.Transparent, accent, Color.Transparent)),
++                        androidx.compose.ui.geometry.Offset(cw - 2.dp.toPx(), size.height * 0.2f), androidx.compose.ui.geometry.Size(2.dp.toPx(), size.height * 0.6f))
++                },
++        )
++        return
++    }
+     Box(
+         modifier.padding(start = 6.dp).width(w).height(h)
+             .then(if (solid) Modifier.shadow(18.dp, cap, ambientColor = Color.Black, spotColor = Color.Black) else Modifier)
