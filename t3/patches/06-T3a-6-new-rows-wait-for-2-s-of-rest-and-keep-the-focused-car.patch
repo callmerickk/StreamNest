@@ -1,0 +1,177 @@
+From db5737a7c9ed7ced920dfb5ff0b9127e3e066cc0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:35:29 +0000
+Subject: [PATCH] T3a 6: new rows wait for 2 s of rest and keep the focused
+ card in place; first three rows' pictures kept during a film (TV only)
+
+---
+ .../com/example/streamnest/PlayerScreen.kt    | 16 +++++++--
+ .../java/com/example/streamnest/TvCommon.kt   | 21 +++++++++++-
+ .../java/com/example/streamnest/TvHome.kt     | 34 +++++++++++++++----
+ 3 files changed, 61 insertions(+), 10 deletions(-)
+
+diff --git a/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index f09273f..56586f5 100644
+--- a/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -1895,8 +1895,20 @@ fun PlayerScreen(
+         homePicsFreed[0] = true
+         delay(2_000)
+         val mb = runCatching { coil.Coil.imageLoader(ctx).memoryCache?.size?.div(1048576) }.getOrNull() ?: 0
+-        runCatching { coil.Coil.imageLoader(ctx).memoryCache?.clear() }
+-        ActLog.add("PLAY", "film on screen — $mb MB of Home pictures let go")
++        // TV T3 (#4): with 200 MB free on the box, the first three Home rows' pictures stay (back on Home they are there
++        // at once); the rest go as before.
++        val keep = TvHomePics.keep
++        val free = TvSmall.boxFreeMb(ctx)
++        if (keep.isNotEmpty() && free >= 200) {
++            val cache = coil.Coil.imageLoader(ctx).memoryCache
++            val kept = runCatching { cache?.keys?.count { it.key in keep } }.getOrNull() ?: 0
++            runCatching { cache?.keys?.filter { it.key !in keep }?.forEach { k -> cache?.remove(k) } }
++            val left = runCatching { cache?.size?.div(1048576) }.getOrNull() ?: 0
++            ActLog.add("PLAY", "film on screen — Home pictures let go except the first three rows ($kept pictures, $left of $mb MB kept · box free $free MB)")
++        } else {
++            runCatching { coil.Coil.imageLoader(ctx).memoryCache?.clear() }
++            ActLog.add("PLAY", "film on screen — $mb MB of Home pictures let go" + if (keep.isNotEmpty()) " (box free $free MB)" else "")
++        }
+     }
+     // TV 0.9.18: the same memory lines on TV (they prove what the TV changes saved).
+     LaunchedEffect(now?.url) {
+diff --git a/app/src/main/java/com/example/streamnest/TvCommon.kt b/app/src/main/java/com/example/streamnest/TvCommon.kt
+index 7b9c075..c51130e 100644
+--- a/app/src/main/java/com/example/streamnest/TvCommon.kt
++++ b/app/src/main/java/com/example/streamnest/TvCommon.kt
+@@ -415,6 +415,9 @@ fun <T> TvRow(
+     val glideScope = androidx.compose.runtime.rememberCoroutineScope()
+     val edgePx = with(density) { TvEdge.toPx() }
+     val rowW = remember { intArrayOf(0) }
++    // TV T3 (#4): when the row's cards change (new rows arrive), the focused card keeps its place on screen.
++    val focusKey = remember { arrayOfNulls<Any>(1) }
++    val focusX = remember { floatArrayOf(Float.NaN) }
+     // After a card got focus (and the row was laid out with it open): scroll at once so it is fully on screen; the
+     // drawn row stays where it was and glides there (the lag).
+     fun settle() {
+@@ -431,8 +434,9 @@ fun <T> TvRow(
+             x + it.size > right -> minOf(x + it.size - right, x - left)
+             else -> 0f
+         }.toFloat()
+-        if (kotlin.math.abs(d) < 0.5f) return
++        if (kotlin.math.abs(d) < 0.5f) { focusX[0] = x.toFloat(); return }
+         val used = state.dispatchRawDelta(d)
++        focusX[0] = x - used
+         mo.scrolled(used, glideScope)
+     }
+     val firstFr = remember { FocusRequester() }
+@@ -454,6 +458,20 @@ fun <T> TvRow(
+     // TV 0.8.5: a row you haven't been in yet starts at its first card (not the card under the one you came from).
+     val firstOn = remember { booleanArrayOf(false) }
+     val rowSpec = if (glideOn) TvNoAutoScroll else LocalTvRowSpec.current ?: LocalBringIntoViewSpec.current
++    if (motion != null) androidx.compose.runtime.LaunchedEffect(items) {
++        val k = focusKey[0] ?: return@LaunchedEffect
++        val ni = items.indexOfFirst { key(it) == k }
++        if (ni < 0) return@LaunchedEffect
++        if (motion.layF.intValue >= 0 && motion.layF.intValue != ni) { motion.layF.intValue = ni; motion.f.snap(ni.toFloat()) }
++        if (lastIdx >= 0 && lastIdx != ni) lastIdx = ni
++        androidx.compose.runtime.withFrameNanos { }
++        val wasX = focusX[0]
++        if (wasX.isNaN() || motion.layF.intValue != ni) return@LaunchedEffect
++        val info = state.layoutInfo
++        val now = info.visibleItemsInfo.firstOrNull { v -> v.key == k } ?: return@LaunchedEffect
++        val x = now.offset - info.viewportStartOffset - motion.extPx
++        if (kotlin.math.abs(x - wasX) >= 0.5f) state.dispatchRawDelta(x - wasX)
++    }
+     Column(modifier.fillMaxWidth()) {
+         if (title != null && titleEnd != null) Row(Modifier.fillMaxWidth().padding(end = TvEdge), verticalAlignment = Alignment.Bottom) {
+             TvRowTitle(title, Modifier.weight(1f)); titleEnd()
+@@ -501,6 +519,7 @@ fun <T> TvRow(
+                     m = m.onFocusChanged { f ->
+                         if (f.hasFocus) {
+                             if (lastIdx != i) lastIdx = i
++                            if (motion != null) focusKey[0] = key(it)
+                             if (motion != null && motion.layF.intValue != i) {
+                                 motion.focusAt(i, glideScope)
+                                 // two frames: the first one lays the row out with this card open, then it is moved fully on screen
+diff --git a/app/src/main/java/com/example/streamnest/TvHome.kt b/app/src/main/java/com/example/streamnest/TvHome.kt
+index c6c1cad..c7c4534 100644
+--- a/app/src/main/java/com/example/streamnest/TvHome.kt
++++ b/app/src/main/java/com/example/streamnest/TvHome.kt
+@@ -133,6 +133,14 @@ private sealed class TvHomeSec(val key: String) {
+ }
+ 
+ private const val DeckRow = "deck"
++
++/** TV T3 (#4): pictures of Home's first three rows (kept in memory when a film starts and the box has room). */
++object TvHomePics { @Volatile var keep: Set<String> = emptySet() }
++
++/** TV T3 (#4): waits until the remote has rested 2 s and Home is on screen. */
++private suspend fun tvWaitRest(shown: State<Boolean>) {
++    while (android.os.SystemClock.elapsedRealtime() - TvIdle.lastKeyAt < 2_000 || !shown.value) delay(250)
++}
+ /** TV T3: how far Home's list is laid out past the top and bottom of the screen. */
+ private val TvHomeExt = 300.dp
+ 
+@@ -194,7 +202,8 @@ fun TvHomeScreen(
+             val fresh = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                 tvBuildShelves(allShelves, rowsOrder, rowsHidden, hide, hindiM, hindiS).takeIf { it != old }
+             }
+-            if (fresh != null) built.value = fresh
++            // TV T3 (#4): new rows wait until the remote has rested 2 s (and Home is on screen), so nothing changes under you.
++            if (fresh != null) { tvWaitRest(shown); built.value = fresh }
+         }
+         built.value
+     }
+@@ -217,7 +226,7 @@ fun TvHomeScreen(
+     val recTitle = t("recommendedFor").replace("{ai}", aiName()).replace("{name}", profile?.name ?: "you")
+     val newOn = t("newOn").replace("{app}", t("appName"))
+     val recsOut = remember(recs, cinemaHidden) { recs.filter { it.id.substringBefore(":") !in cinemaHidden } }
+-    val sections = remember(progress, collections, shelves, recsOut, cwShow, showRecs, recsFirst, recTitle, newOn) {
++    val sectionsLive = remember(progress, collections, shelves, recsOut, cwShow, showRecs, recsFirst, recTitle, newOn) {
+         val recs = recsOut
+         buildList<TvHomeSec> {
+             // TV 0.8.5, like the phone: Pick up where you left off → the two Trending rows (numbers) → AIDEN's picks →
+@@ -235,6 +244,13 @@ fun TvHomeScreen(
+         }
+     }
+ 
++    // TV T3 (#4): a changed list of rows (Pick up where you left off, collections, picks) is shown once the remote has
++    // rested 2 s; the first list at once.
++    val sections = if (!BuildConfig.IS_TV) sectionsLive else {
++        val held = remember { mutableStateOf(sectionsLive) }
++        LaunchedEffect(sectionsLive) { if (held.value !== sectionsLive) { tvWaitRest(shown); held.value = sectionsLive } }
++        held.value
++    }
+     val scope = rememberCoroutineScope()
+     // TV 0.8.5: hold OK on a card for its options (like the phone); the bin next to Pick up where you left off.
+     var cwMenu by remember { mutableStateOf<Progress?>(null) }
+@@ -260,22 +276,26 @@ fun TvHomeScreen(
+             fun go(u: String?, w: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp) { if (!u.isNullOrBlank()) loader.enqueue(tvRequest(preCtx, u, px(w), px(h), fill = true)) }
+             val rows = if (TvWeak.on) 3 else 5
+             val per = if (TvWeak.on) 6 else 9
+-            sections.take(rows).forEach { s ->
++            // TV T3 (#4): the first three rows' pictures are noted, so starting a film can keep them in memory.
++            val keep = java.util.Collections.synchronizedSet(HashSet<String>())
++            sections.take(rows).forEachIndexed { si, s ->
++                fun go2(u: String?, w: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp) { if (si < 3 && !u.isNullOrBlank()) keep.add(u); go(u, w, h) }
+                 when (s) {
+-                    is TvHomeSec.Cw -> s.items.take(4).forEach { go(it.image, 600.dp, 236.dp) }
++                    is TvHomeSec.Cw -> s.items.take(4).forEach { go2(it.image, 600.dp, 236.dp) }
+                     is TvHomeSec.Metas -> {
+                         val wide = tvLandscapeRow(s.items)
+                         s.items.take(per).forEach { m ->
+                             when {
+-                                s.numbered -> launch { runCatching { TmdbPosters.portrait(m)?.let { u -> go(u, 128.dp, 192.dp) } } }
+-                                wide -> go(m.poster ?: backdropOf(m), 200.dp, 112.dp)
+-                                else -> go(m.poster ?: backdropOf(m), 120.dp, 180.dp)
++                                s.numbered -> launch { runCatching { TmdbPosters.portrait(m)?.let { u -> go2(u, 128.dp, 192.dp) } } }
++                                wide -> go2(m.poster ?: backdropOf(m), 200.dp, 112.dp)
++                                else -> go2(m.poster ?: backdropOf(m), 120.dp, 180.dp)
+                             }
+                         }
+                     }
+                     else -> Unit
+                 }
+             }
++            if (BuildConfig.IS_TV) TvHomePics.keep = keep
+         }
+     }
+     // The full-screen backdrop trailer stays off on TV. TV 0.7.4: the big card's own trailer is back (after 5 s on it),
