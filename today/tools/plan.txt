@@ -1,10 +1,4 @@
-# Round 4 (last): what round 3 missed. Setup as before: made-up collection, skip sign-in, profile "Me".
-start
-wait 4
-adbroot
-shell am force-stop com.example.streamnest.tv
-push today/tools/collection.json /data/local/tmp/col.json
-shell cp /data/local/tmp/col.json /data/data/com.example.streamnest.tv/files/collections_p1.json && chown $(stat -c %u:%g /data/data/com.example.streamnest.tv) /data/data/com.example.streamnest.tv/files/collections_p1.json && chmod 600 /data/data/com.example.streamnest.tv/files/collections_p1.json
+# Round 5: player controls while a title plays (a source answered in round 4), and the AI part of Integrations.
 start
 wait 7
 key right
@@ -18,56 +12,44 @@ key back
 wait 3
 key back
 wait 12
-# ── film page: Cast and Trailers tabs, then the player's Choose source ──
 key down 2 1
 wait 3
 key ok
 wait 9
+shot y-film dump
+key ok
+wait 50
+shot 50-player-playing
+key ok
+wait 1.5
+shot 50b-player-controls dump
 key down
-wait 3
+wait 1.5
+shot 50c-player-controls-down dump
 key right
+wait 1.5
+shot 50d-player-controls-right dump
+key right
+wait 1.5
+shot 50e-player-controls-right2 dump
+key ok
 wait 3
-shot 40-film-cast-tab dump
-key down
-wait 3
-shot 40b-film-cast-row dump
+shot 50f-player-panel dump
+key back
+wait 2
 key up
-key right
+wait 1.5
+shot 50g-player-controls-up dump
+key ok
 wait 3
-shot 41-film-trailers-tab dump
-key down
-wait 3
-shot 41b-film-trailers-row dump
-key up 4 0.8
+shot 50h-player-panel-2 dump
+key back
 wait 2
-key ok
-wait 30
-shot 42-player-no-source dump
-key right
-wait 2
-shot 42b-player-choose-source-focused dump
-key ok
-wait 4
-shot 43-player-sources-panel dump
-wait 10
-shot 43b-player-sources-panel-10s dump
-# ── collection: open a folder ──
-shell am force-stop com.example.streamnest.tv
-start
-wait 16
-key down 4 1.2
-wait 3
-key ok
-wait 8
-key down
-wait 2
-key ok
-wait 8
-shot 44-collection-folder-big-films dump
-key down
-wait 3
-shot 44b-collection-folder-down dump
-# ── settings: integrations (scrolled), notifications, licenses, update log, advanced ──
+key left
+wait 1.5
+shot 50i-player-seek-left dump
+wait 6
+shot 50j-player-controls-hidden
 shell am force-stop com.example.streamnest.tv
 start
 wait 16
@@ -79,66 +61,15 @@ wait 4
 key down 5 0.8
 key ok
 wait 4
-key down 6 0.6
+key down 10 0.5
 wait 2
-shot 45-settings-integrations-down6 dump
-key down 6 0.6
+shot 51-integrations-10 dump
+key down 10 0.5
 wait 2
-shot 45b-settings-integrations-down12 dump
-key down 6 0.6
+shot 51b-integrations-20 dump
+key down 10 0.5
 wait 2
-shot 45c-settings-integrations-down18 dump
-key left 3 0.6
+shot 51c-integrations-30 dump
+key down 10 0.5
 wait 2
-shot y-settings-after-left dump
-shell am force-stop com.example.streamnest.tv
-start
-wait 16
-key back
-wait 2
-key down 3
-key ok
-wait 4
-key down 6 0.8
-key ok
-wait 4
-shot 46-settings-notifications dump
-shell am force-stop com.example.streamnest.tv
-start
-wait 16
-key back
-wait 2
-key down 3
-key ok
-wait 4
-key down 7 0.8
-key ok
-wait 4
-shot 47-settings-licenses dump
-shell am force-stop com.example.streamnest.tv
-start
-wait 16
-key back
-wait 2
-key down 3
-key ok
-wait 4
-key down 8 0.8
-key ok
-wait 4
-shot 48-settings-update-log dump
-shell am force-stop com.example.streamnest.tv
-start
-wait 16
-key back
-wait 2
-key down 3
-key ok
-wait 4
-key down 9 0.8
-key ok
-wait 4
-shot 49-settings-advanced dump
-key down 5 0.6
-wait 2
-shot 49b-settings-advanced-down dump
+shot 51d-integrations-40 dump
