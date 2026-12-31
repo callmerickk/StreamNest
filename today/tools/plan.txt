@@ -1,0 +1,94 @@
+# Round 1: explore (dumps show what is on each screen)
+start
+wait 0.6
+shot r1-00-opening-a
+wait 0.8
+shot r1-00-opening-b
+wait 8
+shot r1-01-signin dump
+key right
+shot r1-01-signin-skip dump
+key ok
+wait 1.5
+shot r1-02-whos-watching dump
+key left
+wait 1
+shot r1-02-whos-watching-left dump
+key right
+wait 1
+key ok
+wait 12
+shot r1-03-after-pick dump
+key back
+wait 3
+shot r1-04-after-guide dump
+key back
+wait 12
+shot r1-05-home dump
+key down
+wait 2
+shot r1-06-home-d1 dump
+key down
+wait 2
+shot r1-07-home-d2 dump
+key right 3
+wait 2
+shot r1-08-home-r3 dump
+key down 3 1.2
+wait 3
+shot r1-09-home-further dump
+key right 30 0.35
+wait 3
+shot r1-10-row-end dump
+key up 12 0.4
+wait 2
+shot r1-11-back-top dump
+key left 20 0.3
+wait 2
+shot r1-12-sidebar dump
+key up 5 0.5
+wait 1
+shot r1-13-sidebar-top dump
+key ok
+wait 4
+shot r1-14-search dump
+key down 2
+wait 1
+shot r1-15-search-down dump
+key left 12 0.3
+wait 1
+shot r1-16-search-left dump
+key down 2 0.6
+key ok
+wait 4
+shot r1-17-library dump
+key left 12 0.3
+key down 1
+key ok
+wait 4
+shot r1-18-myspace dump
+key left 12 0.3
+key down 1
+key ok
+wait 4
+shot r1-19-settings dump
+key right
+wait 1
+shot r1-20-settings-r dump
+key ok
+wait 4
+shot r1-21-settings-page dump
+key back
+wait 2
+key back
+wait 2
+shot r1-22-after-back dump
+key back
+wait 2
+shot r1-23-after-back2 dump
+key back
+wait 2
+shot r1-24-exit dump
+key back
+wait 2
+shot r1-25-after-exit dump
