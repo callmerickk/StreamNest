@@ -1,0 +1,98 @@
+From abe02c90b5094303f77c3730fbc68c83b2dd5fae Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:29:12 +0000
+Subject: [PATCH] T3a 1: log lines for slow bursts, held keys, short title-page
+ visits (TV only)
+
+---
+ .../com/example/streamnest/MainActivity.kt    |  1 +
+ .../java/com/example/streamnest/MemWatch.kt   | 57 ++++++++++++++++++-
+ 2 files changed, 56 insertions(+), 2 deletions(-)
+
+diff --git a/app/src/main/java/com/example/streamnest/MainActivity.kt b/app/src/main/java/com/example/streamnest/MainActivity.kt
+index 7ff4aee..e40038c 100644
+--- a/app/src/main/java/com/example/streamnest/MainActivity.kt
++++ b/app/src/main/java/com/example/streamnest/MainActivity.kt
+@@ -159,6 +159,7 @@ class MainActivity : androidx.appcompat.app.AppCompatActivity() {
+ 
+     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+         TvIdle.lastKeyAt = android.os.SystemClock.elapsedRealtime()
++        if (BuildConfig.IS_TV) runCatching { FrameStats.tvKey(event) } // TV T3: slow-burst and held-key log lines
+         // 0.9.5 (bigScreen): Esc on a keyboard works as Back (the TV interface's Back: close, Home, side bar).
+         if (!BuildConfig.IS_TV && BigScreen.on && event.keyCode == android.view.KeyEvent.KEYCODE_ESCAPE)
+             return super.dispatchKeyEvent(android.view.KeyEvent(event.downTime, event.eventTime, event.action, android.view.KeyEvent.KEYCODE_BACK,
+diff --git a/app/src/main/java/com/example/streamnest/MemWatch.kt b/app/src/main/java/com/example/streamnest/MemWatch.kt
+index d58cfc6..1f29fa9 100644
+--- a/app/src/main/java/com/example/streamnest/MemWatch.kt
++++ b/app/src/main/java/com/example/streamnest/MemWatch.kt
+@@ -138,15 +138,68 @@ object FrameStats {
+                 frames.incrementAndGet()
+                 workNs.addAndGet(work)
+                 if (work > worstNs.get()) worstNs.set(work)
+-                if (work > interval * 3 / 2) late.incrementAndGet()
++                val isLate = work > interval * 3 / 2
++                if (isLate) late.incrementAndGet()
++                if (BuildConfig.IS_TV) tvFrame(isLate, work)
+             }, handler)
+         }
+     }
+ 
++    // ── TV T3: when inside a page it stutters. ──
++    // A "slow burst" line when 5+ frames in a row come late (page, last key, worst frame; at most one line every 10 s),
++    // and one line per held arrow key (how long, steps, frames, late). Both only write to the log; nothing else changes.
++    @Volatile private var runLate = 0
++    @Volatile private var runWorstNs = 0L
++    @Volatile private var lastBurstAt = 0L
++    @Volatile private var keyName = ""
++    @Volatile private var keyAt = 0L
++    @Volatile private var holdKey = -1
++    @Volatile private var holdStart = 0L
++    @Volatile private var holdSteps = 0
++    @Volatile private var holdFrames = 0
++    @Volatile private var holdLate = 0
++    @Volatile private var holdWorstNs = 0L
++
++    private fun tvFrame(isLate: Boolean, work: Long) {
++        if (holdKey >= 0) { holdFrames++; if (isLate) holdLate++; if (work > holdWorstNs) holdWorstNs = work }
++        if (isLate) { runLate++; if (work > runWorstNs) runWorstNs = work; return }
++        val n = runLate; val worst = runWorstNs
++        runLate = 0; runWorstNs = 0L
++        if (n < 5) return
++        val now = android.os.SystemClock.uptimeMillis()
++        if (now - lastBurstAt < 10_000) return
++        lastBurstAt = now
++        val key = if (keyName.isEmpty()) "none" else "$keyName ${"%.1f".format((now - keyAt) / 1000f)} s before"
++        ActLog.add("APP", "slow burst · $screen · $n late in a row · worst ${worst / 1_000_000} ms · last key $key" + if (holdKey >= 0) " (held)" else "")
++    }
++
++    /** Every remote key, from MainActivity.dispatchKeyEvent (TV only, before the hold pacing drops a repeat). */
++    fun tvKey(e: android.view.KeyEvent) {
++        if (!BuildConfig.IS_TV || !attached) return
++        val code = e.keyCode
++        val arrow = code == android.view.KeyEvent.KEYCODE_DPAD_UP || code == android.view.KeyEvent.KEYCODE_DPAD_DOWN ||
++            code == android.view.KeyEvent.KEYCODE_DPAD_LEFT || code == android.view.KeyEvent.KEYCODE_DPAD_RIGHT
++        val now = android.os.SystemClock.uptimeMillis()
++        if (e.action == android.view.KeyEvent.ACTION_DOWN) {
++            keyName = android.view.KeyEvent.keyCodeToString(code).removePrefix("KEYCODE_"); keyAt = now
++            if (!arrow) return
++            if (e.repeatCount == 0) { holdKey = -1; holdSteps = 0 }
++            else if (holdKey != code) { holdKey = code; holdStart = now - 500; holdSteps = 1; holdFrames = 0; holdLate = 0; holdWorstNs = 0L }
++            holdSteps++
++        } else if (e.action == android.view.KeyEvent.ACTION_UP && holdKey == code) {
++            val f = holdFrames; val l = holdLate
++            ActLog.add("APP", "held key · $keyName · $screen · ${"%.1f".format((now - holdStart) / 1000f)} s · $holdSteps key repeats · $f frames · $l late" +
++                (if (f > 0) " (${"%.1f".format(l * 100f / f)} %)" else "") + " · worst ${holdWorstNs / 1_000_000} ms")
++            holdKey = -1
++        }
++    }
++
+     fun onScreen(next: String) {
+         if (!attached) return
+         val f = frames.getAndSet(0); val l = late.getAndSet(0); val sum = workNs.getAndSet(0); val worst = worstNs.getAndSet(0)
+-        if (f >= 30) ActLog.add("APP", "frames · $screen · $f drawn · $l late (${"%.1f".format(l * 100f / f)} %) · ${Math.round(1e9 / intervalNs)} Hz · " +
++        // TV T3: title page visits are short (most under 30 frames): they get a line from 10 frames on.
++        val min = if (BuildConfig.IS_TV && screen == "TV Detail") 10 else 30
++        if (f >= min) ActLog.add("APP", "frames · $screen · $f drawn · $l late (${"%.1f".format(l * 100f / f)} %) · ${Math.round(1e9 / intervalNs)} Hz · " +
+             "avg ${"%.1f".format(sum / f / 1e6)} ms · worst ${worst / 1_000_000} ms")
+         screen = next
+     }
