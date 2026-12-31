@@ -26,8 +26,9 @@ jobs:
       - name: Screenshot copy only - no access gate (no real account is used)
         run: |
           F=StreamNest/app/src/main/java/com/example/streamnest/Feature.kt
+          grep -q '"accessDevices", "accessGate", ' $F || { echo "switch list changed, check the patch"; exit 1; }
           sed -i 's/"accessDevices", "accessGate", //' $F
-          grep -q '"accessGate"' $F && { echo "access gate still on"; exit 1; } || echo "access gate off for this copy"
+          grep -q '"accessDevices", "accessGate", ' $F && { echo "access gate still on"; exit 1; } || echo "access gate off for this copy"
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
