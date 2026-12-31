@@ -1,0 +1,25 @@
+From 2a5a1634b5a45ff88a33b2d1a992337f73cc0751 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 18:35:30 +0000
+Subject: [PATCH] T3a 8: title page cards use the guarded focus requester
+ (B1.1, crash risk)
+
+---
+ app/src/main/java/com/example/streamnest/TvDetail.kt | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/app/src/main/java/com/example/streamnest/TvDetail.kt b/app/src/main/java/com/example/streamnest/TvDetail.kt
+index 680416c..e6eb9e4 100644
+--- a/app/src/main/java/com/example/streamnest/TvDetail.kt
++++ b/app/src/main/java/com/example/streamnest/TvDetail.kt
+@@ -138,7 +138,9 @@ private fun Modifier.tdFocus(
+                     cornerRadius = CornerRadius(r + o, r + o), style = ringStroke, alpha = v)
+             }
+         }
+-        .then(if (requester != null) Modifier.focusRequester(requester) else Modifier)
++        // TV T3 (B1.1): the guarded requester, so orFocusDefault can tell when its card is gone (sending focus to a gone
++        // card crashed the app).
++        .then(if (requester == null) Modifier else if (BuildConfig.IS_TV) Modifier.tvFocusRequester(requester) else Modifier.focusRequester(requester))
+         .onFocusChanged { st ->
+             if (st.isFocused != focused) {
+                 focused = st.isFocused
