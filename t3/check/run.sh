@@ -31,6 +31,17 @@ while IFS= read -r -u 3 line || [ -n "$line" ]; do
     tap2) # two OK presses 120 ms apart (adb's own key command takes about a second each)
       dev=$(adb shell getevent -pl 2>/dev/null | tr -d '\r' | awk '/add device/{d=$4} /KEY_RIGHT /{print d; exit}')
       adb shell "sendevent $dev 1 353 1; sendevent $dev 0 0 0; sendevent $dev 1 353 0; sendevent $dev 0 0 0; sleep 0.12; sendevent $dev 1 353 1; sendevent $dev 0 0 0; sendevent $dev 1 353 0; sendevent $dev 0 0 0"; say "double OK ($dev)";;
+    okdev) # okdev: writes the emulator keyboard's keys to keys.txt and picks a key Android reads as OK / Enter
+      adb shell getevent -pl 2>/dev/null | tr -d '\r' > $OUT/keys.txt
+      OKDEV=$(awk '/add device/{d=$4} /KEY_RIGHT /{print d; exit}' $OUT/keys.txt)
+      OKC=""; for k in KEY_ENTER:28 KEY_OK:352 KEY_SELECT:353 KEY_KPENTER:96; do n=${k%%:*}; grep -q " $n " <(awk -v d="$OKDEV" '/add device/{p=($4==d)} p' $OUT/keys.txt) && { OKC=${k##*:}; break; }; done
+      say "OK key: ${OKC:-none} on ${OKDEV:-no device}";;
+    ok2) # ok2: two OK presses about 120 ms apart through the keyboard (falls back to one adb command with two keys)
+      if [ -n "${OKC:-}" ]; then adb shell "sendevent $OKDEV 1 $OKC 1; sendevent $OKDEV 0 0 0; sendevent $OKDEV 1 $OKC 0; sendevent $OKDEV 0 0 0; sleep 0.12; sendevent $OKDEV 1 $OKC 1; sendevent $OKDEV 0 0 0; sendevent $OKDEV 1 $OKC 0; sendevent $OKDEV 0 0 0"; say "double OK (key $OKC)"
+      else adb shell input keyevent 23 23; say "double OK (input keyevent 23 23)"; fi;;
+    okhold) # okhold <s>: OK held down (Android repeats it) through the keyboard
+      if [ -n "${OKC:-}" ]; then adb shell "sendevent $OKDEV 1 $OKC 1; sendevent $OKDEV 0 0 0; sleep $2; sendevent $OKDEV 1 $OKC 0; sendevent $OKDEV 0 0 0"; say "OK held $2 s (key $OKC)"
+      else say "OK hold: no OK key on the keyboard"; fi;;
     mem) say "mem $2: $(adb shell dumpsys meminfo $PKG | tr -d '\r' | grep -E '^ +(Native Heap|Graphics|TOTAL)' | tr -s ' ' | tr '\n' '|')";;
     actlog) timeout 30 adb shell "run-as $PKG sh -c 'cat files/actlog/*.log'" > $OUT/actlog.txt 2>&1; say "activity log saved ($(wc -l < $OUT/actlog.txt) lines)";;
     shell) shift; say "shell: $(adb shell "$*" 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-200)";;

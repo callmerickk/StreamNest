@@ -1,4 +1,5 @@
-# T3a check, second pass: the two cases the full pass (plan-full.txt) could not reach. OK is sent as DPAD_CENTER now.
+# T3a check, third pass: double OK and removing a Pick up title, with OK sent through the emulator keyboard's own
+# Enter / OK key (the earlier SELECT key is not on that keyboard). The app (eba7536's zip) is unchanged.
 start
 wait 7
 key right
@@ -11,12 +12,13 @@ key back
 wait 3
 key back
 wait 14
+okdev
 shot 01-home dump
 # ── double OK (120 ms apart) on a row card: only one title page; one Back goes home ──
 key down 2 1
 key right 1 0.6
 wait 1.5
-tap2
+ok2
 wait 6
 shot 02-after-double-ok dump
 key back
@@ -24,22 +26,40 @@ wait 2
 shot 03-after-double-ok-one-back dump
 # ── play a film so Pick up has a title ──
 key ok
-wait 7
+wait 14
 key ok
-wait 30
+wait 45
+shot 04a-player
+key back
+wait 5
 key back
 wait 4
-key back
-wait 2
 shot 04-home-after-film dump
+key right
+key ok
+wait 14
+key ok
+wait 45
+shot 04b-player
+key back
+wait 5
+key back
+wait 4
 # ── remove a Pick up title (hold OK on it, Remove) ──
 shell am force-stop com.example.streamnest.tv
 start
-wait 16
+wait 7
+key right
+key ok
+wait 1
+key right
+key ok
+wait 14
+shot 04c-home-restart dump
 key down 2 1
 wait 1.5
 shot 05-pickup-card dump
-holdfor ok 1.5
+okhold 1.5
 wait 1.5
 shot 06-pickup-options dump
 key down 6 0.4
