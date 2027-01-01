@@ -1,0 +1,104 @@
+From bdbb3adc15ca523399a493c331a4983a7d18788b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 03:45:49 +0000
+Subject: [PATCH] T3a 13: log: cards built and picture MB when they change (TV
+ only, log only)
+
+---
+ app/src/main/java/com/example/streamnest/TvApp.kt    | 11 +++++++++++
+ app/src/main/java/com/example/streamnest/TvCommon.kt |  9 +++++++++
+ app/src/main/java/com/example/streamnest/TvHome.kt   |  4 ++++
+ 3 files changed, 24 insertions(+)
+
+diff --git a/app/src/main/java/com/example/streamnest/TvApp.kt b/app/src/main/java/com/example/streamnest/TvApp.kt
+index a7d4acd..2f7904a 100644
+--- a/app/src/main/java/com/example/streamnest/TvApp.kt
++++ b/app/src/main/java/com/example/streamnest/TvApp.kt
+@@ -147,6 +147,17 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+             kotlinx.coroutines.delay(at - memAt); memAt = at
+             ActLog.add("APP", "memory +${at / 1000} s · ${TvSmall.mem(ctx)}")
+         }
++        // TV T3: "cards built · pictures MB" whenever it changed (checked every 5 s; log only), so 0.9.19 and later
++        // builds can be compared on the same pages.
++        launch {
++            var last = ""
++            while (true) {
++                kotlinx.coroutines.delay(5_000)
++                val pics = runCatching { coil.Coil.imageLoader(ctx).memoryCache?.size?.div(1048576) }.getOrNull() ?: 0
++                val line = "cards built ${TvCardCount.n.get()} · pictures $pics MB"
++                if (line != last) { last = line; ActLog.add("APP", "$line · ${ActLog.screen}") }
++            }
++        }
+         // TV 0.8.4: a memory line every minute (and the mark that tells, next start, if Android closed the app on screen).
+         while (true) {
+             kotlinx.coroutines.delay(60_000)
+diff --git a/app/src/main/java/com/example/streamnest/TvCommon.kt b/app/src/main/java/com/example/streamnest/TvCommon.kt
+index ad2600c..b241fda 100644
+--- a/app/src/main/java/com/example/streamnest/TvCommon.kt
++++ b/app/src/main/java/com/example/streamnest/TvCommon.kt
+@@ -99,6 +99,13 @@ private val TvGlowRed = Color(0xFFE50914)
+ val TvSubText = Color(0xFF9AA3B5)
+ val TvTitleText = Color(0xFFE6E9F2)
+ 
++/** TV T3: how many cards exist right now (log only: "cards built · pictures MB" lines). */
++object TvCardCount { val n = java.util.concurrent.atomic.AtomicInteger(0) }
++@Composable
++fun tvCountCard() {
++    if (BuildConfig.IS_TV) androidx.compose.runtime.DisposableEffect(Unit) { TvCardCount.n.incrementAndGet(); onDispose { TvCardCount.n.decrementAndGet() } }
++}
++
+ /** Requests focus without crashing when the requester is not attached (yet / any more). */
+ fun FocusRequester.tryFocus(): Boolean = runCatching { requestFocus() }.isSuccess
+ 
+@@ -567,6 +574,7 @@ private val CardLabelShade = Brush.verticalGradient(0.45f to Color.Transparent,
+ /** Poster card (2:3 by default; also used for the addon's own landscape posters). Image only, title on focus ring. */
+ @Composable
+ fun TvPosterCard(m: Meta, modifier: Modifier = Modifier, w: Dp = 120.dp, h: Dp = 180.dp, image: String? = m.poster ?: backdropOf(m), onClick: () -> Unit) {
++    tvCountCard()
+     val shape = remember { RoundedCornerShape(10.dp) }
+     val req = tvImage(image, w, h)
+     Box(modifier.size(w, h).tvCard(10.dp, onClick = onClick).clip(shape).background(Surface1)) {
+@@ -581,6 +589,7 @@ fun TvPosterCard(m: Meta, modifier: Modifier = Modifier, w: Dp = 120.dp, h: Dp =
+ /** Wide 16:9 card from the backdrop, with the title logo (or the title) at the bottom-left. */
+ @Composable
+ fun TvWideCard(m: Meta, modifier: Modifier = Modifier, w: Dp = 180.dp, h: Dp = 101.dp, onClick: () -> Unit) {
++    tvCountCard()
+     val shape = remember { RoundedCornerShape(10.dp) }
+     val img = backdropOf(m) ?: m.poster
+     val req = tvImage(img, w, h)
+diff --git a/app/src/main/java/com/example/streamnest/TvHome.kt b/app/src/main/java/com/example/streamnest/TvHome.kt
+index a815464..9d9ed64 100644
+--- a/app/src/main/java/com/example/streamnest/TvHome.kt
++++ b/app/src/main/java/com/example/streamnest/TvHome.kt
+@@ -1005,6 +1005,7 @@ private val NextBadge = Brush.verticalGradient(listOf(Color(0xFFF0242E), Color(0
+  */
+ @Composable
+ fun TvContinueCard(vm: AppViewModel, p: Progress, modifier: Modifier = Modifier, onClick: () -> Unit) {
++    tvCountCard()
+     val shape = remember { RoundedCornerShape(14.dp) }
+     var focused by remember { mutableStateOf(false) }
+     // TV T3 (#5): in a gliding Home row the card opens in the draw step (see TvGlideExpandCard); elsewhere as before.
+@@ -1154,6 +1155,7 @@ fun CwBadgeView(b: CwBadge, modifier: Modifier = Modifier, small: Boolean = fals
+  */
+ @Composable
+ fun TvExpandCard(m: Meta, modifier: Modifier = Modifier, onFocus: (Boolean) -> Unit = {}, nearFocus: (() -> Boolean)? = null, onClick: () -> Unit) {
++    tvCountCard()
+     val motion = LocalTvRowMotion.current
+     if (motion != null && motion.expands) { TvGlideExpandCard(m, motion, LocalTvRowIndex.current, modifier, onFocus, nearFocus, onClick); return }
+     var focused by remember { mutableStateOf(false) }
+@@ -1292,6 +1294,7 @@ private val FolderShade = Brush.verticalGradient(0.4f to Color.Transparent, 1f t
+ /** A collection folder tile: cover art, optional logo, title (unless hidden). */
+ @Composable
+ fun TvFolderTile(f: NFolder, modifier: Modifier = Modifier, onFocus: ((Boolean) -> Unit)? = null, onClick: () -> Unit) {
++    tvCountCard()
+     val (w, h) = when (f.tileShape.uppercase()) {
+         "POSTER", "PORTRAIT" -> 90.dp to 135.dp
+         "SQUARE" -> 100.dp to 100.dp
+@@ -1452,6 +1455,7 @@ fun TvCwManageDialog(vm: AppViewModel, list: List<Progress>, onClose: () -> Unit
+  */
+ @Composable
+ fun TvTallPosterCard(m: Meta, modifier: Modifier, onClick: () -> Unit) {
++    tvCountCard()
+     val url by produceState(TmdbPosters.cached(m), m.id) {
+         if (value == null) value = kotlinx.coroutines.withTimeoutOrNull(3_500) { runCatching { TmdbPosters.portrait(m) }.getOrNull() } ?: TmdbPosters.fallback(m)
+     }
