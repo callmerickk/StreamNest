@@ -1,0 +1,55 @@
+From d75c256e8b117cf20f7825d8edcc381c27edfaec Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 04:13:41 +0000
+Subject: [PATCH] T3a 14: pictures kept during a film are matched without the
+ TMDB size part (the emulator showed 1 of 27 MB kept) (TV only)
+
+---
+ .../main/java/com/example/streamnest/PlayerScreen.kt  |  4 ++--
+ app/src/main/java/com/example/streamnest/TvHome.kt    | 11 +++++++++--
+ 2 files changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 56586f5..569e062 100644
+--- a/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -1901,8 +1901,8 @@ fun PlayerScreen(
+         val free = TvSmall.boxFreeMb(ctx)
+         if (keep.isNotEmpty() && free >= 200) {
+             val cache = coil.Coil.imageLoader(ctx).memoryCache
+-            val kept = runCatching { cache?.keys?.count { it.key in keep } }.getOrNull() ?: 0
+-            runCatching { cache?.keys?.filter { it.key !in keep }?.forEach { k -> cache?.remove(k) } }
++            val kept = runCatching { cache?.keys?.count { TvHomePics.kept(it.key) } }.getOrNull() ?: 0
++            runCatching { cache?.keys?.filter { !TvHomePics.kept(it.key) }?.forEach { k -> cache?.remove(k) } }
+             val left = runCatching { cache?.size?.div(1048576) }.getOrNull() ?: 0
+             ActLog.add("PLAY", "film on screen — Home pictures let go except the first three rows ($kept pictures, $left of $mb MB kept · box free $free MB)")
+         } else {
+diff --git a/app/src/main/java/com/example/streamnest/TvHome.kt b/app/src/main/java/com/example/streamnest/TvHome.kt
+index 9d9ed64..79cc725 100644
+--- a/app/src/main/java/com/example/streamnest/TvHome.kt
++++ b/app/src/main/java/com/example/streamnest/TvHome.kt
+@@ -135,7 +135,14 @@ private sealed class TvHomeSec(val key: String) {
+ private const val DeckRow = "deck"
+ 
+ /** TV T3 (#4): pictures of Home's first three rows (kept in memory when a film starts and the box has room). */
+-object TvHomePics { @Volatile var keep: Set<String> = emptySet() }
++object TvHomePics {
++    @Volatile var keep: Set<String> = emptySet()
++    // The picture loader may ask TMDB for another size of the same picture (TvImgSize), so pictures are matched without
++    // the size part of the address.
++    private val tmdbSize = Regex("/t/p/(w\\d+|original)/")
++    fun norm(u: String): String = tmdbSize.replace(u, "/t/p/_/")
++    fun kept(u: String): Boolean = norm(u) in keep
++}
+ 
+ /** TV T3 review 2: his own changes to Home (remove from Pick up, the bin) show at once. */
+ object TvHomeEdits {
+@@ -330,7 +337,7 @@ fun TvHomeScreen(
+             // TV T3 (#4): the first three rows' pictures are noted, so starting a film can keep them in memory.
+             val keep = java.util.Collections.synchronizedSet(HashSet<String>())
+             sections.take(rows).forEachIndexed { si, s ->
+-                fun go2(u: String?, w: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp) { if (si < 3 && !u.isNullOrBlank()) keep.add(u); go(u, w, h) }
++                fun go2(u: String?, w: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp) { if (si < 3 && !u.isNullOrBlank()) keep.add(TvHomePics.norm(u)); go(u, w, h) }
+                 when (s) {
+                     is TvHomeSec.Cw -> s.items.take(4).forEach { go2(it.image, 600.dp, 236.dp) }
+                     is TvHomeSec.Metas -> {

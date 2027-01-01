@@ -51,13 +51,19 @@ mem home-down3
 key up 1 0.6
 wait 1.5
 shot 09-up1 dump
-# ── double OK: only one title page ──
-shell input keyevent 23; input keyevent 23
+# ── double OK (120 ms apart): only one title page; one Back goes home ──
+tap2
 wait 6
+shot 10-after-double-ok dump
 key back
 wait 1.5
-shot 10-after-double-ok-one-back dump
-# ── a film, Back, rest 10 s, Back ──
+shot 10b-after-double-ok-one-back dump
+# ── a film from a row card, Back, rest 10 s, Back ──
+shell am force-stop com.example.streamnest.tv
+start
+wait 16
+key down 2 1
+key right 2 0.6
 key ok
 wait 7
 key ok
@@ -70,12 +76,15 @@ wait 10
 key back
 wait 1.5
 shot 13-home-after-film dump
+mem home-after-film
 # ── remove a Pick up title (hold OK on it, Remove) ──
-key up 8 0.5
-wait 1.5
+shell am force-stop com.example.streamnest.tv
+start
+wait 16
+shot 14-home-restart dump
 key down 2 1
 wait 1.5
-shot 14-pickup-card dump
+shot 14b-pickup-card dump
 holdfor ok 1.5
 wait 1.5
 shot 15-pickup-options dump
