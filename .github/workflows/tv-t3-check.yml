@@ -7,8 +7,8 @@
 name: TV check (Surf UI T3)
 on:
   push:
-    branches: [tv-surf-t3, tv-surf-t3-base]
-    paths: ['t3/check/**', '.github/workflows/tv-t3-check.yml']
+    branches: [tv-surf-t3, tv-surf-t3-base, tv-surf-t3b]
+    paths: ['t3/check/**', 't3b/check/**', '.github/workflows/tv-t3-check.yml']
   workflow_dispatch:
 # The pictures go to the scratch branch <branch>-raw (tv-surf-t3-raw; tv-surf-t3-base-raw for the 0.9.19 comparison run) (artifacts can't be downloaded from where they are read).
 permissions:
@@ -68,7 +68,7 @@ jobs:
           heap-size: 256M
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 1024 -prop dalvik.vm.heapsize=256m -prop dalvik.vm.heapgrowthlimit=256m
-          script: bash t3/check/run.sh t3/check/plan.txt
+          script: if [ -f t3b/check/plan.txt ]; then bash t3/check/run.sh t3b/check/plan.txt; else bash t3/check/run.sh t3/check/plan.txt; fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:

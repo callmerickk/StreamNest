@@ -1,0 +1,32 @@
+# T3b check (Part B): a film is opened and played with the remote left alone for 100 s, then the controls are opened
+# for 15 s. Crashes, the loading screen and the log lines (loading screen first, 3 background threads, Upgrade after
+# 60 s of steady play) are what it can show. An emulator never shows smoothness.
+start
+wait 16
+shot 01-home dump
+key right
+key ok
+wait 6
+shot 02-title dump
+key ok
+shot 03-loading
+wait 2
+shot 04-loading-2
+wait 25
+shot 05-playing
+wait 75
+mem
+key up
+wait 1
+shot 06-controls
+wait 14
+key back
+wait 3
+mem
+wait 20
+key back
+wait 4
+key back
+wait 3
+shot 07-home-after-film dump
+actlog
