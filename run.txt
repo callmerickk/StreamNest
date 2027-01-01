@@ -1,0 +1,31 @@
+12:56:41 device: Android 9 · Physical size: 1920x1080 · Physical density: 320 · MemTotal: 1016364 kB
+12:56:51 installed app-tv-debug.apk
+12:56:57 started
+12:57:05 key right x1
+12:57:06 key ok x1
+12:57:11 key right x1
+12:57:13 key ok x1
+12:57:22 key back x1
+12:57:26 key back x1
+12:57:43 shot 01-home (2489891 bytes, app alive)
+12:57:46 key down x2
+12:57:48 key right x2
+12:57:50 key ok x1
+12:58:05 shot 02-title (2080051 bytes, app alive)
+12:58:06 key ok x1
+12:58:09 shot 03-loading (1306573 bytes, app alive)
+12:58:16 shot 04-loading-2 (1314036 bytes, app alive)
+12:58:59 shot 05-playing (1683553 bytes, app alive)
+12:59:01 mem playing-35s:  Native Heap 32586 32528 0 0 78464 40818 37645| TOTAL 204564 189988 2164 0 151033 107243 43789| Native Heap: 32528| Graphics: 0| TOTAL: 204564 TOTAL SWAP PSS: 0|
+13:00:14 mem playing-105s:  Native Heap 28289 28232 0 0 75904 31067 44836| TOTAL 211287 198316 1600 0 164042 113061 50980| Native Heap: 28232| Graphics: 0| TOTAL: 211287 TOTAL SWAP PSS: 0|
+13:00:21 key up x1
+13:00:35 shot 06-controls (1747592 bytes, app alive)
+13:00:55 key back x1
+13:00:59 mem after-controls:  Native Heap 78917 78860 0 0 77824 38374 39449| TOTAL 224589 190708 27660 0 106595 61001 45593| Native Heap: 78860| Graphics: 0| TOTAL: 224589 TOTAL SWAP PSS: 0|
+13:01:20 key back x1
+13:01:25 key back x1
+13:01:30 shot 07-home-after-film (2074293 bytes, app alive)
+13:01:30 mem home-after-film:  Native Heap 33681 33624 0 0 77824 40574 37249| TOTAL 170590 146440 17240 0 105536 62142 43393| Native Heap: 33624| Graphics: 0| TOTAL: 170590 TOTAL SWAP PSS: 0|
+13:01:30 activity log saved (325 lines)
+13:01:30 crashes: 0
+13:01:30 done, 7 shots

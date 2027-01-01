@@ -1,0 +1,325 @@
+12:56:54.627 APP    opened · TV 0.9.21 · unknown sdk_google_atv_x86 · Android 9
+12:56:54.646 VPN    off
+12:56:54.647 ROOM   my camera off
+12:56:54.648 ROOM   my mic off
+12:56:54.648 ROOM   not in a room
+12:56:54.862 APP    in front
+12:56:55.681 NET    GET v3-cinemeta.strem.io/manifest.json · 200 · 236 ms
+12:56:56.046 SCREEN TV Who's watching
+12:56:57.097 APP    FFmpeg audio: ready Lavc60.3.100
+12:56:57.097 APP    TV can play: up to 1080p, 60 fps
+12:56:57.098 APP    TV box: unknown sdk_google_atv_x86 · 1.0 GB · HEVC no · AV1 no · DV no · HDR10 no · screen 60 Hz · to the soundbar: stereo only
+12:56:57.099 APP    TV: frame-rate matching off for every profile (new setting)
+12:56:57.101 APP    TV setup: frame-rate matching off, trailers off
+12:56:57.908 NET    POST identitytoolkit.googleapis.com/v1/accounts:signUp · 200 · 1843 ms
+12:56:58.759 SYNC   TV link: code not saved (HTTP 401) — QR only
+12:56:58.764 SYNC   TV link: QR shown
+12:57:00.112 APP    memory +3 s · app 8/256 MB · native 23 MB · box free 381 MB
+12:57:03.116 APP    memory +6 s · app 8/256 MB · native 23 MB · box free 376 MB
+12:57:04.182 KEY    DPAD_RIGHT · TV Who's watching
+12:57:04.837 NET    GET streamx-dl.callmerick093.workers.dev/versions.json · 200 · 743 ms · 0 KB
+12:57:05.230 KEY    DPAD_CENTER · TV Who's watching › Skip for now
+12:57:05.247 APP    TV: Turbo + Elite on by default
+12:57:05.251 APP    slow burst · TV Who's watching · 32 late in a row · worst 1759 ms · last key DPAD_CENTER 0.0 s before
+12:57:05.719 NET    POST identitytoolkit.googleapis.com/v1/accounts:delete · 200 · 246 ms
+12:57:09.145 APP    memory +12 s · app 10/256 MB · native 24 MB · box free 382 MB
+12:57:10.062 KEY    DPAD_RIGHT · TV Who's watching
+12:57:11.241 KEY    DPAD_CENTER · TV Who's watching › M
+12:57:11.832 SCREEN TV Home
+12:57:11.833 APP    frames · TV Who's watching · 125 drawn · 124 late (99.2 %) · 60 Hz · avg 124.0 ms · worst 1759 ms
+12:57:11.883 NET    POST streamx-home.callmerick093.workers.dev/bundle · 200 · 237 ms
+12:57:12.387 NET    Home bundle: 4 of 4 catalogs from Cloudflare in 751 ms
+12:57:13.159 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · 200 · 378 ms
+12:57:13.257 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/plugins.json · 200 · 16 ms
+12:57:13.313 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · 200 · 495 ms
+12:57:13.317 APP    time to Home · 18637 ms since start · rows 1666 ms after the profile · app 29/256 MB · native 25 MB · box free 369 MB
+12:57:13.381 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/plugins.json · 200 · 64 ms
+12:57:13.433 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · 200 · 18 ms
+12:57:13.463 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/plugins.json · 200 · 16 ms
+12:57:13.483 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · 200 · 15 ms
+12:57:13.499 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · 200 · 17 ms
+12:57:13.518 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/builds/plugins.json · 200 · 16 ms
+12:57:13.563 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/plugins.json · 200 · 25 ms
+12:57:13.592 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · 200 · 34 ms
+12:57:13.597 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · 200 · 29 ms
+12:57:13.625 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/plugins.json · 200 · 23 ms
+12:57:13.629 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/builds/plugins.json · 200 · 23 ms
+12:57:13.668 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · 200 · 15 ms
+12:57:13.690 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/plugins.json · 200 · 14 ms
+12:57:20.463 KEY    BACK · TV Home › The Odyssey
+12:57:22.161 APP    memory +25 s · app 11/256 MB · native 34 MB · box free 384 MB
+12:57:24.479 KEY    BACK · TV Home › Sliding
+12:57:27.163 APP    cards built 12 · pictures 26 MB · TV Home
+12:57:27.675 APP    TV updated to 78: temporary files refreshed in the background (sign-in and settings kept)
+12:57:43.017 KEY    DPAD_DOWN · TV Home
+12:57:44.706 KEY    DPAD_DOWN · TV Home
+12:57:46.287 KEY    DPAD_RIGHT · TV Home
+12:57:47.172 APP    cards built 20 · pictures 27 MB · TV Home
+12:57:47.403 KEY    DPAD_RIGHT · TV Home
+12:57:48.259 KEY    DPAD_CENTER · TV Home › Wildwood
+12:57:48.421 SCREEN TV Detail · Detail(meta=Meta(id=tt2056785, type=movie, name=Wildwood, poster=https://images.
+12:57:48.422 APP    frames · TV Home · 96 drawn · 95 late (99.0 %) · 60 Hz · avg 132.5 ms · worst 739 ms
+12:57:48.689 NET    GET v3-cinemeta.strem.io/meta/movie/tt2056785.json · 200 · 219 ms
+12:57:48.809 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/builds/FourKHDHub.cs3 · 200 · 60 ms · 297 KB
+12:57:48.829 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/builds/UHDmoviesProvider.cs3 · 200 · 78 ms · 295 KB
+12:57:48.889 NET    GET v3-cinemeta.strem.io/meta/movie/tt2056785.json · 200 · 465 ms
+12:57:49.001 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/builds/CNC%20Verse.cs3 · 200 · 248 ms · 94 KB
+12:57:49.003 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/builds/HDhub4u.cs3 · 200 · 254 ms · 312 KB
+12:57:49.021 NET    GET v3-cinemeta.strem.io/catalog/movie/top/genre=Animation.json · 200 · 571 ms
+12:57:49.044 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/builds/MovieBoxProviderIN.cs3 · 200 · 288 ms · 91 KB
+12:57:49.066 NET    GET v3-cinemeta.strem.io/catalog/movie/top/genre=Adventure.json · 200 · 613 ms
+12:57:49.111 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/builds/VegaMoviesProvider.cs3 · 200 · 352 ms · 62 KB
+12:57:49.135 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/MovieBox-v99.cs3 · 200 · 364 ms · 100 KB
+12:57:49.890 CSLOAD CNC Verse loaded in 652 ms
+12:57:49.894 CSLOAD CNC Verse v118 · Netflix → https://net89.cc
+12:57:49.894 CSLOAD CNC Verse v118 · Prime Video → https://net89.cc
+12:57:49.894 CSLOAD CNC Verse v118 · Hotstar → https://net89.cc
+12:57:49.895 CSLOAD CNC Verse v118 · Disney → https://net89.cc
+12:57:49.895 CSLOAD CNC Verse v118 · Marvel → https://net89.cc
+12:57:49.895 CSLOAD CNC Verse v118 · Star Wars → https://net89.cc
+12:57:49.895 CSLOAD CNC Verse v118 · Pixar → https://net89.cc
+12:57:50.072 CSLOAD MovieBox loaded in 800 ms
+12:57:50.073 CSLOAD MovieBoxProviderIN loaded in 850 ms
+12:57:50.074 CSLOAD MovieBoxProviderIN v60 · MovieBoxIN → https://api3.aoneroom.com
+12:57:50.074 CSLOAD MovieBox v99 · MovieBox → https://api3.aoneroom.com
+12:57:50.086 CSLOAD VegaMoviesProvider loaded in 788 ms
+12:57:50.090 CSLOAD VegaMoviesProvider v4 · VegaMovies → https://new1.vegamovies.lease
+12:57:50.091 CSLOAD VegaMoviesProvider v4 · Rogmovies → https://rogmovies.one
+12:57:50.135 NET    GET raw.githubusercontent.com/SaurabhKaperwan/Utils/refs/heads/main/urls.json · 200 · 19 ms
+12:57:50.228 NET    GET raw.githubusercontent.com/phisher98/Utils/refs/heads/main/domains.json · 200 · 16 ms
+12:57:50.370 NET    GET rogmovies.hair/ · 200 · 167 ms
+12:57:50.578 NET    POST api6.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 403 · 426 ms
+12:57:50.680 NET    GET rogmovies.hair/search.php · 200 · 296 ms
+12:57:50.710 NET    GET new1.vegamovies.lease/search.php · 200 · 609 ms
+12:57:50.735 NET    GET raw.githubusercontent.com/SaurabhKaperwan/Utils/refs/heads/main/urls.json · 200 · 14 ms
+12:57:50.795 NET    POST api5.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 404 · 207 ms
+12:57:50.814 CSLOAD HDhub4u loaded in 1565 ms
+12:57:50.815 CSLOAD HDhub4u v70 · HDHub4U → https://new19.hdhub4u.cl
+12:57:50.933 NET    GET apig.inmoviebox.com/wefeed-mobile-bff/tab/ranking-list · 403 · 829 ms · 0 KB
+12:57:50.940 NET    POST api5.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 404 · 121 ms
+12:57:51.002 CSPLAY Rogmovies: 0 results, none matched "Wildwood" — top: 
+12:57:51.003 PLUGIN Rogmovies: 0 links in 2262 ms · tt2056785
+12:57:51.021 NET    GET raw.githubusercontent.com/SaurabhKaperwan/Utils/refs/heads/main/urls.json · 200 · 14 ms
+12:57:51.068 NET    POST api5.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 404 · 120 ms
+12:57:51.104 CSLOAD UHDmoviesProvider loaded in 1858 ms
+12:57:51.104 CSLOAD UHDmoviesProvider v58 · UHDmovies → https://uhdmovies.forum
+12:57:51.122 NET    POST api3.aoneroom.com/wefeed-mobile-bff/subject-api/search/v2 · 404 · 186 ms
+12:57:51.124 CSPLAY MovieBoxIN: 0 results, none matched "Wildwood" — top: 
+12:57:51.125 PLUGIN MovieBoxIN: 0 links in 2384 ms · tt2056785
+12:57:51.146 CSPLAY Hotstar: search "Wildwood" failed: the site sent a web page instead of results (it asks for its own verification: Source Test › CloudStream)
+12:57:51.146 CSPLAY Hotstar: search gave nothing (timeout or no answer)
+12:57:51.147 PLUGIN Hotstar: 0 links in 2406 ms · tt2056785
+12:57:51.151 CSPLAY Netflix: search "Wildwood" failed: the site sent a web page instead of results (it asks for its own verification: Source Test › CloudStream)
+12:57:51.151 CSPLAY Netflix: search gave nothing (timeout or no answer)
+12:57:51.153 PLUGIN Netflix: 0 links in 2410 ms · tt2056785
+12:57:51.159 CSLOAD FourKHDHub loaded in 1993 ms
+12:57:51.159 CSLOAD FourKHDHub v54 · 4K HDHUB → https://4khdhub.lol
+12:57:51.173 CSPLAY Prime Video: search "Wildwood" failed: the site sent a web page instead of results (it asks for its own verification: Source Test › CloudStream)
+12:57:51.174 CSPLAY Prime Video: search gave nothing (timeout or no answer)
+12:57:51.174 PLUGIN Prime Video: 0 links in 2433 ms · tt2056785
+12:57:51.189 NET    GET 1vegamovies.shop/search.php · 404 · 452 ms
+12:57:51.199 NET    POST api5.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 404 · 119 ms
+12:57:51.308 NET    GET new1.vegamovies.lease/search.php · 200 · 118 ms
+12:57:51.319 NET    GET 1vegamovies.shop/ · 302 · 292 ms
+12:57:51.326 NET    POST api5.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 404 · 120 ms
+12:57:51.450 NET    POST api5.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 404 · 120 ms
+12:57:51.502 NET    GET vegamoviez.im/search.php · 200 · 181 ms
+12:57:51.505 CSPLAY VegaMovies: 0 results, none matched "Wildwood" — top: 
+12:57:51.505 PLUGIN VegaMovies: 0 links in 2764 ms · tt2056785
+12:57:51.574 NET    POST api5.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 404 · 120 ms
+12:57:51.582 NET    GET vegamovies.lease/search.php · 200 · 271 ms
+12:57:51.583 SITE   VegaMovies: switched https://new1.vegamovies.lease → https://vegamovies.lease
+12:57:51.698 NET    POST api5.aoneroom.com/wefeed-mobile-bff/user-api/visitor-login · 404 · 120 ms
+12:57:51.822 NET    GET api5.aoneroom.com/wefeed-mobile-bff/tab/ranking-list · 404 · 120 ms
+12:57:51.912 NET    GET rogmovies.hair/search.php · 200 · 328 ms
+12:57:51.914 SITE   Rogmovies: https://rogmovies.hair answers
+12:57:52.179 APP    cards built 20 · pictures 25 MB · TV Detail
+12:57:53.453 NET    GET api5.aoneroom.com/wefeed-mobile-bff/tab/ranking-list · 404 · 122 ms
+12:57:55.079 NET    POST api5.aoneroom.com/wefeed-mobile-bff/subject-api/search/v2 · 404 · 120 ms
+12:57:55.207 NET    POST api5.aoneroom.com/wefeed-mobile-bff/subject-api/search/v2 · 404 · 122 ms
+12:57:55.210 CSPLAY MovieBox: search gave nothing (timeout or no answer)
+12:57:55.210 PLUGIN MovieBox: 0 links in 6469 ms · tt2056785
+12:58:04.449 KEY    DPAD_CENTER · TV Detail › Play
+12:58:04.557 SCREEN TV Player · Player(p=Player(title=Wildwood, url=, subs=[], key=••• image=https://imag
+12:58:04.560 APP    film started — Home under the title page let go · app 20/256 MB · native 40 MB · box free 374 MB
+12:58:04.771 PLAY   start · Wildwood · player opened
+12:58:04.813 PLAY   +0.04 s · player screen open
+12:58:05.042 PLAY   player open · player · players 0 · app 19 MB
+12:58:06.090 PLAY   +1.32 s · finding stream source (no prepared link)
+12:58:06.165 PLUGIN MovieBoxIN: 0 links in 60 ms · tt2056785
+12:58:06.166 PLUGIN MovieBox: 0 links in 60 ms · tt2056785
+12:58:06.211 NET    GET rogmovies.hair/search.php · 200 · 59 ms
+12:58:06.250 CSPLAY Rogmovies: 0 results, none matched "Wildwood" — top: 
+12:58:06.252 PLUGIN Rogmovies: 0 links in 153 ms · tt2056785
+12:58:06.262 PLUGIN MovieBox: 0 links in 27 ms · tt2056785
+12:58:06.270 PLUGIN MovieBoxIN: 0 links in 36 ms · tt2056785
+12:58:06.272 PLUGIN Rogmovies: 0 links in 38 ms · tt2056785
+12:58:06.297 CSPLAY Prime Video: search "Wildwood" failed: the site sent a web page instead of results (it asks for its own verification: Source Test › CloudStream)
+12:58:06.297 CSPLAY Prime Video: search gave nothing (timeout or no answer)
+12:58:06.298 PLUGIN Prime Video: 0 links in 64 ms · tt2056785
+12:58:06.299 PLUGIN Prime Video: 0 links in 200 ms · tt2056785
+12:58:06.347 APP    TV: loading screen first, player built in 168 ms
+12:58:06.382 CSPLAY Hotstar: search "Wildwood" failed: the site sent a web page instead of results (it asks for its own verification: Source Test › CloudStream)
+12:58:06.383 CSPLAY Hotstar: search gave nothing (timeout or no answer)
+12:58:06.383 PLUGIN Hotstar: 0 links in 149 ms · tt2056785
+12:58:06.405 CSPLAY Netflix: search "Wildwood" failed: the site sent a web page instead of results (it asks for its own verification: Source Test › CloudStream)
+12:58:06.405 CSPLAY Netflix: search gave nothing (timeout or no answer)
+12:58:06.405 PLUGIN Netflix: 0 links in 171 ms · tt2056785
+12:58:06.407 PLUGIN Netflix: 0 links in 308 ms · tt2056785
+12:58:06.462 PLUGIN Hotstar: 0 links in 363 ms · tt2056785
+12:58:06.474 NET    GET vegamovies.lease/search.php · 200 · 314 ms
+12:58:06.660 CSPLAY VegaMovies: 0 results, none matched "Wildwood" — top: 
+12:58:06.661 PLUGIN VegaMovies: 0 links in 427 ms · tt2056785
+12:58:06.665 PLUGIN VegaMovies: 0 links in 566 ms · tt2056785
+12:58:06.669 PLAY   +1.90 s · all addons answered (0 links)
+12:58:06.987 NET    GET uhdmovies.forum/ · 403 · 596 ms
+12:58:07.035 NET    GET api.tiffara.com/titles/tt2056785/parentsGuide · 200 · 899 ms
+12:58:07.214 APP    cards built 0 · pictures 25 MB · TV Player
+12:58:07.232 NET    GET 4khdhub.lol/ · 200 · 917 ms
+12:58:07.303 NET    GET search.pingora.fyi/collections/post/documents/search · 200 · 626 ms
+12:58:07.614 PLUGIN MovieBox: 0 links in 1 ms · tt2056785
+12:58:07.619 PLUGIN Hotstar: 0 links in 5 ms · tt2056785
+12:58:07.620 PLUGIN MovieBoxIN: 0 links in 7 ms · tt2056785
+12:58:07.622 PLUGIN Netflix: 0 links in 8 ms · tt2056785
+12:58:07.635 PLUGIN Prime Video: 0 links in 22 ms · tt2056785
+12:58:07.676 PLUGIN VegaMovies: 0 links in 63 ms · tt2056785
+12:58:07.678 PLUGIN Rogmovies: 0 links in 65 ms · tt2056785
+12:58:08.138 NET    GET 4khdhub.lol/•••/ · 200 · 59 ms
+12:58:08.387 CSPLAY HDHub4U: 0 results, none matched "Wildwood" — top: 
+12:58:08.387 PLUGIN HDHub4U: 0 links in 2153 ms · tt2056785
+12:58:08.679 NET    GET api.introdb.app/segments · 400 · 2582 ms · 0 KB
+12:58:09.049 NET    GET api.tmdb.org/3/search/multi · 200 · 228 ms
+12:58:09.272 NET    GET api.tmdb.org/3/movie/791523 · 200 · 113 ms
+12:58:09.745 NET    GET api.simkl.com/movies/tt2056785 · 200 · 307 ms
+12:58:09.815 NET    GET api.tmdb.org/3/movie/791523/credits · 200 · 62 ms
+12:58:10.592 NET    GET greenmotors.club/ · 200 · 663 ms
+12:58:10.599 NET    GET greenmotors.club/ · 200 · 670 ms
+12:58:10.612 NET    GET greenmotors.club/ · 200 · 669 ms
+12:58:10.613 NET    GET greenmotors.club/ · 200 · 681 ms
+12:58:10.619 NET    GET greenmotors.club/ · 200 · 675 ms
+12:58:10.695 NET    GET greenmotors.club/ · 200 · 766 ms
+12:58:10.751 NET    GET greenmotors.club/ · 200 · 809 ms
+12:58:10.756 NET    GET greenmotors.club/ · 200 · 794 ms
+12:58:10.770 NET    GET greenmotors.club/ · 200 · 793 ms
+12:58:10.806 NET    GET greenmotors.club/ · 200 · 882 ms
+12:58:10.856 NET    GET raw.githubusercontent.com/phisher98/Utils/refs/heads/main/domains.json · 200 · 195 ms
+12:58:11.489 NET    GET hubcloud.mov/drive/••• · 200 · 574 ms
+12:58:11.549 NET    GET hubcloud.mov/drive/••• · 200 · 630 ms
+12:58:11.577 NET    GET hubcloud.mov/drive/••• · 200 · 659 ms
+12:58:11.582 NET    GET hubcloud.mov/drive/••• · 200 · 655 ms
+12:58:11.592 NET    GET hubcloud.mov/drive/••• · 200 · 674 ms
+12:58:12.633 NET    GET gamerxyt.com/hubcloud.php · 200 · 708 ms
+12:58:12.669 NET    GET gamerxyt.com/hubcloud.php · 200 · 728 ms
+12:58:12.726 NET    GET gamerxyt.com/hubcloud.php · 200 · 784 ms
+12:58:12.877 NET    GET gamerxyt.com/hubcloud.php · 200 · 922 ms
+12:58:12.954 NET    GET gamerxyt.com/hubcloud.php · 200 · 1007 ms
+12:58:13.593 NET    POST g.api.mega.co.nz/cs · 200 · 823 ms · 0 KB
+12:58:13.603 NET    POST g.api.mega.co.nz/cs · 200 · 778 ms · 0 KB
+12:58:13.608 NET    POST g.api.mega.co.nz/cs · 200 · 527 ms · 0 KB
+12:58:13.611 NET    POST g.api.mega.co.nz/cs · 200 · 550 ms · 0 KB
+12:58:13.625 NET    POST g.api.mega.co.nz/cs · 200 · 551 ms · 0 KB
+12:58:13.756 NET    POST g.api.mega.co.nz/cs · 200 · 151 ms · 0 KB
+12:58:13.759 NET    POST g.api.mega.co.nz/cs · 200 · 146 ms · 0 KB
+12:58:13.766 NET    POST g.api.mega.co.nz/cs · 200 · 149 ms · 0 KB
+12:58:13.770 NET    POST g.api.mega.co.nz/cs · 200 · 143 ms · 0 KB
+12:58:13.771 NET    POST g.api.mega.co.nz/cs · 200 · 155 ms · 0 KB
+12:58:14.155 NET    GET fuckingfast.net/zzujbx56r5t5 · 403 · 272 ms
+12:58:14.264 NET    GET fuckingfast.net/np681xun2hjk · 403 · 472 ms
+12:58:14.365 NET    GET fuckingfast.net/kw13fmefvrxl · 200 · 553 ms
+12:58:14.467 NET    GET fuckingfast.net/zzujbx56r5t5/download · 204 · 289 ms
+12:58:14.557 NET    GET fuckingfast.net/np681xun2hjk/download · 204 · 181 ms
+12:58:14.737 NET    GET fuckingfast.net/kw13fmefvrxl/download · 204 · 336 ms
+12:58:14.744 NET    GET solitary-meadow-dee4.tixexa39416724.workers.dev/•••/1398636969/Wildwood.2026.2160p.iT.WEB-DL.DDP5.1.Atmos.H.265-4kHdHub.Com.mkv · 403 · 878 ms · 0 KB
+12:58:14.890 NET    GET goldmines-cdn.picipa8782.workers.dev/•••/1398636969/Wildwood.2026.2160p.iT.WEB-DL.DDP5.1.Atmos.DV.HDR10P.H.265-4kHdHub.Com.mkv · 206 · 1016 ms · 0 KB
+12:58:14.919 CSPLAY 4K HDHUB: 11 links, 0 subtitles for "Wildwood"
+12:58:14.920 PLUGIN 4K HDHUB: 11 links in 8686 ms · tt2056785
+12:58:15.559 PLAY   +10.79 s · racing 3 link(s): 4K HDHUB · hdhub · pixeldrain.dev / 4K HDHUB · hdhub · co.nz / 4K HDHUB · hdhub · fuckingfast.net
+12:58:15.821 NET    GET fuckingfast.net/zzujbx56r5t5 · 200 · 252 ms
+12:58:16.025 NET    GET gfs302n157.userstorage.mega.co.nz/dl/•••/Wildwood.2026.1080p.iT.WEB-DL.DDP5.1.Atmos.DV.HDR10P.H.265-4kHdHub.Com.mkv · 206 · 457 ms · 0 KB
+12:58:16.097 NET    GET gfs302n157.userstorage.mega.co.nz/dl/•••/Wildwood.2026.1080p.iT.WEB-DL.DDP5.1.Atmos.DV.HDR10P.H.265-4kHdHub.Com.mkv · 206 · 69 ms · 128 KB
+12:58:16.228 NET    GET pixeldrain.dev/api/file/64hgvg9U · 206 · 624 ms · 0 KB
+12:58:16.364 NET    GET pixeldrain.dev/api/file/64hgvg9U · 206 · 125 ms · 128 KB
+12:58:16.829 NET    GET gfs302n157.userstorage.mega.co.nz/dl/•••/Wildwood.2026.1080p.iT.WEB-DL.DDP5.1.Atmos.DV.HDR10P.H.265-4kHdHub.Com.mkv · 206 · 79 ms · 128 KB
+12:58:16.922 PLAY   +12.15 s · opening link with ExoPlayer · gfs302n157.userstorage.mega.co.nz · 1080p
+12:58:17.011 NET    GET gfs302n157.userstorage.mega.co.nz/dl/•••/Wildwood.2026.1080p.iT.WEB-DL.DDP5.1.Atmos.DV.HDR10P.H.265-4kHdHub.Com.mkv · 206 · 85 ms · 4096 KB
+12:58:17.134 NET    GET pixeldrain.dev/api/file/64hgvg9U · 206 · 205 ms · 2048 KB
+12:58:17.244 NET    GET gfs302n157.userstorage.mega.co.nz/dl/•••/Wildwood.2026.1080p.iT.WEB-DL.DDP5.1.Atmos.DV.HDR10P.H.265-4kHdHub.Com.mkv · 206 · 316 ms · 4096 KB
+12:58:17.445 NET    GET gfs302n157.userstorage.mega.co.nz/dl/•••/Wildwood.2026.1080p.iT.WEB-DL.DDP5.1.Atmos.DV.HDR10P.H.265-4kHdHub.Com.mkv · 200 · 288 ms · 6316674 KB
+12:58:18.974 NET    GET gfs302n157.userstorage.mega.co.nz/dl/•••/Wildwood.2026.1080p.iT.WEB-DL.DDP5.1.Atmos.DV.HDR10P.H.265-4kHdHub.Com.mkv · 206 · 93 ms · 140 KB
+12:58:19.919 NET    GET pixeldrain.dev/api/file/64hgvg9U · 206 · 264 ms · 128 KB
+12:58:20.045 PLAY   +15.27 s · a better link arrived and sent video first: switching
+12:58:20.047 PLAY   +15.28 s · opening link with ExoPlayer · pixeldrain.dev · 1080p
+12:58:20.453 NET    GET pixeldrain.dev/api/file/64hgvg9U · 200 · 331 ms · 6870304 KB
+12:58:21.739 NET    GET pixeldrain.dev/api/file/64hgvg9U · 206 · 542 ms · 141 KB
+12:58:22.172 APP    memory · app 26/256 MB · native 43 MB · box free 337 MB
+12:58:22.180 PLAY   +17.41 s · tracks found: avc, eac3 (not supported)
+12:58:22.316 NET    GET pixeldrain.dev/api/file/64hgvg9U · 206 · 219 ms · 6869615 KB
+12:58:22.367 PLAY   +17.60 s · video decoder: OMX.google.h264.decoder (surface view)
+12:58:23.315 PLAY   = ✓ first picture · CloudStream · 4K HDHUB · hdhub · pixeldrain.dev after 18.54 s
+12:58:23.436 PLAY   buffering at 0:00 · 1080p · SDR · pixeldrain.dev · background saving: paused
+12:58:23.677 NET    GET www.imdb.com/title/tt2056785/parentalguide · 202 · 344 ms
+12:58:24.524 APP    TV: first picture — plugin work on 3 background threads until the player closes
+12:58:24.530 PLAY   playing again after 1.2 s (6 s ahead)
+12:58:24.854 NET    GET api.skipdb.tv/api/segments · 200 · 1202 ms
+12:58:25.191 CSPLAY UHDmovies: 0 results, none matched "Wildwood" — top: 
+12:58:25.229 PLAY   memory +5 s · app 34 / 256 MB · native 45 MB · players 1 · subtitles 0 (0 left out) · relay 0 · pictures 25 MB
+12:58:25.487 PLAY   film on screen — Home pictures let go except the first three rows (6 pictures, 1 of 25 MB kept · box free 339 MB)
+12:58:27.414 APP    cards built 0 · pictures 1 MB · TV Player
+12:58:30.316 PLAY   memory +10 s · app 50 / 256 MB · native 40 MB · players 1 · subtitles 0 (0 left out) · relay 0 · pictures 1 MB
+12:58:35.393 PLAY   memory +15 s · app 66 / 256 MB · native 40 MB · players 1 · subtitles 0 (0 left out) · relay 0 · pictures 1 MB
+12:58:36.799 NET    GET opensubtitles-v3.strem.io/subtitles/movie/tt2056785.json · 200 · 1002 ms
+12:58:40.471 PLAY   memory +20 s · app 67 / 256 MB · native 40 MB · players 1 · subtitles 0 (0 left out) · relay 0 · pictures 1 MB
+12:58:45.548 PLAY   memory +25 s · app 67 / 256 MB · native 40 MB · players 1 · subtitles 0 (0 left out) · relay 0 · pictures 1 MB
+12:58:47.053 PLAY   frames dropped: 50 in 41 s (804p -1 fps avc, surface view)
+12:58:50.741 PLAY   memory +30 s · app 68 / 256 MB · native 40 MB · players 1 · subtitles 0 (0 left out) · relay 0 · pictures 1 MB
+12:59:00.393 PLAY   frames dropped: 50 in 13 s (804p -1 fps avc, surface view)
+12:59:22.326 APP    memory · app 70/256 MB · native 32 MB · box free 329 MB
+12:59:23.821 APP    slow burst · TV Player · 347 late in a row · worst 1673 ms · last key DPAD_CENTER 79.2 s before
+12:59:39.614 PLAY   frames dropped: 50 in 39 s (804p -1 fps avc, surface view)
+12:59:55.019 PLAY   frames dropped: 50 in 15 s (804p -1 fps avc, surface view)
+13:00:18.502 APP    slow burst · TV Player · 22 late in a row · worst 422 ms · last key DPAD_CENTER 134.1 s before
+13:00:19.393 KEY    DPAD_UP · TV Player
+13:00:19.965 PLAY   frames dropped: 50 in 24 s (804p -1 fps avc, surface view)
+13:00:22.363 APP    memory · app 81/256 MB · native 34 MB · box free 313 MB
+13:00:42.605 APP    slow burst · TV Player · 38 late in a row · worst 366 ms · last key DPAD_UP 23.2 s before
+13:00:50.250 PLAY   frames dropped: 150 in 30 s (804p -1 fps avc, surface view)
+13:00:53.827 KEY    BACK · TV Player
+13:00:54.195 PLAY   player release · player closed · players 0 · app 84 MB
+13:00:54.312 SCREEN TV Detail · Detail(meta=Meta(id=tt2056785, type=movie, name=Wildwood, poster=https://images.
+13:00:54.325 APP    frames · TV Player · 342 drawn · 339 late (99.1 %) · 60 Hz · avg 111.1 ms · worst 1673 ms
+13:00:54.413 PLUGIN MovieBoxIN: 0 links in 45 ms · tt2056785
+13:00:54.424 PLUGIN Rogmovies: 0 links in 56 ms · tt2056785
+13:00:54.474 PLUGIN VegaMovies: 0 links in 101 ms · tt2056785
+13:00:54.695 CSPLAY Netflix: search "Wildwood" failed: the site sent a web page instead of results (it asks for its own verification: Source Test › CloudStream)
+13:00:54.696 CSPLAY Netflix: search gave nothing (timeout or no answer)
+13:00:54.697 PLUGIN Netflix: 0 links in 329 ms · tt2056785
+13:00:54.730 CSPLAY Prime Video: search "Wildwood" failed: the site sent a web page instead of results (it asks for its own verification: Source Test › CloudStream)
+13:00:54.730 CSPLAY Prime Video: search gave nothing (timeout or no answer)
+13:00:54.731 PLUGIN Prime Video: 0 links in 363 ms · tt2056785
+13:00:54.756 CSPLAY Hotstar: search "Wildwood" failed: the site sent a web page instead of results (it asks for its own verification: Source Test › CloudStream)
+13:00:54.757 CSPLAY Hotstar: search gave nothing (timeout or no answer)
+13:00:54.757 PLUGIN Hotstar: 0 links in 389 ms · tt2056785
+13:00:54.844 NET    GET v3-cinemeta.strem.io/meta/movie/tt2056785.json · 200 · 459 ms
+13:00:54.908 NET    GET v3-cinemeta.strem.io/catalog/movie/top/genre=Adventure.json · 200 · 509 ms
+13:00:54.945 NET    GET v3-cinemeta.strem.io/catalog/movie/top/genre=Animation.json · 200 · 522 ms
+13:00:54.954 NET    POST api5.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 403 · 398 ms
+13:00:55.356 NET    POST api4.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 404 · 396 ms
+13:00:55.483 NET    POST api4.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 404 · 120 ms
+13:00:55.609 NET    POST api4.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 404 · 121 ms
+13:00:55.732 NET    POST api4.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 404 · 120 ms
+13:00:55.856 NET    POST api4.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 404 · 120 ms
+13:00:55.982 NET    POST api4.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 404 · 121 ms
+13:00:56.107 NET    POST api4.aoneroom.com/wefeed-mobile-bff/user-api/login/v2 · 404 · 120 ms
+13:00:56.232 NET    POST api4.aoneroom.com/wefeed-mobile-bff/subject-api/search/v2 · 404 · 120 ms
+13:00:56.357 NET    POST api4.aoneroom.com/wefeed-mobile-bff/subject-api/search/v2 · 404 · 120 ms
+13:00:56.359 CSPLAY MovieBox: search gave nothing (timeout or no answer)
+13:00:56.359 PLUGIN MovieBox: 0 links in 1991 ms · tt2056785
+13:00:57.330 APP    Home made again under the title page (remote resting) · app 28/256 MB · native 35 MB · box free 383 MB
+13:00:58.037 APP    cards built 7 · pictures 22 MB · TV Detail
+13:01:03.038 APP    cards built 13 · pictures 25 MB · TV Detail
+13:01:18.678 KEY    BACK · TV Detail › Resume 2:31
+13:01:18.733 SCREEN TV Home
+13:01:18.733 APP    frames · TV Detail · 16 drawn · 16 late (100.0 %) · 60 Hz · avg 157.2 ms · worst 518 ms
+13:01:22.392 APP    memory · app 23/256 MB · native 39 MB · box free 405 MB
+13:01:23.041 APP    cards built 7 · pictures 25 MB · TV Home
+13:01:23.643 KEY    BACK · TV Home › Black Clover
