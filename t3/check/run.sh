@@ -24,13 +24,13 @@ while IFS= read -r -u 3 line || [ -n "$line" ]; do
     wait) sleep $2;;
     hold) c=$(code $2); adb shell input keyevent --longpress $c; say "hold $2";;
     holdfor) # holdfor <right|left|up|down|ok> <seconds>: a real held key (Android repeats it), through the emulator's keyboard
-      case $2 in right) lk=106;; left) lk=105;; up) lk=103;; down) lk=108;; ok) lk=28;; esac
+      case $2 in right) lk=106;; left) lk=105;; up) lk=103;; down) lk=108;; ok) lk=353;; esac
       dev=$(adb shell getevent -pl 2>/dev/null | tr -d '\r' | awk '/add device/{d=$4} /KEY_RIGHT /{print d; exit}')
       if [ -n "$dev" ]; then adb shell "sendevent $dev 1 $lk 1; sendevent $dev 0 0 0; sleep $3; sendevent $dev 1 $lk 0; sendevent $dev 0 0 0"; say "held $2 for $3 s ($dev)"
       else c=$(code $2); adb shell input keyevent --longpress $c; say "held $2: no keyboard device, one long press instead"; fi;;
     tap2) # two OK presses 120 ms apart (adb's own key command takes about a second each)
       dev=$(adb shell getevent -pl 2>/dev/null | tr -d '\r' | awk '/add device/{d=$4} /KEY_RIGHT /{print d; exit}')
-      adb shell "sendevent $dev 1 28 1; sendevent $dev 0 0 0; sendevent $dev 1 28 0; sendevent $dev 0 0 0; sleep 0.12; sendevent $dev 1 28 1; sendevent $dev 0 0 0; sendevent $dev 1 28 0; sendevent $dev 0 0 0"; say "double OK ($dev)";;
+      adb shell "sendevent $dev 1 353 1; sendevent $dev 0 0 0; sendevent $dev 1 353 0; sendevent $dev 0 0 0; sleep 0.12; sendevent $dev 1 353 1; sendevent $dev 0 0 0; sendevent $dev 1 353 0; sendevent $dev 0 0 0"; say "double OK ($dev)";;
     mem) say "mem $2: $(adb shell dumpsys meminfo $PKG | tr -d '\r' | grep -E '^ +(Native Heap|Graphics|TOTAL)' | tr -s ' ' | tr '\n' '|')";;
     actlog) timeout 30 adb shell "run-as $PKG sh -c 'cat files/actlog/*.log'" > $OUT/actlog.txt 2>&1; say "activity log saved ($(wc -l < $OUT/actlog.txt) lines)";;
     shell) shift; say "shell: $(adb shell "$*" 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-200)";;
