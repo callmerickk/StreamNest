@@ -1,0 +1,248 @@
+From 07c40af21fa557c62d6c9105dfa05f4999471e55 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 04:59:43 +0000
+Subject: [PATCH] T3b 9: plugin work on 3 background threads from the first
+ picture, calm loading screen, Upgrade after 60 s of steady play (weak TV
+ boxes only)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../java/com/example/streamnest/HdPlus.kt     |  6 +++-
+ .../com/example/streamnest/PlayerScreen.kt    | 30 +++++++++++++++++--
+ .../com/example/streamnest/PluginSources.kt   |  6 ++--
+ .../java/com/example/streamnest/TvExtras.kt   | 29 ++++++++++++++++++
+ .../java/com/example/streamnest/TvLoading.kt  | 24 +++++++++++----
+ 5 files changed, 83 insertions(+), 12 deletions(-)
+
+diff --git a/app/src/main/java/com/example/streamnest/HdPlus.kt b/app/src/main/java/com/example/streamnest/HdPlus.kt
+index 0f0cac4..f613cb9 100644
+--- a/app/src/main/java/com/example/streamnest/HdPlus.kt
++++ b/app/src/main/java/com/example/streamnest/HdPlus.kt
+@@ -130,7 +130,9 @@ suspend fun saveAround(ctx: Context, url: String, posMs: Long, durMs: Long) = wi
+ }
+ 
+ /** Asks the slow-server addons (CNCVerse) for [id] every [everyMs] until [until] says enough, for at most [forMs]. */
+-suspend fun askCncverse(vm: AppViewModel, type: String, id: String, everyMs: Long = 2_000, forMs: Long = 20_000, until: (List<StreamItem>) -> Boolean): List<StreamItem> {
++/** TV T3b 9: [pause] (TV weak boxes only; phones pass nothing) holds the asking while it says true. */
++suspend fun askCncverse(vm: AppViewModel, type: String, id: String, everyMs: Long = 2_000, forMs: Long = 20_000,
++                        pause: () -> Boolean = { false }, until: (List<StreamItem>) -> Boolean): List<StreamItem> {
+     val slow = vm.slowStreamAddons(type, id)
+     if (slow.isEmpty()) return emptyList()
+     // Smart logic (phone): timed, overlapping asks; ends as soon as [until] is happy or [forMs] ran out.
+@@ -144,6 +146,7 @@ suspend fun askCncverse(vm: AppViewModel, type: String, id: String, everyMs: Lon
+         }
+         val known = SlowAddons.links.value[id].orEmpty()
+         if (known.isNotEmpty() && until(known)) return known
++        while (pause()) delay(500)
+         val left = forMs - (System.currentTimeMillis() - t0)
+         if (left < 3_000) return known
+         val got = runCncSchedule(vm, type, id, maxMs = left, stop = { l -> until((known + l).distinctBy { it.stream.url }) })
+@@ -152,6 +155,7 @@ suspend fun askCncverse(vm: AppViewModel, type: String, id: String, everyMs: Lon
+     val got = LinkedHashMap<String, StreamItem>()
+     val t0 = System.currentTimeMillis()
+     while (true) {
++        while (pause()) delay(500)
+         for (a in slow) runCatching {
+             Api.fetch<StreamResponse>(vm.streamUrl(a, type, id)).streams.filter { !it.url.isNullOrBlank() }
+                 .map { StreamItem(a.label(), it).also { si -> StreamHeaders.remember(si) } }
+diff --git a/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 569e062..7263519 100644
+--- a/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -3010,6 +3010,15 @@ fun PlayerScreen(
+     // Started once per video (a picture that drops and comes back must not start the search a second time).
+     var everPictured by remember(p.key) { mutableStateOf(false) }
+     LaunchedEffect(firstFrame) { if (firstFrame) everPictured = true }
++    // TV T3b 9: from the first picture until this player closes, plugin and link work uses the small background pool on
++    // weak boxes (see TvSrcPool); until then it uses the usual pool, so the first picture isn't later.
++    if (BuildConfig.IS_TV) {
++        LaunchedEffect(everPictured) {
++            TvSrcPool.calm = everPictured
++            if (everPictured && TvWeak.on) ActLog.add("APP", "TV: first picture — plugin work on 3 background threads until the player closes")
++        }
++        DisposableEffect(Unit) { onDispose { TvSrcPool.calm = false } }
++    }
+     LaunchedEffect(everPictured, p.key) {
+         if (!everPictured || BuildConfig.IS_TV || usingVlc || !isOn(opt("qsUpgrade")) || !vm.upgradeAllowed()) return@LaunchedEffect
+         if (vm.pluginMode()) return@LaunchedEffect      // plugin mode: "Upgrade to 4K" below
+@@ -3176,20 +3185,35 @@ fun PlayerScreen(
+     //    pill pops up (OK = play it from the same second). Nothing from Vegamovies in 90 s: the top HdHub file instead.
+     LaunchedEffect(everPictured, p.key) {
+         if (!BuildConfig.IS_TV || !everPictured || usingVlc) return@LaunchedEffect
+-        val t0 = SystemClock.elapsedRealtime()
++        var t0 = SystemClock.elapsedRealtime()
+         fun cur() = now?.url?.let { itemFor(it) }
+         val startItem = cur()
+         if (startItem == null || !(startItem.isPlaylist() || startItem.isMovieBox()) || startItem.isVegaRog()) return@LaunchedEffect
+         // TV 0.8.7: on a 1 GB stick the better-quality search waits until the film has played 20 s — starting it with the
+         // film (dozens of file-site connections at once) got the app closed for memory.
+-        if (TvWeak.on) delay(20_000)
++        // TV T3b 9: now 60 s of steady play (playing, not loading, no controls or panel open; loading starts the count
++        // again, the controls only pause it).
++        if (TvWeak.on) {
++            var steady = 0L
++            while (steady < 60_000L) {
++                delay(1_000)
++                when {
++                    buffering -> steady = 0L
++                    playing && !controls && panel == null -> steady += 1_000L
++                }
++            }
++            t0 = SystemClock.elapsedRealtime()
++            ActLog.add("APP", "TV: upgrade search starts after 60 s of steady play")
++        }
+         if (SlowAddons.links.value[p.key].orEmpty().none { it.isVegamovies() }) launch {
+             PlayTiming.late("TV: asking CNCVerse again for a Vegamovies file")
+-            val got = runCatching { askCncverse(vm, type, p.key, forMs = 60_000) { l -> l.any { it.isVegamovies() } } }.getOrDefault(emptyList())
++            val got = runCatching { askCncverse(vm, type, p.key, forMs = 60_000, pause = { TvWeak.on && (controls || panel != null) }) { l -> l.any { it.isVegamovies() } } }.getOrDefault(emptyList())
+             if (got.isNotEmpty()) known = (known + vm.filtered(got).list).distinctBy { it.stream.url }
+         }
+         var offered: String? = null
+         while (SystemClock.elapsedRealtime() - t0 < 10 * 60_000L) {
++            // TV T3b 9: on a weak box the search rests while the controls or a panel are open (the 10 minutes wait too).
++            if (TvWeak.on && (controls || panel != null)) { delay(500); t0 += 500; continue }
+             val c = cur()
+             if (c == null || !(c.isPlaylist() || c.isMovieBox())) { tvUp = null; break }
+             // TV 0.9.14: also every HD file the plugins already found for this title (4K HDHUB, UHDMovies, HDHub4u…), not
+diff --git a/app/src/main/java/com/example/streamnest/PluginSources.kt b/app/src/main/java/com/example/streamnest/PluginSources.kt
+index 8449628..02b8619 100644
+--- a/app/src/main/java/com/example/streamnest/PluginSources.kt
++++ b/app/src/main/java/com/example/streamnest/PluginSources.kt
+@@ -501,7 +501,7 @@ object PluginSources {
+                 }
+             }
+         }
+-    }.flowOn(kotlinx.coroutines.Dispatchers.IO)
++    }.flowOn(TvSrcPool.dispatcher)
+ 
+     private val noSearch = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+     /** Whether the plugin's own class (or a parent other than MainAPI) defines a search. */
+@@ -521,7 +521,7 @@ object PluginSources {
+      * for the request already running instead of starting another.
+      */
+     private val answers = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, kotlinx.coroutines.Deferred<List<StreamItem>>>>()
+-    private val bg = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.IO)
++    private val bg = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + TvSrcPool.dispatcher)
+     private suspend fun shared(api: MainAPI, id: String, fetch: suspend () -> List<StreamItem>): List<StreamItem> = sharedK("${apiKey(api)}|$id", fetch)
+     /** 0.9.78: the same shared answer for any key ("<source>|<title id>"): Nuvio plugins too, so an answer that comes
+      *  after the player stopped listening is kept and the next look-up gets it at once. */
+@@ -705,7 +705,7 @@ object PluginSources {
+                 if (!nuvioLater) add(emptyList())
+             }
+         }
+-    }.flowOn(kotlinx.coroutines.Dispatchers.IO)
++    }.flowOn(TvSrcPool.dispatcher)
+ 
+     /** Nuvio: every switched-on plugin, asked with the TMDB id. */
+     fun nuvio(ctx: Context, vm: AppViewModel, meta: Meta, videoId: String): Flow<List<StreamItem>> = channelFlow {
+diff --git a/app/src/main/java/com/example/streamnest/TvExtras.kt b/app/src/main/java/com/example/streamnest/TvExtras.kt
+index 838762d..78e4193 100644
+--- a/app/src/main/java/com/example/streamnest/TvExtras.kt
++++ b/app/src/main/java/com/example/streamnest/TvExtras.kt
+@@ -1,5 +1,6 @@
+ package com.example.streamnest
+ 
++import kotlinx.coroutines.asCoroutineDispatcher
+ import androidx.activity.compose.BackHandler
+ import androidx.compose.animation.core.LinearEasing
+ import androidx.compose.animation.core.RepeatMode
+@@ -703,6 +704,34 @@ object TvWeak {
+     fun hevc(s: StreamItem): Boolean = hevcRx.containsMatchIn(listOfNotNull(s.stream.name, s.stream.title, s.stream.description).joinToString(" "))
+ }
+ 
++/**
++ * TV T3b 9: where plugin and link work runs. Until the first picture of a film it is the usual pool, so finding a
++ * source is exactly as fast and as sure as before. From the first picture until the player closes, on a weak box
++ * (Fire TV Stick 3rd gen), it runs on 3 low-priority threads of its own, so the upgrade searches and late plugin
++ * answers can't take the CPU from the film and the menus. Phones and strong boxes always use the usual pool.
++ */
++object TvSrcPool {
++    /** True from the first picture of a film until its player closes (set by PlayerScreen, TV only). */
++    @Volatile var calm = false
++    private val calmPool: kotlinx.coroutines.CoroutineDispatcher by lazy {
++        val n = java.util.concurrent.atomic.AtomicInteger()
++        java.util.concurrent.Executors.newFixedThreadPool(3) { r ->
++            Thread({
++                android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND)
++                r.run()
++            }, "tv-src-" + n.incrementAndGet()).apply { isDaemon = true }
++        }.asCoroutineDispatcher()
++    }
++    private fun use(): kotlinx.coroutines.CoroutineDispatcher =
++        if (BuildConfig.IS_TV && calm && TvWeak.on) calmPool else kotlinx.coroutines.Dispatchers.IO
++    /** Chooses at every step, so work that started before the first picture moves to the small pool after it. */
++    val dispatcher: kotlinx.coroutines.CoroutineDispatcher = object : kotlinx.coroutines.CoroutineDispatcher() {
++        override fun dispatch(context: kotlin.coroutines.CoroutineContext, block: Runnable) = use().dispatch(context, block)
++        override fun isDispatchNeeded(context: kotlin.coroutines.CoroutineContext): Boolean = true
++        override fun toString() = "TvSrcPool"
++    }
++}
++
+ 
+ /**
+  * TV 0.8.5: Back on Home asks "Exit StreamX?" (like the phone). Exit stops every player, frees the picture memory and,
+diff --git a/app/src/main/java/com/example/streamnest/TvLoading.kt b/app/src/main/java/com/example/streamnest/TvLoading.kt
+index f98bf87..d82ecc8 100644
+--- a/app/src/main/java/com/example/streamnest/TvLoading.kt
++++ b/app/src/main/java/com/example/streamnest/TvLoading.kt
+@@ -91,7 +91,8 @@ fun loadingFacts(info: TmdbInfo?, story: String?, title: String): List<String> {
+ @Composable
+ private fun MomentBackground(stills: List<String>) {
+     val ctx = LocalContext.current
+-    val two = remember(stills) { stills.take(2) }
++    // TV T3b 9: a weak box shows one still picture (no crossfade, no second picture to load).
++    val two = remember(stills) { stills.take(if (TvWeak.on || TvSmall.on(ctx)) 1 else 2) }
+     var i by remember(two) { mutableIntStateOf(0) }
+     LaunchedEffect(two) {
+         two.getOrNull(1)?.let { ctx.imageLoader.enqueue(tvRequest(ctx, it, 640, 360, fill = true)) }
+@@ -135,10 +136,17 @@ fun TvMomentLoader(
+     val stills = remember(info, fallbackArt) { info?.backdrops?.takeIf { it.isNotEmpty() } ?: listOfNotNull(info?.backdrop ?: fallbackArt ?: poster) }
+     // TV 0.8.3: one smooth, continuous run to 95 %, then it holds there until the picture starts (no steps, no jumps).
+     // Only the drawing reads it, so nothing else on the screen is redrawn while it moves.
++    val ctx = LocalContext.current
++    // TV T3b 9: on a weak box the only thing that moves is the border (it runs on the drawing thread): no shadow, no
++    // heartbeat line, one still picture, and the real percentage as plain text.
++    val weak = remember { TvWeak.on || TvSmall.on(ctx) }
++    val borderId = remember { ctx.resources.getIdentifier("tv_loader_border", "drawable", ctx.packageName) }
+     val prog = remember { Animatable(0f) }
+-    LaunchedEffect(Unit) { prog.animateTo(0.95f, tween(16_000, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0.55f, 0.25f, 1f))) }
++    LaunchedEffect(Unit) {
++        if (weak && borderId != 0) return@LaunchedEffect
++        prog.animateTo(0.95f, tween(16_000, easing = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0.55f, 0.25f, 1f)))
++    }
+     val p: () -> Float = { prog.value }
+-    val ctx = LocalContext.current
+ 
+     // TV 0.7.4 layout: the title's picture blurred behind (a tiny copy stretched up: a free blur on Android 9), a large
+     // landscape card in the middle with the moment moving inside it and the progress running around its edge, and the
+@@ -148,7 +156,7 @@ fun TvMomentLoader(
+         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color(0xFF1C1A22), Color(0xFF0B0A0F), Color.Black), radius = 1500f)))
+         Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
+             Box(Modifier.size(536.dp, 314.dp)) {
+-                Box(Modifier.fillMaxSize().padding(8.dp).shadow(26.dp, RoundedCornerShape(22.dp)).clip(RoundedCornerShape(22.dp)).background(Surface1)) {
++                Box(Modifier.fillMaxSize().padding(8.dp).then(if (weak) Modifier else Modifier.shadow(26.dp, RoundedCornerShape(22.dp))).clip(RoundedCornerShape(22.dp)).background(Surface1)) {
+                     MomentBackground(stills)
+                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color(0xB3000000))))
+                     Text(title, Modifier.align(Alignment.BottomStart).padding(18.dp), fontFamily = BrandFont, fontSize = 24.sp,
+@@ -156,7 +164,6 @@ fun TvMomentLoader(
+                 }
+                 // TV 0.8.4: the border progress runs on the screen's drawing thread (an animated vector), so it stays smooth
+                 // while the app is busy opening the stream. The drawn version below is the fallback.
+-                val borderId = remember { ctx.resources.getIdentifier("tv_loader_border", "drawable", ctx.packageName) }
+                 if (borderId != 0) RtAnim(borderId, Modifier.fillMaxSize())
+                 else androidx.compose.foundation.layout.Spacer(Modifier.fillMaxSize().drawWithCache {
+                     val sw = 3.dp.toPx()
+@@ -178,6 +185,13 @@ fun TvMomentLoader(
+                     }
+                 })
+             }
++            if (weak) {
++                Row(Modifier.width(380.dp).padding(top = 22.dp), verticalAlignment = Alignment.Bottom) {
++                    Text("$stage…", Modifier.weight(1f), fontSize = 13.sp, fontWeight = FontWeight.Medium, color = Color(0xFFC9CED8))
++                    Text("$percent%", fontFamily = BrandFont, fontSize = 22.sp, fontWeight = FontWeight.Light)
++                }
++                return@Column
++            }
+             val beatId = remember { ctx.resources.getIdentifier("tv_loader_heartbeat", "drawable", ctx.packageName) }
+             if (beatId != 0) {
+                 Box(Modifier.width(380.dp).padding(top = 18.dp)) { RtAnim(beatId, Modifier.fillMaxWidth().height(40.dp)) }
