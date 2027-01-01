@@ -1,0 +1,104 @@
+From ce23ead4ca7827f83a523fa26788e9fc4aaad9f7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 05:09:27 +0000
+Subject: [PATCH] T3b 9: fix: TV-only player effects moved to TvPlayerBits
+ (PlayerScreen's method went over the JVM's 64 KB limit)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../com/example/streamnest/PlayerScreen.kt    | 68 +++++++++++--------
+ 1 file changed, 38 insertions(+), 30 deletions(-)
+
+diff --git a/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index f0b3f0d..7847030 100644
+--- a/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -433,6 +433,42 @@ object SubCap {
+ 
+ /** 0.9.77: hidden players load only a little until they are handed to the player (then their full budget).
+  *  0.9.78: ~5 s / 6 MB (was 15 s / 16 MB); 16 MB stays the ceiling for files that need more bytes to start. */
++
++/** TV only: the player's effects that don't need its other state (kept out of PlayerScreen, which is at the JVM's
++ *  64 KB method limit). */
++@Composable
++private fun TvPlayerBits(firstFrame: Boolean, everPictured: Boolean) {
++    val ctx = LocalContext.current
++    // TV T3b 9: from the first picture until this player closes, plugin and link work uses the small background pool on
++    // weak boxes (see TvSrcPool); until then it uses the usual pool, so the first picture isn't later.
++    LaunchedEffect(everPictured) {
++        TvSrcPool.calm = everPictured
++        if (everPictured && TvWeak.on) ActLog.add("APP", "TV: first picture — plugin work on 3 background threads until the player closes")
++    }
++    DisposableEffect(Unit) { onDispose { TvSrcPool.calm = false } }
++    val homePicsFreed = remember { booleanArrayOf(false) }
++    LaunchedEffect(firstFrame) {
++        if (!firstFrame || homePicsFreed[0]) return@LaunchedEffect
++        homePicsFreed[0] = true
++        delay(2_000)
++        val mb = runCatching { coil.Coil.imageLoader(ctx).memoryCache?.size?.div(1048576) }.getOrNull() ?: 0
++        // TV T3 (#4): with 200 MB free on the box, the first three Home rows' pictures stay (back on Home they are there
++        // at once); the rest go as before.
++        val keep = TvHomePics.keep
++        val free = TvSmall.boxFreeMb(ctx)
++        if (keep.isNotEmpty() && free >= 200) {
++            val cache = coil.Coil.imageLoader(ctx).memoryCache
++            val kept = runCatching { cache?.keys?.count { TvHomePics.kept(it.key) } }.getOrNull() ?: 0
++            runCatching { cache?.keys?.filter { !TvHomePics.kept(it.key) }?.forEach { k -> cache?.remove(k) } }
++            val left = runCatching { cache?.size?.div(1048576) }.getOrNull() ?: 0
++            ActLog.add("PLAY", "film on screen — Home pictures let go except the first three rows ($kept pictures, $left of $mb MB kept · box free $free MB)")
++        } else {
++            runCatching { coil.Coil.imageLoader(ctx).memoryCache?.clear() }
++            ActLog.add("PLAY", "film on screen — $mb MB of Home pictures let go" + if (keep.isNotEmpty()) " (box free $free MB)" else "")
++        }
++    }
++}
++
+ object HiddenCap {
+     const val CAP_MB = 6
+     const val HARD_MB = 16
+@@ -1897,27 +1933,6 @@ fun PlayerScreen(
+     // 0.9.76 (Xstream 0.8.17): memory every 5 s for the first 30 s of each video (phones), and every minute after: above
+     // 85 % the picture memory is let go.
+     // TV 0.9.18: once the film's picture is on, Home's pictures leave memory (they come back from disk when you return).
+-    val homePicsFreed = remember { booleanArrayOf(false) }
+-    if (BuildConfig.IS_TV) LaunchedEffect(firstFrame) {
+-        if (!firstFrame || homePicsFreed[0]) return@LaunchedEffect
+-        homePicsFreed[0] = true
+-        delay(2_000)
+-        val mb = runCatching { coil.Coil.imageLoader(ctx).memoryCache?.size?.div(1048576) }.getOrNull() ?: 0
+-        // TV T3 (#4): with 200 MB free on the box, the first three Home rows' pictures stay (back on Home they are there
+-        // at once); the rest go as before.
+-        val keep = TvHomePics.keep
+-        val free = TvSmall.boxFreeMb(ctx)
+-        if (keep.isNotEmpty() && free >= 200) {
+-            val cache = coil.Coil.imageLoader(ctx).memoryCache
+-            val kept = runCatching { cache?.keys?.count { TvHomePics.kept(it.key) } }.getOrNull() ?: 0
+-            runCatching { cache?.keys?.filter { !TvHomePics.kept(it.key) }?.forEach { k -> cache?.remove(k) } }
+-            val left = runCatching { cache?.size?.div(1048576) }.getOrNull() ?: 0
+-            ActLog.add("PLAY", "film on screen — Home pictures let go except the first three rows ($kept pictures, $left of $mb MB kept · box free $free MB)")
+-        } else {
+-            runCatching { coil.Coil.imageLoader(ctx).memoryCache?.clear() }
+-            ActLog.add("PLAY", "film on screen — $mb MB of Home pictures let go" + if (keep.isNotEmpty()) " (box free $free MB)" else "")
+-        }
+-    }
+     // TV 0.9.18: the same memory lines on TV (they prove what the TV changes saved).
+     LaunchedEffect(now?.url) {
+         if (now == null) return@LaunchedEffect
+@@ -3018,15 +3033,8 @@ fun PlayerScreen(
+     // Started once per video (a picture that drops and comes back must not start the search a second time).
+     var everPictured by remember(p.key) { mutableStateOf(false) }
+     LaunchedEffect(firstFrame) { if (firstFrame) everPictured = true }
+-    // TV T3b 9: from the first picture until this player closes, plugin and link work uses the small background pool on
+-    // weak boxes (see TvSrcPool); until then it uses the usual pool, so the first picture isn't later.
+-    if (BuildConfig.IS_TV) {
+-        LaunchedEffect(everPictured) {
+-            TvSrcPool.calm = everPictured
+-            if (everPictured && TvWeak.on) ActLog.add("APP", "TV: first picture — plugin work on 3 background threads until the player closes")
+-        }
+-        DisposableEffect(Unit) { onDispose { TvSrcPool.calm = false } }
+-    }
++    // T3b: TV-only effects live in TvPlayerBits (PlayerScreen's own method was at the JVM's 64 KB limit).
++    if (BuildConfig.IS_TV) TvPlayerBits(firstFrame, everPictured)
+     LaunchedEffect(everPictured, p.key) {
+         if (!everPictured || BuildConfig.IS_TV || usingVlc || !isOn(opt("qsUpgrade")) || !vm.upgradeAllowed()) return@LaunchedEffect
+         if (vm.pluginMode()) return@LaunchedEffect      // plugin mode: "Upgrade to 4K" below
