@@ -1,13 +1,24 @@
-# T3b check (Part B): a film is opened from the top card (16 s on its title page: the emulator is slow to put the
-# focus on Play) and played with the remote left alone for 100 s, then the
+# T3b check (Part B): a film is opened from a row card after the profile screen (the earlier runs' keys were
+# spent on the profile screen, so Play was never pressed) and played with the remote left alone for 100 s, then the
 # controls are opened for 15 s. Crashes, the loading screen and the log lines (loading screen first, 3 background
 # threads, Upgrade after 60 s of steady play) are what it can show. An emulator never shows smoothness.
 start
-wait 16
-shot 01-home dump
+wait 7
 key right
 key ok
-wait 16
+wait 1
+key right
+key ok
+wait 8
+key back
+wait 3
+key back
+wait 14
+shot 01-home dump
+key down 2 1
+key right 2 0.6
+key ok
+wait 14
 shot 02-title
 key ok
 shot 03-loading
