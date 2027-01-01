@@ -1,0 +1,65 @@
+04:34:02.389 ROOM   my mic off
+04:34:02.389 ROOM   not in a room
+04:34:02.389 ROOM   my camera off
+04:34:02.390 APP    opened · TV 0.9.19 · unknown sdk_google_atv_x86 · Android 9
+04:34:02.393 VPN    off
+04:34:02.473 APP    in front
+04:34:02.770 NET    GET v3-cinemeta.strem.io/manifest.json · 200 · 107 ms
+04:34:02.897 SCREEN TV Who's watching
+04:34:03.193 APP    FFmpeg audio: ready Lavc60.3.100
+04:34:03.199 APP    TV can play: up to 1080p, 60 fps
+04:34:03.200 APP    TV box: unknown sdk_google_atv_x86 · 1.0 GB · HEVC no · AV1 no · DV no · HDR10 no · screen 60 Hz · to the soundbar: stereo only
+04:34:03.211 APP    TV: frame-rate matching off for every profile (new setting)
+04:34:03.214 APP    TV setup: frame-rate matching off, trailers off
+04:34:03.736 NET    POST identitytoolkit.googleapis.com/v1/accounts:signUp · 200 · 831 ms
+04:34:04.503 SYNC   TV link: code not saved (HTTP 401) — QR only
+04:34:04.504 SYNC   TV link: QR shown
+04:34:06.215 APP    memory +3 s · app 5/256 MB · native 23 MB · box free 476 MB
+04:34:09.217 APP    memory +6 s · app 5/256 MB · native 23 MB · box free 475 MB
+04:34:10.303 KEY    DPAD_RIGHT · TV Who's watching
+04:34:11.236 KEY    DPAD_CENTER · TV Who's watching › Skip for now
+04:34:11.257 APP    TV: Turbo + Elite on by default
+04:34:11.790 NET    POST identitytoolkit.googleapis.com/v1/accounts:delete · 200 · 268 ms
+04:34:13.180 NET    GET streamx-dl.callmerick093.workers.dev/versions.json · 200 · 307 ms · 0 KB
+04:34:13.581 KEY    DPAD_RIGHT · TV Who's watching
+04:34:14.552 KEY    DPAD_CENTER · TV Who's watching › M
+04:34:15.051 SCREEN TV Home
+04:34:15.055 APP    frames · TV Who's watching · 71 drawn · 69 late (97.2 %) · 60 Hz · avg 123.2 ms · worst 599 ms
+04:34:15.105 NET    POST streamx-home.callmerick093.workers.dev/bundle · 200 · 239 ms
+04:34:15.258 APP    memory +12 s · app 15/256 MB · native 24 MB · box free 461 MB
+04:34:15.533 NET    Home bundle: 4 of 4 catalogs from Cloudflare in 653 ms
+04:34:16.151 APP    time to Home · 13747 ms since start · rows 1283 ms after the profile · app 18/256 MB · native 25 MB · box free 460 MB
+04:34:16.231 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · 200 · 194 ms
+04:34:16.261 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · 200 · 239 ms
+04:34:16.294 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/plugins.json · 200 · 14 ms
+04:34:16.297 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/plugins.json · 200 · 9 ms
+04:34:16.354 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · 200 · 19 ms
+04:34:16.381 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/plugins.json · 200 · 13 ms
+04:34:16.399 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · 200 · 9 ms
+04:34:16.401 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · 200 · 9 ms
+04:34:16.415 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/plugins.json · 200 · 11 ms
+04:34:16.419 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/builds/plugins.json · 200 · 9 ms
+04:34:16.465 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · 200 · 27 ms
+04:34:16.494 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/builds/plugins.json · 200 · 10 ms
+04:34:16.510 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · 200 · 11 ms
+04:34:16.534 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/plugins.json · 200 · 21 ms
+04:34:16.589 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · 200 · 51 ms
+04:34:16.677 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/plugins.json · 200 · 9 ms
+04:34:23.641 KEY    BACK · TV Home › Love Actually
+04:34:27.588 KEY    DPAD_DOWN · TV Home
+04:34:28.260 APP    memory +25 s · app 9/256 MB · native 32 MB · box free 458 MB
+04:34:28.349 KEY    DPAD_DOWN · TV Home
+04:34:29.101 KEY    DPAD_DOWN · TV Home
+04:34:29.886 KEY    DPAD_RIGHT · TV Home
+04:34:30.560 KEY    DPAD_RIGHT · TV Home
+04:34:31.273 KEY    DPAD_RIGHT · TV Home
+04:34:31.985 KEY    DPAD_RIGHT · TV Home
+04:34:32.637 APP    TV look: colours Glass
+04:34:32.643 KEY    DPAD_CENTER · TV Home › Glass
+04:34:33.267 APP    cards built 5 · pictures 24 MB · TV Home
+04:34:35.924 APP    TV updated to 76: temporary files refreshed in the background (sign-in and settings kept)
+04:34:36.763 KEY    BACK · TV Home › Glass
+04:34:53.071 KEY    DPAD_DOWN · TV Home
+04:34:53.353 APP    cards built 5 · pictures 23 MB · TV Home
+04:34:54.264 KEY    DPAD_DOWN · TV Home
+04:34:58.376 APP    cards built 11 · pictures 26 MB · TV Home

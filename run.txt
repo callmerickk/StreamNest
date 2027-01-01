@@ -1,0 +1,104 @@
+04:28:12 device: Android 9 · Physical size: 1920x1080 · Physical density: 320 · MemTotal: 1016364 kB
+04:28:21 installed app-tv-debug.apk
+04:28:25 started
+04:28:35 key right x1
+04:28:37 key ok x1
+04:28:39 key right x1
+04:28:41 shell: 
+04:28:50 key back x1
+04:28:55 key back x1
+04:29:00 shot 01-home-3s (158214 bytes, app alive)
+04:29:11 shot 01b-home-12s (158214 bytes, app alive)
+04:29:11 mem home-top:  Native Heap 21393 21340 0 0 27648 25020 2627| TOTAL 107920 100760 2124 0 39213 30803 8409| Native Heap: 21340| Graphics: 0| TOTAL: 107920 TOTAL SWAP PSS: 0|
+04:29:14 key down x2
+04:29:18 shot 02-row-first-card (159455 bytes, app alive)
+04:29:20 key right x6
+04:29:21 shot 03-row-right6-fast (160468 bytes, app alive)
+04:29:25 held right for 3 s (/dev/input/event1)
+04:29:26 shot 04-after-hold-right-3s (160468 bytes, app alive)
+04:29:29 shot 04b-after-hold-rested (160468 bytes, app alive)
+04:29:33 held left for 4 s (/dev/input/event1)
+04:29:36 shot 05-after-hold-left (159455 bytes, app alive)
+04:29:37 key right x1
+04:29:40 shot 05b-menu-closed (161000 bytes, app alive)
+04:29:40 mem home-row:  Native Heap 21857 21804 0 0 28160 25681 2478| TOTAL 113328 100908 8096 0 39458 31346 8111| Native Heap: 21804| Graphics: 0| TOTAL: 113328 TOTAL SWAP PSS: 0|
+04:29:41 key ok x1
+04:29:49 shot 06-title-page (159069 bytes, app alive)
+04:29:49 key back x1
+04:29:51 shot 07-back-home-half-second (28370 bytes, app alive)
+04:29:52 key down x1
+04:29:53 key down x1
+04:29:53 key down x1
+04:29:56 shot 08-down3 (28370 bytes, app alive)
+04:29:56 mem home-down3:  Native Heap 21809 21756 0 0 28160 24670 3489| TOTAL 115428 99456 10384 0 39111 30146 8964| Native Heap: 21756| Graphics: 0| TOTAL: 115428 TOTAL SWAP PSS: 0|
+04:29:57 key up x1
+04:30:00 shot 09-up1 (28370 bytes, app alive)
+04:30:01 double OK (/dev/input/event1)
+04:30:08 shot 10-after-double-ok (28370 bytes, app alive)
+04:30:09 key back x1
+04:30:12 shot 10b-after-double-ok-one-back (64690 bytes, app alive)
+04:30:12 shell: 
+04:30:14 started
+04:30:32 key down x2
+04:30:34 key right x2
+04:30:35 key ok x1
+04:30:43 key ok x1
+04:31:19 shot 11-player (2456779 bytes, app alive)
+04:31:21 key back x1
+04:31:27 shot 12-title-after-film (2080051 bytes, app alive)
+04:31:38 key back x1
+04:31:41 shot 13-home-after-film (1716426 bytes, app alive)
+04:31:42 mem home-after-film:  Native Heap 29707 29652 0 0 42240 35546 6693| TOTAL 103954 62776 33220 0 60905 48067 12837| Native Heap: 29652| Graphics: 0| TOTAL: 103954 TOTAL SWAP PSS: 0|
+04:31:42 shell: 
+04:31:43 started
+04:32:02 shot 14-home-restart (1465439 bytes, app alive)
+04:32:05 key down x2
+04:32:09 shot 14b-pickup-card (1847518 bytes, app alive)
+04:32:10 held ok for 1.5 s (/dev/input/event1)
+04:32:14 shot 15-pickup-options (1847518 bytes, app alive)
+04:32:17 key down x6
+04:32:18 key ok x1
+04:32:21 shot 16-after-remove-1s (510836 bytes, app alive)
+04:32:26 shot 16b-after-remove-4s (510836 bytes, app alive)
+04:32:26 activity log saved (336 lines)
+04:32:26 shell: Success 
+04:32:28 started
+04:32:36 key right x1
+04:32:37 key ok x1
+04:32:39 key right x1
+04:32:40 key ok x1
+04:32:49 key back x1
+04:32:53 key right x1
+04:32:54 key ok x1
+04:32:56 key back x1
+04:33:10 shot 20-live-home (1445551 bytes, app alive)
+04:33:13 key down x2
+04:33:17 shot 21-live-row (1634031 bytes, app alive)
+04:33:17 shell: Success 
+04:33:19 started
+04:33:27 key right x1
+04:33:28 key ok x1
+04:33:30 key right x1
+04:33:31 key ok x1
+04:33:40 key back x1
+04:33:45 key right x2
+04:33:46 key ok x1
+04:33:48 key back x1
+04:34:02 shot 22-curve-home (1072451 bytes, app alive)
+04:34:02 shell: Success 
+04:34:03 started
+04:34:11 key right x1
+04:34:12 key ok x1
+04:34:15 key right x1
+04:34:16 key ok x1
+04:34:25 key back x1
+04:34:30 key down x3
+04:34:33 key right x4
+04:34:34 key ok x1
+04:34:37 shot 23-glass-picker (1306853 bytes, app alive)
+04:34:38 key back x1
+04:34:53 shot 24-glass-home (2544794 bytes, app alive)
+04:34:56 key down x2
+04:35:00 shot 25-glass-row (2226211 bytes, app alive)
+04:35:00 crashes: 0
+04:35:00 done, 28 shots
