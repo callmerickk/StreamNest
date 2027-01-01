@@ -1,0 +1,52 @@
+From dea7716500c5ea101b168759a9b6b1d85739d0d7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 05:00:27 +0000
+Subject: [PATCH] T3b 10: the loading screen shows first and the player is
+ built one frame later (TV only)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../main/java/com/example/streamnest/TvApp.kt | 23 +++++++++++++++++++
+ 1 file changed, 23 insertions(+)
+
+diff --git a/app/src/main/java/com/example/streamnest/TvApp.kt b/app/src/main/java/com/example/streamnest/TvApp.kt
+index 2f7904a..6e99115 100644
+--- a/app/src/main/java/com/example/streamnest/TvApp.kt
++++ b/app/src/main/java/com/example/streamnest/TvApp.kt
+@@ -359,6 +359,28 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+               if (top != null) when (top) {
+                 is TvRoute.Player -> key(top) {
+                     val p = top.p
++                    // TV T3b 10: the loading screen shows on the frame after OK; the player (a big screen to build) is built
++                    // one frame later on top of it, so the press answers at once. The early loading screen goes two frames
++                    // after the player is there (the player draws its own from its first frame).
++                    var built by remember { mutableStateOf(false) }
++                    var early by remember { mutableStateOf(true) }
++                    LaunchedEffect(Unit) {
++                        val t0 = withFrameNanos { it }
++                        withFrameNanos { }
++                        built = true
++                        val t1 = withFrameNanos { it }
++                        withFrameNanos { }
++                        early = false
++                        ActLog.add("APP", "TV: loading screen first, player built in ${(t1 - t0) / 1_000_000} ms")
++                    }
++                    if (early) Box(Modifier.fillMaxSize().background(Color.Black)) {
++                        if (!p.instant || p.url.isBlank()) TvMomentLoader(vm, p.key.substringBefore(":"),
++                            p.type.ifBlank { if (p.key.contains(":")) "series" else "movie" }, p.meta?.name ?: p.title.substringBefore("  S"),
++                            poster = p.meta?.poster, fallbackArt = p.meta?.background ?: p.image, story = p.meta?.description,
++                            stage = if (p.url.isBlank()) "Finding the best source" else "Connecting", percent = if (p.url.isBlank()) 5 else 40,
++                            modifier = Modifier.fillMaxSize())
++                    }
++                    if (built) {
+                     // TV 0.9.10: Play manually from the player's episode menu: the title page's sources list for that episode.
+                     TvEpNav.manual = { m, epId -> if (stack.isNotEmpty()) stack[stack.lastIndex] = TvRoute.Detail(m, autoPlay = true, manual = true, ep = epId) }
+                     PlayerScreen(vm, p, onBack = pop, onReplace = { next -> if (stack.isNotEmpty()) stack[stack.lastIndex] = TvRoute.Player(next) }, onProgress = { pos, dur, url, subs ->
+@@ -373,6 +395,7 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+                                 name = p.title.substringBefore("  S"), poster = p.image)
+                         }
+                     })
++                    }
+                 }
+                 is TvRoute.Detail -> key(top) {
+                     TvDetailScreen(vm, top.meta, onBack = pop, onOpen = openMeta, onPlay = play,
