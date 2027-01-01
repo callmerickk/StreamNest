@@ -1,0 +1,53 @@
+From fc765fcb21dc061885a9110abf4cc908a86f191b Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 03:42:53 +0000
+Subject: [PATCH] T3a 11: review 3+4: hidden Home only for the Home tab and
+ never takes a key but Back; one title page per OK (TV only)
+
+---
+ app/src/main/java/com/example/streamnest/TvApp.kt | 12 +++++++++++-
+ 1 file changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/app/src/main/java/com/example/streamnest/TvApp.kt b/app/src/main/java/com/example/streamnest/TvApp.kt
+index 87f0085..a7d4acd 100644
+--- a/app/src/main/java/com/example/streamnest/TvApp.kt
++++ b/app/src/main/java/com/example/streamnest/TvApp.kt
+@@ -187,6 +187,7 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+         // Back on a title page after a film: Home is made again (hidden) once the remote has rested 3 s and the box has
+         // 200 MB free, so the next Back is quick too.
+         if (!homeKeep.value) {
++            if (tab != TvTab.Home) return@LaunchedEffect
+             while (true) {
+                 delay(1_000)
+                 if (android.os.SystemClock.elapsedRealtime() - TvIdle.lastKeyAt < 3_000) continue
+@@ -214,8 +215,13 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+     val pop: () -> Unit = { if (stack.isNotEmpty()) stack.removeAt(stack.lastIndex); Unit }
+     // Collection items can have TMDB ids: they are turned into IMDb ids first (normal addon titles return at once).
+     fun openTitle(m: Meta, autoPlay: Boolean, manual: Boolean = false) {
++        // TV T3 review 4: a second quick OK never opens the same title page again (the hidden Home may still hold the
++        // focus for a moment after the first one opened).
++        fun onTop(id: String) = BuildConfig.IS_TV && (stack.lastOrNull() as? TvRoute.Detail)?.meta?.id == id
++        if (onTop(m.id)) return
+         if (opening[0]?.isActive != true) opening[0] = scope.launch {
+             val r = runCatching { vm.resolveForOpen(m) }.getOrNull()
++            if (r != null && (onTop(r.id) || onTop(m.id))) return@launch
+             if (r != null) stack.add(TvRoute.Detail(r, autoPlay || manual, manual)) else Snack.show("Couldn't open ${m.name}")
+         }
+     }
+@@ -288,7 +294,8 @@ fun TvApp(vm: AppViewModel = viewModel()) {
+               val top = stack.lastOrNull()
+               // TV T3 #2: Home stays alive (composed, measured, not placed: not drawn and never focused) under a title page,
+               // so Back shows it at once on the same card. It is let go when a film starts or the box runs short of memory.
+-              if (top == null || (BuildConfig.IS_TV && homeKeep.value && stack.none { it is TvRoute.Player })) Box(
++              // (Only the Home tab is kept: another tab's Back handlers, e.g. Search's, would take Back from the page on top.)
++              if (top == null || (BuildConfig.IS_TV && tab == TvTab.Home && homeKeep.value && stack.none { it is TvRoute.Player })) Box(
+                   Modifier.fillMaxSize().then(if (top == null) Modifier else TvHiddenLayer)
+               ) {
+                     val edge: (FocusRequester) -> Unit = { fr -> openSidebar(fr) }
+@@ -407,3 +414,6 @@ private val TvHiddenLayer: Modifier = Modifier.layout { m, c ->
+     val p = m.measure(c)
+     layout(p.width, p.height) {}
+ }
++    // TV T3 review 4: until the page on top takes the focus, the hidden Home may still hold it: every key but Back is
++    // swallowed here, so nothing in the hidden Home reacts.
++    .onPreviewKeyEvent { e -> e.key != Key.Back }
