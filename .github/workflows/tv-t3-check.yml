@@ -7,10 +7,10 @@
 name: TV check (Surf UI T3)
 on:
   push:
-    branches: [tv-surf-t3]
+    branches: [tv-surf-t3, tv-surf-t3-base]
     paths: ['t3/check/**', '.github/workflows/tv-t3-check.yml']
   workflow_dispatch:
-# The pictures go to the scratch branch tv-surf-t3-raw (artifacts can't be downloaded from where they are read).
+# The pictures go to the scratch branch <branch>-raw (tv-surf-t3-raw; tv-surf-t3-base-raw for the 0.9.19 comparison run) (artifacts can't be downloaded from where they are read).
 permissions:
   contents: write
 jobs:
@@ -77,14 +77,14 @@ jobs:
             out/
             built-from.txt
           if-no-files-found: ignore
-      - name: Pictures to the scratch branch tv-surf-t3-raw (never main)
+      - name: Pictures to the scratch branch <branch>-raw (never main)
         if: always()
         run: |
           [ -d out ] || exit 0
           cp built-from.txt out/ 2>/dev/null || true
           cd out
-          git init -q -b tv-surf-t3-raw
+          git init -q -b ${{ github.ref_name }}-raw
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A && git commit -qm "TV T3 check run ${{ github.run_number }} (${{ github.sha }})"
-          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tv-surf-t3-raw
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ${{ github.ref_name }}-raw

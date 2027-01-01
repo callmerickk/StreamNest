@@ -23,7 +23,13 @@ while IFS= read -r -u 3 line || [ -n "$line" ]; do
     key) c=$(code $2); n=${3:-1}; p=${4:-0.8}; for i in $(seq 1 $n); do adb shell input keyevent $c; sleep $p; done; say "key $2 x$n";;
     wait) sleep $2;;
     hold) c=$(code $2); adb shell input keyevent --longpress $c; say "hold $2";;
-    actlog) timeout 30 adb shell run-as $PKG sh -c 'cat files/actlog/*.log' > $OUT/actlog.txt 2>&1; say "activity log saved ($(wc -l < $OUT/actlog.txt) lines)";;
+    holdfor) # holdfor <right|left|up|down|ok> <seconds>: a real held key (Android repeats it), through the emulator's keyboard
+      case $2 in right) lk=106;; left) lk=105;; up) lk=103;; down) lk=108;; ok) lk=28;; esac
+      dev=$(adb shell getevent -pl 2>/dev/null | tr -d '\r' | awk '/add device/{d=$4} /KEY_RIGHT /{print d; exit}')
+      if [ -n "$dev" ]; then adb shell "sendevent $dev 1 $lk 1; sendevent $dev 0 0 0; sleep $3; sendevent $dev 1 $lk 0; sendevent $dev 0 0 0"; say "held $2 for $3 s ($dev)"
+      else c=$(code $2); adb shell input keyevent --longpress $c; say "held $2: no keyboard device, one long press instead"; fi;;
+    mem) say "mem $2: $(adb shell dumpsys meminfo $PKG | tr -d '\r' | grep -E '^ +(Native Heap|Graphics|TOTAL)' | tr -s ' ' | tr '\n' '|')";;
+    actlog) timeout 30 adb shell "run-as $PKG sh -c 'cat files/actlog/*.log'" > $OUT/actlog.txt 2>&1; say "activity log saved ($(wc -l < $OUT/actlog.txt) lines)";;
     shell) shift; say "shell: $(adb shell "$*" 2>&1 | tr -d '\r' | tr '\n' ' ' | cut -c1-200)";;
     adbroot) say "root: $(adb root 2>&1 | tr -d '\r')"; sleep 3; adb wait-for-device;;
     push) adb push "$2" "$3" >/dev/null 2>&1 && say "pushed $2" || say "push FAILED $2";;
@@ -40,6 +46,6 @@ done 3< "$PLAN"
 adb logcat -d -b crash > $OUT/crash.txt 2>/dev/null || true
 adb logcat -d | grep -iE "$PKG|AndroidRuntime|ActivityManager: (ANR|Process)" | tail -400 > $OUT/logcat-tail.txt || true
 say "crashes: $(grep -c "Process: $PKG" $OUT/crash.txt)"
-timeout 30 adb shell run-as $PKG sh -c 'cat files/actlog/*.log' > $OUT/actlog.txt 2>&1 || true
+timeout 30 adb shell "run-as $PKG sh -c 'cat files/actlog/*.log'" > $OUT/actlog-end.txt 2>&1 || true
 say "done, $N shots"
 exit 0
