@@ -1,0 +1,139 @@
+From 1a59b9a032fc9a50299866742fd3ddf23488b3ee Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 03:43:50 +0000
+Subject: [PATCH] T3a 10: review 1+2: rows show at once unless something at or
+ above the selected row moves (max 8 s); own changes at once (TV only)
+
+---
+ .../java/com/example/streamnest/TvHome.kt     | 88 +++++++++++++++----
+ 1 file changed, 70 insertions(+), 18 deletions(-)
+
+diff --git a/app/src/main/java/com/example/streamnest/TvHome.kt b/app/src/main/java/com/example/streamnest/TvHome.kt
+index be7d9c8..5e31180 100644
+--- a/app/src/main/java/com/example/streamnest/TvHome.kt
++++ b/app/src/main/java/com/example/streamnest/TvHome.kt
+@@ -137,9 +137,49 @@ private const val DeckRow = "deck"
+ /** TV T3 (#4): pictures of Home's first three rows (kept in memory when a film starts and the box has room). */
+ object TvHomePics { @Volatile var keep: Set<String> = emptySet() }
+ 
+-/** TV T3 (#4): waits until the remote has rested 2 s and Home is on screen. */
+-private suspend fun tvWaitRest(shown: State<Boolean>) {
+-    while (android.os.SystemClock.elapsedRealtime() - TvIdle.lastKeyAt < 2_000 || !shown.value) delay(250)
++/** TV T3 review 2: his own changes to Home (remove from Pick up, the bin) show at once. */
++object TvHomeEdits {
++    @Volatile var at = 0L
++    fun mark() { at = android.os.SystemClock.elapsedRealtime() }
++    fun recent() = at > 0 && android.os.SystemClock.elapsedRealtime() - at < 10_000
++}
++
++/** Hero cards: the first two rows mixed (e.g. popular movies + popular series), like the phone app. */
++@Composable
++private fun tvDeckOf(shelves: List<Shelf>, showHero: Boolean): List<TvDeckEntry> = remember(shelves, showHero) { tvDeckList(shelves, showHero) }
++
++private fun tvDeckList(shelves: List<Shelf>, showHero: Boolean): List<TvDeckEntry> =
++    if (!showHero) emptyList() else {
++        val a = shelves.getOrNull(0)?.let { s -> s.items.map { TvDeckEntry(it, s.title) } }.orEmpty()
++        val b = shelves.getOrNull(1)?.let { s -> s.items.map { TvDeckEntry(it, s.title) } }.orEmpty()
++        (0 until maxOf(a.size, b.size)).flatMap { listOfNotNull(a.getOrNull(it), b.getOrNull(it)) }
++            .filter { it.meta.poster != null || it.meta.background != null }.distinctBy { it.meta.id }.take(10)
++    }
++
++private fun tvSecItems(s: TvHomeSec): List<Any?> = when (s) {
++    is TvHomeSec.Cw -> s.items
++    is TvHomeSec.Col -> s.folders
++    is TvHomeSec.Metas -> listOf(s.title) + s.items
++}
++
++/** TV T3 (#4, review 1 + 2): true when the new rows can be shown at once (nothing at or above the selected row moves). */
++private fun tvRowsSafeNow(oldShelves: List<Shelf>, old: List<TvHomeSec>, newShelves: List<Shelf>, new: List<TvHomeSec>,
++                          focusRow: String?, seen: Set<String>, showHero: Boolean): Boolean {
++    if (old.isEmpty() || oldShelves.isEmpty()) return true                  // the first list
++    if (TvHomeEdits.recent()) return true                                   // right after his own change
++    val heroSame = tvDeckList(oldShelves, showHero).map { it.meta.id } == tvDeckList(newShelves, showHero).map { it.meta.id }
++    // Only rows going away (none added, none changed, same order): show at once.
++    val kept = old.filter { o -> new.any { it.key == o.key } }
++    if (heroSame && kept.size == new.size && kept.zip(new).all { (o, n) -> o.key == n.key && tvSecItems(o) == tvSecItems(n) }) return true
++    if (focusRow == null || focusRow == DeckRow) return heroSame
++    val sel = old.indexOfFirst { it.key == focusRow }
++    if (sel < 0) return true
++    val prefix = old.take(sel + 1)
++    val at = prefix.map { o -> new.indexOfFirst { it.key == o.key } }
++    if (at.any { it < 0 } || at != at.sorted()) return false
++    if (prefix.zip(at).any { (o, i) -> tvSecItems(o) != tvSecItems(new[i]) }) return false
++    // New rows above the selected one: fine only when they arrive for the first time.
++    return new.take(at.last()).filter { n -> prefix.none { it.key == n.key } }.all { it.key !in seen }
+ }
+ /** TV T3: how far Home's list is laid out past the top and bottom of the screen. */
+ private val TvHomeExt = 300.dp
+@@ -202,8 +242,8 @@ fun TvHomeScreen(
+             val fresh = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                 tvBuildShelves(allShelves, rowsOrder, rowsHidden, hide, hindiM, hindiS).takeIf { it != old }
+             }
+-            // TV T3 (#4): new rows wait until the remote has rested 2 s (and Home is on screen), so nothing changes under you.
+-            if (fresh != null) { tvWaitRest(shown); built.value = fresh }
++            // (TV T3 #4: whether it is shown at once or waits is decided below, with the whole list of rows.)
++            if (fresh != null) built.value = fresh
+         }
+         built.value
+     }
+@@ -211,14 +251,7 @@ fun TvHomeScreen(
+     // TV 0.9.0: Home style (Settings › Look): sliding (the card deck) / live / curve.
+     val homeStyle = TvLook.home(LocalTexts.current)
+     // Hero cards: the first two rows mixed (e.g. popular movies + popular series), like the phone app.
+-    val deck = remember(shelves, showHero) {
+-        if (!showHero) emptyList() else {
+-            val a = shelves.getOrNull(0)?.let { s -> s.items.map { TvDeckEntry(it, s.title) } }.orEmpty()
+-            val b = shelves.getOrNull(1)?.let { s -> s.items.map { TvDeckEntry(it, s.title) } }.orEmpty()
+-            (0 until maxOf(a.size, b.size)).flatMap { listOfNotNull(a.getOrNull(it), b.getOrNull(it)) }
+-                .filter { it.meta.poster != null || it.meta.background != null }.distinctBy { it.meta.id }.take(10)
+-        }
+-    }
++
+     val cwShow = isOn(t("cwShow"))
+     val showRecs = isOn(t("showRecs"))
+     val recsFirst = isOn(t("recsAfterCw"))
+@@ -244,13 +277,31 @@ fun TvHomeScreen(
+         }
+     }
+ 
+-    // TV T3 (#4): a changed list of rows (Pick up where you left off, collections, picks) is shown once the remote has
+-    // rested 2 s; the first list at once.
+-    val sections = if (!BuildConfig.IS_TV) sectionsLive else {
+-        val held = remember { mutableStateOf(sectionsLive) }
+-        LaunchedEffect(sectionsLive) { if (held.value !== sectionsLive) { tvWaitRest(shown); held.value = sectionsLive } }
++    // TV T3 (#4, review 1 + 2): a new list of rows is shown at once when nothing at or above the selected row moves:
++    // the first list, rows that arrive for the first time (Pick up, collections, picks), rows that only change below,
++    // rows that only disappear, and anything right after his own change (remove, bin). Otherwise it waits for 2 s
++    // without a key, never more than 8 s. The hero cards follow the shown rows.
++    val shownPair = if (!BuildConfig.IS_TV) null else {
++        val held = remember { mutableStateOf(shelves to sectionsLive) }
++        val seen = remember { HashSet<String>().apply { sectionsLive.forEach { add(it.key) } } }
++        val since = remember { longArrayOf(0L) }
++        LaunchedEffect(shelves, sectionsLive) {
++            val old = held.value
++            if (old.first === shelves && old.second === sectionsLive) return@LaunchedEffect
++            val now = android.os.SystemClock.elapsedRealtime()
++            if (since[0] == 0L) since[0] = now
++            if (!tvRowsSafeNow(old.first, old.second, shelves, sectionsLive, state.focusRow, seen, showHero)) {
++                while (android.os.SystemClock.elapsedRealtime() - TvIdle.lastKeyAt < 2_000 &&
++                    android.os.SystemClock.elapsedRealtime() - since[0] < 8_000 && !TvHomeEdits.recent()) delay(100)
++            }
++            since[0] = 0L
++            sectionsLive.forEach { seen.add(it.key) }
++            held.value = shelves to sectionsLive
++        }
+         held.value
+     }
++    val deck = tvDeckOf(shownPair?.first ?: shelves, showHero)
++    val sections = shownPair?.second ?: sectionsLive
+     val scope = rememberCoroutineScope()
+     // TV 0.8.5: hold OK on a card for its options (like the phone); the bin next to Pick up where you left off.
+     var cwMenu by remember { mutableStateOf<Progress?>(null) }
+@@ -1307,6 +1358,7 @@ private fun TvBinButton(modifier: Modifier = Modifier, onClick: () -> Unit) {
+ 
+ /** Removes titles from Pick up where you left off, with what is saved for them (link and video cache). */
+ fun tvRemoveCw(vm: AppViewModel, items: List<Progress>) {
++    if (BuildConfig.IS_TV) TvHomeEdits.mark() // TV T3 review 2: his own change shows at once
+     items.forEach { p ->
+         runCatching { StreamCache.removeUrl(vm.appContext, p.url) }
+         vm.removeProgress(p.key)
