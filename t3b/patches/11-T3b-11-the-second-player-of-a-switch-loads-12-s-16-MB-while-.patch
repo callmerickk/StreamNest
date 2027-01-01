@@ -1,0 +1,81 @@
+From c627c5a036c694394f7c881ec44230d7695c8444 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 1 Jan 2027 05:01:24 +0000
+Subject: [PATCH] T3b 11: the second player of a switch loads ~12 s / 16 MB
+ while it waits and asks the link first (weak TV boxes only)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../com/example/streamnest/PlayerScreen.kt    | 29 +++++++++++++++----
+ 1 file changed, 23 insertions(+), 6 deletions(-)
+
+diff --git a/app/src/main/java/com/example/streamnest/PlayerScreen.kt b/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+index 7263519..f0b3f0d 100644
+--- a/app/src/main/java/com/example/streamnest/PlayerScreen.kt
++++ b/app/src/main/java/com/example/streamnest/PlayerScreen.kt
+@@ -241,7 +241,7 @@ object PlayerHttp {
+     }
+ }
+ 
+-fun buildPlayer(ctx: android.content.Context, vm: AppViewModel, fast: Boolean, cache: Boolean = !BuildConfig.IS_TV, meter: Boolean = !BuildConfig.IS_TV, hold: HeaderHold? = null, hidden: Boolean = false, softVideo: Boolean = false): ExoPlayer {
++fun buildPlayer(ctx: android.content.Context, vm: AppViewModel, fast: Boolean, cache: Boolean = !BuildConfig.IS_TV, meter: Boolean = !BuildConfig.IS_TV, hold: HeaderHold? = null, hidden: Boolean = false, softVideo: Boolean = false, quietTv: Boolean = false): ExoPlayer {
+     // Smooth like Nuvio: start after ~1.5 s of video, then keep up to a minute ready (capped at ~200 MB so
+     // big 4K files can't run the device out of memory), plus 20 s behind you so short rewinds don't reload.
+     // TV sticks (Fire TV: 1 GB RAM) get a smaller budget: 64 MB, up to 40 s ahead and 10 s behind.
+@@ -274,7 +274,10 @@ fun buildPlayer(ctx: android.content.Context, vm: AppViewModel, fast: Boolean, c
+     val capped = hidden && !tv
+     if (!tv) ActLog.add("PLAY", "player made · buffer $budgetMb MB" + (if (topTier) " (top tier)" else "") + (if (capped) " (held to ${HiddenCap.CAP_MB} MB until Play)" else "") +
+         " · memory ${PlayerCount.usedMb()} / $heapMb MB · $others other player(s)")
+-    val hold0 = if (capped) java.util.concurrent.atomic.AtomicBoolean(true) else null
++    // TV T3b 11: on a weak box the second (quiet) player of an Upgrade / switch loads only ~12 s / 16 MB while it waits
++    // for its moment; the moment it is handed over its full buffer opens up (same size as any TV player: nothing worse).
++    val quietCap = tv && quietTv && TvSmall.weak
++    val hold0 = if (capped || quietCap) java.util.concurrent.atomic.AtomicBoolean(true) else null
+     val load = object : DefaultLoadControl(
+         androidx.media3.exoplayer.upstream.DefaultAllocator(true, androidx.media3.common.C.DEFAULT_BUFFER_SEGMENT_SIZE),
+         // 0.9.7 (dataDiet): low-water 20 s / high-water 40 s on phones (loads in bursts between the two marks).
+@@ -295,6 +298,11 @@ fun buildPlayer(ctx: android.content.Context, vm: AppViewModel, fast: Boolean, c
+             }
+             // 0.9.78: ~5 s / 6 MB. The byte cap waits until enough is loaded to start (3 s), so a big 4K file still
+             // shows "ready" — never past the old 16 MB ceiling.
++            if (quietCap && hold0?.get() == true) {
++                val b = allocator.totalBytesAllocated.toLong(); val d = parameters.bufferedDurationUs
++                if (d >= 12_000_000L || b >= 24L * 1048576L || (b >= 16L * 1048576L && d >= 4_000_000L)) return false
++                return super.shouldContinueLoading(parameters)
++            }
+             if (hold0?.get() == true) {
+                 val b = allocator.totalBytesAllocated.toLong(); val d = parameters.bufferedDurationUs
+                 if (d >= HiddenCap.CAP_US || b >= HiddenCap.HARD_MB * 1048576L || (b >= HiddenCap.CAP_MB * 1048576L && d >= HiddenCap.START_US)) return false
+@@ -3934,12 +3942,20 @@ fun PlayerScreen(
+         if (asked) handUrl = url
+         if (HdrRule.banned(vm) && (HdrRule.named(c) || url in hdrBlocked)) { swLog(auto, "$why — blocked", url, "not switched: HDR isn't allowed"); hdrBlocked += url; return false }
+         // A file you can't jump inside is never switched to (the picture went back to 0:01 after every jump).
+-        if (!isPlaylistLink(c, url) && StreamType.mimeFor(url, c.fileName()) == null) {
+-            val pr = StreamCache.probe(url)
+-            if (pr.ok && !pr.seekable) { Ranker.markUnseekable(url); swLog(auto, "$why — skipped", url, "not switched: the file can't be jumped inside"); return false }
++        // TV T3b 11: a weak box asks every file link for one byte first (at most 6 s) before it opens a second player: a
++        // link that is gone (404 / 410), busy, or a web page no longer costs a whole player on a 1 GB stick. Any other
++        // answer, or none in 6 s, goes on exactly as before.
++        val weakCheck = BuildConfig.IS_TV && TvSmall.weak && !isPlaylistLink(c, url)
++        val seekCheck = !isPlaylistLink(c, url) && StreamType.mimeFor(url, c.fileName()) == null
++        if (weakCheck || seekCheck) {
++            val pr = if (weakCheck) withTimeoutOrNull(6_000) { StreamCache.probe(url) } else StreamCache.probe(url)
++            if (weakCheck && pr != null && !pr.ok && (pr.status == 404 || pr.status == 410 || pr.busy || pr.error == "web page, not a video")) {
++                swapFail = "open"; swLog(auto, "$why — skipped", url, "not switched: the link check said ${pr.error ?: "HTTP ${pr.status}"} (no second player opened)"); return false
++            }
++            if (pr != null && seekCheck && pr.ok && !pr.seekable) { Ranker.markUnseekable(url); swLog(auto, "$why — skipped", url, "not switched: the file can't be jumped inside"); return false }
+         }
+         val hold = HeaderHold(StreamHeaders.forUrl(url))
+-        val sp = buildPlayer(ctx, vm, true, hold = hold)
++        val sp = buildPlayer(ctx, vm, true, hold = hold, quietTv = BuildConfig.IS_TV)
+         sp.setSeekParameters(androidx.media3.exoplayer.SeekParameters.EXACT)
+         sp.volume = 0f
+         // Same audio language as now (it used to start in the file's first language, e.g. Hindi).
+@@ -4049,6 +4065,7 @@ fun PlayerScreen(
+         StreamHeaders.active = StreamHeaders.forUrl(url)
+         known = (known + c).distinctBy { it.stream.url }
+         sp.setSeekParameters(androidx.media3.exoplayer.SeekParameters(300_000L, 0L))
++        if (BuildConfig.IS_TV) HiddenCap.lift(sp)   // T3b 11: now the playing one — its full TV buffer opens up
+         player = sp
+         handed = true
+         runCatching { old.release() }
