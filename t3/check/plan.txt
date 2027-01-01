@@ -1,0 +1,150 @@
+# T3a check on the emulator (crashes, focus, Back, the review's cases). Never proves smoothness: only the Stick's logs do.
+# ── start: profile picked while keys are pressed ──
+start
+wait 7
+key right
+key ok
+wait 1
+key right
+shell input keyevent 23; input keyevent 20; input keyevent 20; input keyevent 22; input keyevent 22; input keyevent 21
+wait 8
+key back
+wait 3
+key back
+wait 3
+shot 01-home-3s dump
+wait 9
+shot 01b-home-12s dump
+mem home-top
+# ── a row: quick presses, a 3 s hold, back to the first card (and on into the side menu) ──
+key down 2 1
+wait 2
+shot 02-row-first-card dump
+key right 6 0.15
+shot 03-row-right6-fast
+wait 1.5
+holdfor right 3
+shot 04-after-hold-right-3s
+wait 1.5
+shot 04b-after-hold-rested dump
+holdfor left 4
+wait 1.5
+shot 05-after-hold-left dump
+key right
+wait 1.5
+shot 05b-menu-closed dump
+mem home-row
+# ── title page and Back ──
+key ok
+wait 6
+shot 06-title-page dump
+key back
+wait 0.5
+shot 07-back-home-half-second dump
+# ── rows down and up ──
+key down 1 0.6
+key down 1 0.6
+key down 1 0.6
+wait 1.5
+shot 08-down3 dump
+mem home-down3
+key up 1 0.6
+wait 1.5
+shot 09-up1 dump
+# ── double OK: only one title page ──
+shell input keyevent 23; input keyevent 23
+wait 6
+key back
+wait 1.5
+shot 10-after-double-ok-one-back dump
+# ── a film, Back, rest 10 s, Back ──
+key ok
+wait 7
+key ok
+wait 35
+shot 11-player
+key back
+wait 4
+shot 12-title-after-film dump
+wait 10
+key back
+wait 1.5
+shot 13-home-after-film dump
+# ── remove a Pick up title (hold OK on it, Remove) ──
+key up 8 0.5
+wait 1.5
+key down 2 1
+wait 1.5
+shot 14-pickup-card dump
+holdfor ok 1.5
+wait 1.5
+shot 15-pickup-options dump
+key down 6 0.4
+key ok
+wait 1
+shot 16-after-remove-1s dump
+wait 3
+shot 16b-after-remove-4s dump
+actlog
+# ── Home style Live ──
+shell pm clear com.example.streamnest.tv
+start
+wait 7
+key right
+key ok
+wait 1
+key right
+key ok
+wait 8
+key back
+wait 3
+key right
+key ok
+wait 1
+key back
+wait 12
+shot 20-live-home dump
+key down 2 1
+wait 2
+shot 21-live-row dump
+# ── Home style Curve ──
+shell pm clear com.example.streamnest.tv
+start
+wait 7
+key right
+key ok
+wait 1
+key right
+key ok
+wait 8
+key back
+wait 3
+key right 2 0.6
+key ok
+wait 1
+key back
+wait 12
+shot 22-curve-home dump
+# ── Glass theme (Sliding) ──
+shell pm clear com.example.streamnest.tv
+start
+wait 7
+key right
+key ok
+wait 1
+key right
+key ok
+wait 8
+key back
+wait 3
+key down 3 0.6
+key right 4 0.5
+key ok
+wait 1
+shot 23-glass-picker dump
+key back
+wait 12
+shot 24-glass-home dump
+key down 2 1
+wait 2
+shot 25-glass-row dump

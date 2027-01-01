@@ -1,0 +1,90 @@
+# T3 (smoothness fixes), branch tv-surf-t3 only: builds the TV app from the newest zip on this branch, runs it on an
+# Android TV emulator (1920 x 1080, Android 9, 1 GB like the Fire TV Stick 3rd gen) with the keys in t3/check/plan.txt,
+# and keeps screenshots, crashes and the app's activity log. A copy of T1's tv-shots.yml. Never publishes anything and
+# never touches main. An emulator shows crashes and focus, never smoothness.
+# The emulator copy is built with the access gate switched off (only in this job, the zip is not changed), because
+# the screenshots use no real account: "Skip for now" and the app's own default profiles.
+name: TV check (Surf UI T3)
+on:
+  push:
+    branches: [tv-surf-t3, tv-surf-t3-base]
+    paths: ['t3/check/**', '.github/workflows/tv-t3-check.yml']
+  workflow_dispatch:
+# The pictures go to the scratch branch <branch>-raw (tv-surf-t3-raw; tv-surf-t3-base-raw for the 0.9.19 comparison run) (artifacts can't be downloaded from where they are read).
+permissions:
+  contents: write
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 80
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unzip the newest uploaded zip
+        run: |
+          ZIP=$(git log -1 --format= --name-only --diff-filter=AM -- '*.zip' | head -1)
+          echo "Building from: $ZIP"; echo "$ZIP" > built-from.txt
+          rm -rf StreamNest
+          unzip -q -o "$ZIP"
+      - name: Screenshot copy only - no access gate (no real account is used)
+        run: |
+          F=StreamNest/app/src/main/java/com/example/streamnest/Feature.kt
+          grep -q '"accessDevices", "accessGate", ' $F || { echo "switch list changed, check the patch"; exit 1; }
+          sed -i 's/"accessDevices", "accessGate", //' $F
+          grep -q '"accessDevices", "accessGate", ' $F && { echo "access gate still on"; exit 1; } || echo "access gate off for this copy"
+          # T3: this copy only is debuggable, so the check can read the app's own activity log (run-as). Slower, which
+          # doesn't matter here: an emulator never measures smoothness.
+          sed -i 's/isDebuggable = false/isDebuggable = true/' StreamNest/app/build.gradle.kts && grep -q 'isDebuggable = true' StreamNest/app/build.gradle.kts && echo "debuggable for this copy"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Nuvio runtime libraries
+        run: |
+          if [ -d StreamNest/tools/nuvio ]; then
+            cd StreamNest/tools/nuvio && npm install --no-audit --no-fund --silent
+            mkdir -p ../../app/src/main/assets/nuvio
+            npx esbuild entry.js --bundle --minify --platform=browser --format=iife --outfile=../../app/src/main/assets/nuvio/libs.js
+          fi
+      - name: Build (TV, with the emulator's x86 libraries)
+        run: cd StreamNest && gradle assembleTvDebug -PemuX86 --no-daemon -q
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Android TV emulator, 1920 x 1080, screenshots
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 28
+          arch: x86
+          target: android-tv
+          profile: tv_1080p
+          ram-size: 1024M
+          heap-size: 256M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -memory 1024 -prop dalvik.vm.heapsize=256m -prop dalvik.vm.heapgrowthlimit=256m
+          script: bash t3/check/run.sh t3/check/plan.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: tv-t3-check
+          path: |
+            out/
+            built-from.txt
+          if-no-files-found: ignore
+      - name: Pictures to the scratch branch <branch>-raw (never main)
+        if: always()
+        run: |
+          [ -d out ] || exit 0
+          cp built-from.txt out/ 2>/dev/null || true
+          cd out
+          git init -q -b ${{ github.ref_name }}-raw
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "TV T3 check run ${{ github.run_number }} (${{ github.sha }})"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ${{ github.ref_name }}-raw
