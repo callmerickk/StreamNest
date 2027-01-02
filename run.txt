@@ -1,0 +1,39 @@
+09:26:21 device: Android 9 · Physical size: 1920x1080 · Physical density: 320 · MemTotal: 1016364 kB
+09:26:27 installed app-tv-debug.apk
+09:26:30 started
+09:26:40 key right x1
+09:26:42 key ok x1
+09:26:44 key right x1
+09:26:45 key ok x1
+09:26:54 key back x1
+09:26:58 key back x1
+09:27:14 shot 00-home (158214 bytes, app alive)
+09:27:14 shell: 
+09:28:29 shot 01-inception (34764 bytes, app alive)
+09:28:29 mem inception:  Native Heap 27678 27628 0 0 37632 30687 6944| TOTAL 127153 110292 10004 0 51047 37958 13088| Native Heap: 27628| Graphics: 0| TOTAL: 127153 TOTAL SWAP PSS: 0|
+09:28:30 key back x1
+09:28:36 key back x1
+09:28:40 shell: 
+09:29:55 shot 02-loki (34764 bytes, app alive)
+09:29:55 mem loki:  Native Heap 32098 32048 0 0 42240 36238 6001| TOTAL 138064 117808 13848 0 55982 43836 12145| Native Heap: 32048| Graphics: 0| TOTAL: 138064 TOTAL SWAP PSS: 0|
+09:29:56 key back x1
+09:30:01 key back x1
+09:30:05 shell: 
+09:31:20 shot 03-jawan (34764 bytes, app alive)
+09:31:20 mem jawan:  Native Heap 33026 32976 0 0 42240 37706 4533| TOTAL 138869 119692 12300 0 56026 45348 10677| Native Heap: 32976| Graphics: 0| TOTAL: 138869 TOTAL SWAP PSS: 0|
+09:31:21 key back x1
+09:31:26 key back x1
+09:31:30 shell: 
+09:32:45 shot 04-daredevil (34764 bytes, app alive)
+09:32:45 mem daredevil:  Native Heap 30614 30564 0 0 39680 32902 6777| TOTAL 131877 114044 11852 0 53417 40495 12921| Native Heap: 30564| Graphics: 0| TOTAL: 131877 TOTAL SWAP PSS: 0|
+09:32:46 key back x1
+09:32:51 key back x1
+09:32:55 shell: 
+09:34:11 shot 05-deadpool (34764 bytes, app alive)
+09:34:11 mem deadpool:  Native Heap 36034 35984 0 0 44288 39715 4572| TOTAL 138384 125536 7884 0 58171 47454 10716| Native Heap: 35984| Graphics: 0| TOTAL: 138384 TOTAL SWAP PSS: 0|
+09:34:12 key back x1
+09:34:17 key back x1
+09:34:22 shot 06-home-end (157982 bytes, app alive)
+09:34:22 activity log saved (406 lines)
+09:34:22 crashes: 0
+09:34:22 done, 7 shots

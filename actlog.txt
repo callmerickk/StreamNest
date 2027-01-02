@@ -1,0 +1,406 @@
+09:26:28.237 APP    opened · TV 0.9.22 · unknown sdk_google_atv_x86 · Android 9
+09:26:28.243 VPN    off
+09:26:28.249 ROOM   my camera off
+09:26:28.249 ROOM   my mic off
+09:26:28.250 ROOM   not in a room
+09:26:28.330 APP    in front
+09:26:28.600 NET    GET v3-cinemeta.strem.io/manifest.json · failed (UnknownHostException: Unable to resolve host "v3-cinemeta.strem.io": No address associated with hostna) · 9 ms
+09:26:28.644 NET    DNS: streamx-d976a-default-rtdb.asia-southeast1.firebasedatabase.app not found — cloudflare: UnknownHostException, google: UnknownHostException, quad9: UnknownHostException, adguard: UnknownHostException
+09:26:28.947 SCREEN TV Who's watching
+09:26:28.983 NET    DNS: identitytoolkit.googleapis.com not found — cloudflare: UnknownHostException, google: UnknownHostException, quad9: UnknownHostException, adguard: UnknownHostException
+09:26:28.984 NET    POST identitytoolkit.googleapis.com/v1/accounts:signUp · failed (UnknownHostException: identitytoolkit.googleapis.com: no private DNS answered (cloudflare: UnknownHost) · 25 ms
+09:26:29.304 SYNC   TV link failed: UnknownHostException: identitytoolkit.googleapis.com: no private DNS answered (cloudflare: UnknownHostException, google: UnknownHostException, quad9: UnknownHostException, adguard: Unk
+09:26:29.358 APP    FFmpeg audio: ready Lavc60.3.100
+09:26:29.359 APP    TV can play: up to 1080p, 60 fps
+09:26:29.359 APP    TV box: unknown sdk_google_atv_x86 · 1.0 GB · HEVC no · AV1 no · DV no · HDR10 no · screen 60 Hz · to the soundbar: stereo only
+09:26:29.360 APP    TV: frame-rate matching off for every profile (new setting)
+09:26:29.362 APP    TV setup: frame-rate matching off, trailers off
+09:26:32.417 APP    memory +3 s · app 7/256 MB · native 20 MB · box free 400 MB
+09:26:35.468 APP    memory +6 s · app 7/256 MB · native 20 MB · box free 414 MB
+09:26:37.094 NET    DNS: streamx-dl.callmerick093.workers.dev not found — cloudflare: UnknownHostException, google: UnknownHostException, quad9: UnknownHostException, adguard: UnknownHostException
+09:26:37.095 NET    GET streamx-dl.callmerick093.workers.dev/versions.json · failed (UnknownHostException: streamx-dl.callmerick093.workers.dev: no private DNS answered (cloudflare: Unkno) · 86 ms
+09:26:37.177 NET    DNS: github.com not found — cloudflare: UnknownHostException, google: UnknownHostException, quad9: UnknownHostException, adguard: UnknownHostException
+09:26:37.178 NET    GET github.com/callmerickk/StreamNest/releases/latest/download/versions.json · failed (UnknownHostException: github.com: no private DNS answered (cloudflare: UnknownHostException, google: U) · 76 ms
+09:26:37.341 NET    POST identitytoolkit.googleapis.com/v1/accounts:signUp · failed (UnknownHostException: identitytoolkit.googleapis.com: not found (remembered)) · 13 ms
+09:26:37.373 SYNC   TV link failed: UnknownHostException: identitytoolkit.googleapis.com: not found (remembered)
+09:26:38.743 NET    GET github.com/callmerickk/StreamNest/releases/latest/download/versions.json · failed (UnknownHostException: github.com: not found (remembered)) · 5 ms
+09:26:38.769 NET    DNS: api.github.com not found — cloudflare: UnknownHostException, google: UnknownHostException, quad9: UnknownHostException, adguard: UnknownHostException
+09:26:38.770 NET    GET api.github.com/repos/callmerickk/StreamNest/releases/latest · failed (UnknownHostException: api.github.com: no private DNS answered (cloudflare: UnknownHostException, googl) · 17 ms
+09:26:38.822 KEY    DPAD_RIGHT · TV Who's watching
+09:26:40.339 KEY    DPAD_CENTER · TV Who's watching › Skip for now
+09:26:40.377 APP    TV: Turbo + Elite on by default
+09:26:41.470 APP    memory +12 s · app 5/256 MB · native 21 MB · box free 412 MB
+09:26:42.632 KEY    DPAD_RIGHT · TV Who's watching
+09:26:43.566 KEY    DPAD_CENTER · TV Who's watching › M
+09:26:44.138 SCREEN TV Home
+09:26:44.139 APP    frames · TV Who's watching · 378 drawn · 365 late (96.6 %) · 60 Hz · avg 62.8 ms · worst 895 ms
+09:26:44.313 NET    DNS: raw.githubusercontent.com not found — cloudflare: UnknownHostException, google: UnknownHostException, quad9: UnknownHostException, adguard: UnknownHostException
+09:26:44.313 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: no private DNS answered (cloudflare: UnknownHostExcep) · 26 ms
+09:26:44.320 NET    DNS: raw.githubusercontent.com not found — cloudflare: UnknownHostException, google: UnknownHostException, quad9: UnknownHostException, adguard: UnknownHostException
+09:26:44.321 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: no private DNS answered (cloudflare: UnknownHostExcep) · 29 ms
+09:26:44.359 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 4 ms
+09:26:44.371 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:26:44.377 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:26:44.379 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:26:44.397 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 2 ms
+09:26:44.408 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 2 ms
+09:26:52.654 KEY    BACK · TV Home › Featured titles ◀ ▶ moves between the big cards. ▼ goes to P
+09:26:54.473 APP    memory +25 s · app 7/256 MB · native 23 MB · box free 406 MB
+09:26:56.703 KEY    BACK · TV Home › Featured titles ◀ ▶ moves between the big cards. ▼ goes to P
+09:26:59.966 APP    TV updated to 79: temporary files refreshed in the background (sign-in and settings kept)
+09:27:14.384 APP    TEST: open Inception (tt1375666, movie)
+09:27:14.677 SCREEN TV Detail · Detail(meta=Meta(id=tt1375666, type=movie, name=Inception, poster=null, backgrou
+09:27:14.716 PLAY   start · Inception · player opened
+09:27:14.721 PLAY   +0.00 s · player screen open
+09:27:14.756 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:14.759 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:14.761 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:27:14.763 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:27:14.789 PLAY   player open · player · players 0 · app 7 MB
+09:27:15.248 NET    GET v3-cinemeta.strem.io/meta/movie/tt1375666.json · failed (IOException: Canceled) · 562 ms
+09:27:15.589 NET    GET v3-cinemeta.strem.io/meta/movie/tt1375666.json · failed (IOException: Canceled) · 2 ms
+09:27:15.589 SCREEN TV Player · Player(p=Player(title=Inception, url=, subs=[], key=••• image=null, resum
+09:27:15.640 PLAY   +0.92 s · finding stream source (no prepared link)
+09:27:15.658 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 14 ms
+09:27:15.682 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:15.704 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 19 ms
+09:27:15.722 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 15 ms
+09:27:15.731 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 5 ms
+09:27:15.734 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:15.739 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:15.744 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:27:15.926 NET    GET api.tiffara.com/titles/tt1375666/parentsGuide · 200 · 259 ms
+09:27:16.378 NET    GET api.introdb.app/segments · 400 · 724 ms · 0 KB
+09:27:16.681 NET    GET v3-cinemeta.strem.io/meta/movie/tt1375666.json · 200 · 506 ms
+09:27:16.707 NET    GET v3-cinemeta.strem.io/meta/movie/tt1375666.json · 200 · 529 ms
+09:27:16.791 PLAY   +2.08 s · all addons answered (0 links)
+09:27:17.238 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 67 ms
+09:27:17.252 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:17.257 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:17.260 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:21.721 PLAY   +7.00 s · no server has this title
+09:27:21.985 NOSTREAM Inception · Not available right now — no server has this title yet. Try again in a while. · unknown sdk_google_atv_x86 · Android 9 · TV 0.9.22
+09:27:21.986 PLAY   +7.27 s · TV: that link didn't start — racing the other links (try 1)
+09:27:22.046 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 8 ms
+09:27:22.047 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 9 ms
+09:27:22.056 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:22.056 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:22.060 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:22.113 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 4 ms
+09:27:22.154 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 55 ms
+09:27:22.188 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:28.243 PLAY   +13.53 s · TV: that link didn't start — racing the other links (try 2)
+09:27:28.350 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 3 ms
+09:27:28.352 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 6 ms
+09:27:28.359 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:28.362 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:28.365 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:28.368 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:28.368 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:28.430 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 23 ms
+09:27:34.374 PLAY   +19.66 s · TV: that link didn't start — racing the other links (try 3)
+09:27:34.484 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 3 ms
+09:27:34.489 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 9 ms
+09:27:34.495 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:34.498 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:34.507 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:34.511 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:34.515 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:27:34.536 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:27:54.474 APP    memory · app 8/256 MB · native 32 MB · box free 401 MB
+09:28:29.054 KEY    BACK · TV Player › Find another source
+09:28:29.102 PLAY   = left the player before the first picture after 74.39 s
+09:28:29.109 PLAY   player release · player closed · players 0 · app 7 MB
+09:28:29.187 SCREEN TV Detail · Detail(meta=Meta(id=tt1375666, type=movie, name=Inception, poster=null, backgrou
+09:28:29.188 APP    frames · TV Player · 326 drawn · 325 late (99.7 %) · 60 Hz · avg 76.6 ms · worst 490 ms
+09:28:29.197 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:29.218 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:29.252 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 5 ms
+09:28:29.271 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 2 ms
+09:28:34.099 KEY    BACK · TV Detail › Play
+09:28:34.216 SCREEN TV Home
+09:28:39.938 APP    TEST: open Loki (tt9140554, series)
+09:28:39.992 SCREEN TV Detail · Detail(meta=Meta(id=tt9140554, type=series, name=Loki, poster=null, background=n
+09:28:40.004 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 7 ms
+09:28:40.011 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 5 ms
+09:28:40.020 PLAY   start · Loki · player opened
+09:28:40.022 PLAY   +0.00 s · player screen open
+09:28:40.023 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 7 ms
+09:28:40.025 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:40.032 NET    GET v3-cinemeta.strem.io/meta/series/tt9140554.json · 200 · 33 ms
+09:28:40.047 PLAY   player open · player · players 0 · app 9 MB
+09:28:40.169 NET    GET v3-cinemeta.strem.io/meta/series/tt9140554.json · failed (IOException: Canceled) · 0 ms
+09:28:40.172 SCREEN TV Player · Player(p=Player(title=Loki, url=, subs=[], key=••• image=null, resumeMs=0
+09:28:40.174 PLAY   +0.15 s · finding stream source (no prepared link)
+09:28:40.176 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:40.179 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:40.181 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:40.184 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:40.193 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:40.210 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:40.222 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:40.229 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 5 ms
+09:28:40.273 NET    GET api.tiffara.com/titles/tt9140554/parentsGuide · 200 · 85 ms
+09:28:40.319 NET    GET v3-cinemeta.strem.io/meta/series/tt9140554.json · 200 · 36 ms
+09:28:40.334 NET    GET api.introdb.app/segments · 400 · 148 ms · 0 KB
+09:28:40.347 PLAY   +0.33 s · all addons answered (0 links)
+09:28:41.701 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 11 ms
+09:28:41.706 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 3 ms
+09:28:41.713 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:41.717 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:28:46.203 PLAY   +6.18 s · no server has this title
+09:28:46.236 NOSTREAM Loki · Not available right now — no server has this title yet. Try again in a while. · unknown sdk_google_atv_x86 · Android 9 · TV 0.9.22
+09:28:46.237 PLAY   +6.22 s · TV: that link didn't start — racing the other links (try 1)
+09:28:46.329 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:46.343 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 15 ms
+09:28:46.348 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:46.351 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:46.356 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:46.359 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:46.362 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:46.368 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:52.382 PLAY   +12.36 s · TV: that link didn't start — racing the other links (try 2)
+09:28:52.470 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 26 ms
+09:28:52.475 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:52.480 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:28:52.484 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:28:52.491 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:52.496 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:28:52.500 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:52.504 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:54.519 APP    memory · app 9/256 MB · native 32 MB · box free 402 MB
+09:28:58.458 PLAY   +18.44 s · TV: that link didn't start — racing the other links (try 3)
+09:28:58.510 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 11 ms
+09:28:58.516 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:58.523 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:28:58.533 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:28:58.538 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 2 ms
+09:28:58.540 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:58.542 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:28:58.583 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 32 ms
+09:29:54.407 KEY    BACK · TV Player › Find another source
+09:29:54.445 PLAY   = left the player before the first picture after 74.42 s
+09:29:54.447 PLAY   player release · player closed · players 0 · app 7 MB
+09:29:54.488 SCREEN TV Detail · Detail(meta=Meta(id=tt9140554, type=series, name=Loki, poster=null, background=n
+09:29:54.489 APP    frames · TV Player · 370 drawn · 370 late (100.0 %) · 60 Hz · avg 67.7 ms · worst 182 ms
+09:29:54.492 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:29:54.501 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:29:54.521 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:29:54.524 APP    memory · app 8/256 MB · native 28 MB · box free 401 MB
+09:29:54.527 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:29:59.394 KEY    BACK · TV Detail › Play
+09:29:59.494 SCREEN TV Home
+09:30:05.124 APP    TEST: open Jawan (tt15354916, movie)
+09:30:05.166 SCREEN TV Detail · Detail(meta=Meta(id=tt15354916, type=movie, name=Jawan, poster=null, background=
+09:30:05.171 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:05.174 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:30:05.179 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:30:05.180 PLAY   start · Jawan · player opened
+09:30:05.184 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:05.187 PLAY   +0.01 s · player screen open
+09:30:05.208 PLAY   player open · player · players 0 · app 9 MB
+09:30:05.223 NET    GET v3-cinemeta.strem.io/meta/movie/tt15354916.json · failed (IOException: Canceled) · 55 ms
+09:30:05.355 NET    GET v3-cinemeta.strem.io/meta/movie/tt15354916.json · failed (IOException: Canceled) · 4 ms
+09:30:05.357 SCREEN TV Player · Player(p=Player(title=Jawan, url=, subs=[], key=••• image=null, resumeMs
+09:30:05.362 PLAY   +0.18 s · finding stream source (no prepared link)
+09:30:05.364 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:05.372 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 3 ms
+09:30:05.382 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:30:05.385 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:05.389 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:05.391 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:05.506 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 2 ms
+09:30:05.531 NET    GET api.introdb.app/segments · 400 · 165 ms · 0 KB
+09:30:05.533 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:05.616 NET    GET v3-cinemeta.strem.io/meta/movie/tt15354916.json · 200 · 24 ms
+09:30:05.656 NET    GET api.tiffara.com/titles/tt15354916/parentsGuide · 200 · 146 ms
+09:30:05.662 NET    GET v3-cinemeta.strem.io/meta/movie/tt15354916.json · 200 · 20 ms
+09:30:05.668 PLAY   +0.49 s · all addons answered (0 links)
+09:30:06.869 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:06.874 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:06.880 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:30:06.883 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:11.382 PLAY   +6.20 s · no server has this title
+09:30:11.445 NOSTREAM Jawan · Not available right now — no server has this title yet. Try again in a while. · unknown sdk_google_atv_x86 · Android 9 · TV 0.9.22
+09:30:11.446 PLAY   +6.27 s · TV: that link didn't start — racing the other links (try 1)
+09:30:11.513 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:11.541 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:11.545 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:11.552 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:30:11.557 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:11.565 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:30:11.616 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:11.624 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:17.625 PLAY   +12.43 s · TV: that link didn't start — racing the other links (try 2)
+09:30:17.693 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:17.696 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:17.708 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:30:17.722 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:30:17.745 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:17.746 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:30:17.751 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:17.761 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:23.692 PLAY   +18.51 s · TV: that link didn't start — racing the other links (try 3)
+09:30:23.778 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:23.780 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:23.807 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:23.827 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:23.829 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:30:23.830 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:30:23.832 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:30:23.839 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:30:54.526 APP    memory · app 11/256 MB · native 37 MB · box free 398 MB
+09:31:19.720 KEY    BACK · TV Player › Find another source
+09:31:19.755 PLAY   = left the player before the first picture after 74.57 s
+09:31:19.758 PLAY   player release · player closed · players 0 · app 7 MB
+09:31:19.831 SCREEN TV Detail · Detail(meta=Meta(id=tt15354916, type=movie, name=Jawan, poster=null, background=
+09:31:19.832 APP    frames · TV Player · 369 drawn · 369 late (100.0 %) · 60 Hz · avg 67.7 ms · worst 315 ms
+09:31:19.836 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:19.846 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:19.927 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:19.941 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 2 ms
+09:31:24.692 KEY    BACK · TV Detail › Play
+09:31:24.752 SCREEN TV Home
+09:31:30.327 APP    TEST: open Daredevil (tt3322312, series)
+09:31:30.358 SCREEN TV Detail · Detail(meta=Meta(id=tt3322312, type=series, name=Daredevil, poster=null, backgro
+09:31:30.363 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:30.365 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:30.371 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 3 ms
+09:31:30.385 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:30.389 NET    GET v3-cinemeta.strem.io/meta/series/tt3322312.json · 200 · 29 ms
+09:31:30.394 PLAY   start · Daredevil · player opened
+09:31:30.398 PLAY   +0.00 s · player screen open
+09:31:30.425 PLAY   player open · player · players 0 · app 9 MB
+09:31:30.578 SCREEN TV Player · Player(p=Player(title=Daredevil, url=, subs=[], key=••• image=null, resum
+09:31:30.580 NET    GET v3-cinemeta.strem.io/meta/series/tt3322312.json · failed (IOException: Canceled) · 1 ms
+09:31:30.580 PLAY   +0.19 s · finding stream source (no prepared link)
+09:31:30.584 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:30.611 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:30.626 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:30.631 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 3 ms
+09:31:30.635 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:30.643 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 4 ms
+09:31:30.646 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:30.656 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:30.731 NET    GET api.tiffara.com/titles/tt3322312/parentsGuide · 200 · 99 ms
+09:31:30.773 NET    GET api.introdb.app/segments · 400 · 170 ms · 0 KB
+09:31:30.812 NET    GET v3-cinemeta.strem.io/meta/series/tt3322312.json · 200 · 27 ms
+09:31:30.863 PLAY   +0.47 s · all addons answered (0 links)
+09:31:30.891 NET    GET v3-cinemeta.strem.io/meta/series/tt3322312.json · 200 · 104 ms
+09:31:32.092 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:32.134 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 17 ms
+09:31:32.201 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:32.206 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:36.602 PLAY   +6.21 s · no server has this title
+09:31:36.662 NOSTREAM Daredevil · Not available right now — no server has this title yet. Try again in a while. · unknown sdk_google_atv_x86 · Android 9 · TV 0.9.22
+09:31:36.663 PLAY   +6.27 s · TV: that link didn't start — racing the other links (try 1)
+09:31:36.743 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:36.745 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:36.748 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:36.755 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:36.755 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:36.757 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:36.758 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:36.761 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:42.822 PLAY   +12.43 s · TV: that link didn't start — racing the other links (try 2)
+09:31:42.875 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:42.877 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:42.911 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:42.932 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:42.933 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:42.935 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:42.942 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 3 ms
+09:31:42.983 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 11 ms
+09:31:48.898 PLAY   +18.49 s · TV: that link didn't start — racing the other links (try 3)
+09:31:48.968 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:48.975 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 9 ms
+09:31:48.981 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:48.984 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:48.990 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:48.994 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 3 ms
+09:31:49.004 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:31:49.006 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:31:54.556 APP    memory · app 7/256 MB · native 32 MB · box free 400 MB
+09:32:45.051 KEY    BACK · TV Player › Find another source
+09:32:45.090 PLAY   = left the player before the first picture after 74.69 s
+09:32:45.091 PLAY   player release · player closed · players 0 · app 7 MB
+09:32:45.133 SCREEN TV Detail · Detail(meta=Meta(id=tt3322312, type=series, name=Daredevil, poster=null, backgro
+09:32:45.134 APP    frames · TV Player · 369 drawn · 369 late (100.0 %) · 60 Hz · avg 67.6 ms · worst 159 ms
+09:32:45.155 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:32:45.166 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:32:45.171 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:32:45.188 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:32:49.990 KEY    BACK · TV Detail › Play
+09:32:50.082 SCREEN TV Home
+09:32:54.558 APP    memory · app 8/256 MB · native 30 MB · box free 405 MB
+09:32:55.616 APP    TEST: open Deadpool (tt1431045, movie)
+09:32:55.649 SCREEN TV Detail · Detail(meta=Meta(id=tt1431045, type=movie, name=Deadpool, poster=null, backgroun
+09:32:55.655 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:32:55.680 NET    GET v3-cinemeta.strem.io/meta/movie/tt1431045.json · 200 · 20 ms
+09:32:55.695 PLAY   start · Deadpool · player opened
+09:32:55.697 PLAY   +0.00 s · player screen open
+09:32:55.711 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 3 ms
+09:32:55.715 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:32:55.718 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:32:55.720 PLAY   player open · player · players 0 · app 9 MB
+09:32:55.908 SCREEN TV Player · Player(p=Player(title=Deadpool, url=, subs=[], key=••• image=null, resume
+09:32:55.911 PLAY   +0.22 s · finding stream source (no prepared link)
+09:32:55.921 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:32:55.928 NET    GET v3-cinemeta.strem.io/meta/movie/tt1431045.json · failed (IOException: Canceled) · 0 ms
+09:32:55.935 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:32:55.937 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:32:55.941 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:32:55.943 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:32:55.948 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:32:55.987 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:32:56.036 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:32:56.043 NET    GET api.tiffara.com/titles/tt1431045/parentsGuide · 200 · 105 ms
+09:32:56.065 NET    GET api.introdb.app/segments · 400 · 148 ms · 0 KB
+09:32:56.095 NET    GET v3-cinemeta.strem.io/meta/movie/tt1431045.json · 200 · 32 ms
+09:32:56.181 NET    GET v3-cinemeta.strem.io/meta/movie/tt1431045.json · 200 · 30 ms
+09:32:56.188 PLAY   +0.49 s · all addons answered (0 links)
+09:32:57.418 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 2 ms
+09:32:57.422 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:32:57.425 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:32:57.428 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:01.948 PLAY   +6.25 s · no server has this title
+09:33:02.051 NOSTREAM Deadpool · Not available right now — no server has this title yet. Try again in a while. · unknown sdk_google_atv_x86 · Android 9 · TV 0.9.22
+09:33:02.052 PLAY   +6.36 s · TV: that link didn't start — racing the other links (try 1)
+09:33:02.073 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:02.077 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:02.080 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:02.083 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:02.087 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 3 ms
+09:33:02.095 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 6 ms
+09:33:02.097 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:02.099 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:08.131 PLAY   +12.44 s · TV: that link didn't start — racing the other links (try 2)
+09:33:08.254 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:08.264 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:08.282 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:08.284 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:33:08.292 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:08.326 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 33 ms
+09:33:08.332 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:08.361 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:14.238 PLAY   +18.54 s · TV: that link didn't start — racing the other links (try 3)
+09:33:14.289 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:14.296 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:33:14.302 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:33:14.385 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 28 ms
+09:33:14.386 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:33:14.400 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 2 ms
+09:33:14.408 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:33:14.410 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:33:54.560 APP    memory · app 14/256 MB · native 40 MB · box free 391 MB
+09:34:10.381 KEY    BACK · TV Player › Find another source
+09:34:10.397 PLAY   = left the player before the first picture after 74.70 s
+09:34:10.412 PLAY   player release · player closed · players 0 · app 8 MB
+09:34:10.467 SCREEN TV Detail · Detail(meta=Meta(id=tt1431045, type=movie, name=Deadpool, poster=null, backgroun
+09:34:10.467 APP    frames · TV Player · 367 drawn · 367 late (100.0 %) · 60 Hz · avg 67.9 ms · worst 164 ms
+09:34:10.484 NET    GET raw.githubusercontent.com/phisher98/cloudstream-extensions-phisher/refs/heads/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 10 ms
+09:34:10.488 NET    GET raw.githubusercontent.com/SaurabhKaperwan/CSX/builds/CS.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 3 ms
+09:34:10.495 NET    GET raw.githubusercontent.com/NivinCNC/CNCVerse-Cloud-Stream-Extension/refs/heads/builds/CNC.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 1 ms
+09:34:10.497 NET    GET raw.githubusercontent.com/RVRBEAST76/allforu-repo/builds/repo.json · failed (UnknownHostException: raw.githubusercontent.com: not found (remembered)) · 0 ms
+09:34:15.378 KEY    BACK · TV Detail › Play
+09:34:15.462 SCREEN TV Home

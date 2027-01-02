@@ -1,0 +1,268 @@
+01-02 09:26:26.020  3438  3438 I IntentFilterVerificationReceiver: Verifying IntentFilter. verificationId:0 scheme:"https" hosts:"streamx-watch.pages.dev" package:"com.example.streamnest.tv".
+01-02 09:26:26.116  1849  3408 I ActivityManager: START u0 {flg=0x10000000 cmp=com.example.streamnest.tv/com.example.streamnest.MainActivity} from uid 2000
+01-02 09:26:26.200  1849  1866 I ActivityManager: Start proc 3466:com.example.streamnest.tv/u0a51 for activity com.example.streamnest.tv/com.example.streamnest.MainActivity
+01-02 09:26:27.996  3466  3466 I FirebaseCrashlytics: Initializing Firebase Crashlytics 19.2.1 for com.example.streamnest.tv
+01-02 09:26:28.847  3466  3466 I chatty  : uid=10051(com.example.streamnest.tv) identical 1 line
+01-02 09:26:29.301  1849  1872 I ActivityManager: Displayed com.example.streamnest.tv/com.example.streamnest.MainActivity: +3s121ms
+01-02 09:26:29.637  3466  3471 I e.streamnest.t: JIT allocated 81KB for stack maps of void com.example.streamnest.TvLinkKt.TvLinkGate(kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, boolean, androidx.compose.runtime.Composer, int, int)
+01-02 09:26:29.752  3466  3496 D EventGDTLogger: Session Event: {"eventType":1,"sessionData":{"sessionId":"2fd63603f331402db982ec1b38a99b10","firstSessionId":"2fd63603f331402db982ec1b38a99b10","sessionIndex":0,"eventTimestampUs":1798881989328000,"dataCollectionStatus":{"performance":1,"crashlytics":2,"sessionSamplingRate":1.0},"firebaseInstallationId":"dOhiKCtyTYqxrtzjSG1R5j","firebaseAuthenticationToken":""},"applicationInfo":{"appId":"1:51125528685:android:a5125a8ad6f0a3d64b3764","deviceModel":"sdk_google_atv_x86","sessionSdkVersion":"2.0.6","osVersion":"9","logEnvironment":3,"androidAppInfo":{"packageName":"com.example.streamnest.tv","versionName":"TV 0.9.22","appBuildVersion":"79","deviceManufacturer":"unknown","currentProcessDetails":{"processName":"com.example.streamnest.tv","pid":3466,"importance":100,"defaultProcess":true},"appProcessDetails":[{"processName":"com.example.streamnest.tv","pid":3466,"importance":100,"defaultProcess":true}]}}}
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: Process: com.android.tv, PID: 3570
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: java.lang.RuntimeException: An error occurred while executing doInBackground()
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:764)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+01-02 09:26:32.251  3570  3609 E AndroidRuntime: 	... 3 more
+01-02 09:26:32.355  1849  3408 I ActivityManager: Process com.android.tv (pid 3570) has died: fore TRNB
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: Process: com.android.tv, PID: 3630
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: java.lang.RuntimeException: An error occurred while executing doInBackground()
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:764)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+01-02 09:26:33.599  3630  3659 E AndroidRuntime: 	... 3 more
+01-02 09:26:33.695  1849  3225 I ActivityManager: Process com.android.tv (pid 3630) has died: fore SVC 
+01-02 09:26:33.855  3466  3667 D ProfileInstaller: Installing profile for com.example.streamnest.tv
+01-02 09:26:34.765  2405  2513 D TVNotifService.RecMgr: Skipped update channel for package: com.example.streamnest.tv
+01-02 09:26:37.513  3680  3680 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:26:38.600  3680  3680 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:26:38.834  3680  3680 D AndroidRuntime: Shutting down VM
+01-02 09:26:40.137  3694  3694 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:26:40.242  3694  3694 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:26:40.342  3694  3694 D AndroidRuntime: Shutting down VM
+01-02 09:26:42.363  3704  3704 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:26:42.491  3704  3704 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:26:42.637  3704  3704 D AndroidRuntime: Shutting down VM
+01-02 09:26:43.522  3714  3714 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:26:43.560  3714  3714 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:26:43.566  3714  3714 D AndroidRuntime: Shutting down VM
+01-02 09:26:44.057  3466  3471 I e.streamnest.t: JIT allocated 79KB for stack maps of void com.example.streamnest.TvHomeKt.TvHomeScreen(com.example.streamnest.AppViewModel, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function1, com.example.streamnest.TvHomeState, androidx.compose.runtime.Composer, int, int)
+01-02 09:26:44.059  3466  3471 I e.streamnest.t: Compiler allocated 4MB to compile void com.example.streamnest.TvHomeKt.TvHomeScreen(com.example.streamnest.AppViewModel, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function2, kotlin.jvm.functions.Function1, com.example.streamnest.TvHomeState, androidx.compose.runtime.Composer, int, int)
+01-02 09:26:44.082  3466  3471 I e.streamnest.t: JIT allocated 56KB for stack maps of void com.example.streamnest.TvSidebarKt.TvRail(boolean, com.example.streamnest.AppViewModel, com.example.streamnest.TvTab, int, java.lang.String, java.lang.String, kotlin.jvm.functions.Function1, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int, int)
+01-02 09:26:52.510  3915  3915 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:26:52.634  3915  3915 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:26:52.658  3915  3915 D AndroidRuntime: Shutting down VM
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: Process: com.android.tv, PID: 3925
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: java.lang.RuntimeException: An error occurred while executing doInBackground()
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:764)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+01-02 09:26:53.043  3925  3954 E AndroidRuntime: 	... 3 more
+01-02 09:26:53.048  1849  3225 W ActivityManager: Process com.android.tv has crashed too many times: killing!
+01-02 09:26:56.593  3980  3980 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:26:56.686  3980  3980 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:26:56.704  3980  3980 D AndroidRuntime: Shutting down VM
+01-02 09:27:02.041  2405  2513 D TVNotifService.RecMgr: Skipped update channel for package: com.example.streamnest.tv
+01-02 09:27:11.852  4117  4117 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:27:12.122  4117  4117 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 09:27:13.314  4117  4117 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@7fa4; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(88, 48 - 263, 104); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: StreamX; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:27:13.314  4117  4117 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@805e; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(100, 318 - 120, 366); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: Search; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:27:13.315  4117  4117 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8118; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(100, 414 - 120, 462); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: Home; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:27:13.315  4117  4117 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@81d2; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(100, 510 - 120, 558); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: Library; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:27:13.315  4117  4117 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@828c; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(100, 606 - 120, 654); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: My Space; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:27:13.315  4117  4117 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@8346; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(100, 702 - 120, 750); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: Settings; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:27:13.316  4117  4117 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@845d; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(116, 948 - 120, 996); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: Me; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:27:13.316  4117  4117 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@847c; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(116, 996 - 120, 1036); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: Switch profile; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:27:13.388  4117  4117 D AndroidRuntime: Shutting down VM
+01-02 09:27:14.190  1849  4138 I PackageManager.DexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/com.example.streamnest.tv-XigYWQ7qvpRpU9XA6t5sHA==/base.apk pkg=com.example.streamnest.tv isa=x86 dexoptFlags=boot_complete,debuggable,public,enable_hidden_api_checks targetFilter=verify oatDir=/data/app/com.example.streamnest.tv-XigYWQ7qvpRpU9XA6t5sHA==/oat classLoaderContext=PCL[]
+01-02 09:27:14.191  1704  1893 V installed: DexInv: --- BEGIN '/data/app/com.example.streamnest.tv-XigYWQ7qvpRpU9XA6t5sHA==/base.apk' ---
+01-02 09:27:14.213  4139  4139 W dex2oat : /system/bin/dex2oat --zip-fd=8 --zip-location=base.apk --input-vdex-fd=-1 --output-vdex-fd=10 --oat-fd=9 --oat-location=/data/app/com.example.streamnest.tv-XigYWQ7qvpRpU9XA6t5sHA==/oat/x86/base.odex --instruction-set=x86 --instruction-set-variant=x86 --instruction-set-features=default --runtime-arg -Xms64m --runtime-arg -Xmx512m --compiler-filter=verify --swap-fd=11 --debuggable --classpath-dir=/data/app/com.example.streamnest.tv-XigYWQ7qvpRpU9XA6t5sHA== --class-loader-context=PCL[] --generate-mini-debug-info --compact-dex-level=none --runtime-arg -Xtarget-sdk-version:34 --runtime-arg -Xhidden-api-checks --compilation-reason=boot
+01-02 09:27:14.213  4139  4139 I dex2oat : /system/bin/dex2oat --input-vdex-fd=-1 --output-vdex-fd=10 --compiler-filter=verify --debuggable --classpath-dir=/data/app/com.example.streamnest.tv-XigYWQ7qvpRpU9XA6t5sHA== --class-loader-context=PCL[] --generate-mini-debug-info --compact-dex-level=none --compilation-reason=boot
+01-02 09:27:15.367  3466  3471 I e.streamnest.t: JIT allocated 61KB for stack maps of void com.example.streamnest.TvLoadingKt.TvMomentLoader(com.example.streamnest.AppViewModel, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, java.lang.String, int, androidx.compose.ui.Modifier, androidx.compose.runtime.Composer, int, int)
+01-02 09:27:24.221  4139  4180 I chatty  : uid=50051(com.example.streamnest.tv) /system/bin/dex2oat identical 1 line
+01-02 09:27:32.268  1704  1893 V installed: DexInv: --- END '/data/app/com.example.streamnest.tv-XigYWQ7qvpRpU9XA6t5sHA==/base.apk' (success) ---
+01-02 09:27:32.367  1849  4138 I BackgroundDexOptService: Pinning optimized code {com.example.streamnest.tv}
+01-02 09:28:28.907  4225  4225 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:28:29.044  4225  4225 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:28:29.055  4225  4225 D AndroidRuntime: Shutting down VM
+01-02 09:28:29.060  4225  4233 I AndroidRuntime: NOTE: attach of thread 'Binder:4225_1' failed
+01-02 09:28:33.983  4244  4244 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:28:34.091  4244  4244 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:28:34.102  4244  4244 D AndroidRuntime: Shutting down VM
+01-02 09:28:39.975  3466  3471 I e.streamnest.t: JIT allocated 61KB for stack maps of void com.example.streamnest.TvDetailKt.TdHero(com.example.streamnest.Meta, com.example.streamnest.TmdbInfo, com.example.streamnest.Art, java.util.List, com.example.streamnest.TdPlayTarget, boolean, boolean, androidx.compose.ui.focus.FocusRequester, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, kotlin.jvm.functions.Function0, androidx.compose.runtime.Composer, int, int)
+01-02 09:29:54.330  4277  4277 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:29:54.397  4277  4277 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:29:54.408  4277  4277 D AndroidRuntime: Shutting down VM
+01-02 09:29:59.328  4290  4290 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:29:59.389  4290  4290 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:29:59.395  4290  4290 D AndroidRuntime: Shutting down VM
+01-02 09:31:19.616  4331  4331 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:31:19.712  4331  4331 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:31:19.721  4331  4331 D AndroidRuntime: Shutting down VM
+01-02 09:31:24.612  4347  4347 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:31:24.687  4347  4347 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:31:24.692  4347  4347 D AndroidRuntime: Shutting down VM
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: Process: com.android.tv, PID: 4357
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: java.lang.RuntimeException: An error occurred while executing doInBackground()
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:764)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+01-02 09:31:25.804  4357  4386 E AndroidRuntime: 	... 3 more
+01-02 09:31:25.851  1849  2006 I ActivityManager: Process com.android.tv (pid 4357) has died: vis  TRNB
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: Process: com.android.tv, PID: 4410
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: java.lang.RuntimeException: An error occurred while executing doInBackground()
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:764)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+01-02 09:31:55.931  4410  4439 E AndroidRuntime: 	... 3 more
+01-02 09:31:55.950  1849  4062 I ActivityManager: Process com.android.tv (pid 4410) has died: vis  TRNB
+01-02 09:32:44.930  4460  4460 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:32:45.041  4460  4460 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:32:45.052  4460  4460 D AndroidRuntime: Shutting down VM
+01-02 09:32:49.946  4474  4474 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:32:49.986  4474  4474 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:32:49.991  4474  4474 D AndroidRuntime: Shutting down VM
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: FATAL EXCEPTION: AsyncDvrDbTask-0
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: Process: com.android.tv, PID: 4497
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: java.lang.RuntimeException: An error occurred while executing doInBackground()
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at android.os.AsyncTask$3.done(AsyncTask.java:354)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at java.util.concurrent.FutureTask.finishCompletion(FutureTask.java:383)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at java.util.concurrent.FutureTask.setException(FutureTask.java:252)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:271)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1167)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:641)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at java.lang.Thread.run(Thread.java:764)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: Caused by: android.database.sqlite.SQLiteException: no such column: failed_reason (code 1 SQLITE_ERROR): , while compiling: SELECT _id, priority, type, input_id, channel_id, program_id, program_title, start_time_utc_millis, end_time_utc_millis, season_number, episode_number, episode_title, program_description, program_long_description, program_poster_art_uri, program_thumbnail_uri, state, failed_reason, series_recording_id FROM schedules
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.nativePrepareStatement(Native Method)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.acquirePreparedStatement(SQLiteConnection.java:903)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at android.database.sqlite.SQLiteConnection.prepare(SQLiteConnection.java:514)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at android.database.sqlite.SQLiteSession.prepare(SQLiteSession.java:588)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at android.database.sqlite.SQLiteProgram.<init>(SQLiteProgram.java:58)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at android.database.sqlite.SQLiteQuery.<init>(SQLiteQuery.java:37)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at android.database.sqlite.SQLiteDirectCursorDriver.query(SQLiteDirectCursorDriver.java:46)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at android.database.sqlite.SQLiteDatabase.rawQueryWithFactory(SQLiteDatabase.java:1408)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:399)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at android.database.sqlite.SQLiteQueryBuilder.query(SQLiteQueryBuilder.java:294)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at com.android.tv.dvr.provider.DvrDatabaseHelper.query(DvrDatabaseHelper.java:276)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:128)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask$AsyncDvrQueryScheduleTask.doInDvrBackground(AsyncDvrDbTask.java:115)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at com.android.tv.dvr.provider.AsyncDvrDbTask.doInBackground(AsyncDvrDbTask.java:65)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at android.os.AsyncTask$2.call(AsyncTask.java:333)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	at java.util.concurrent.FutureTask.run(FutureTask.java:266)
+01-02 09:32:57.050  4497  4528 E AndroidRuntime: 	... 3 more
+01-02 09:32:57.221  1849  4449 I ActivityManager: Process com.android.tv (pid 4497) has died: vis  TRNB
+01-02 09:34:10.254  4554  4554 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:34:10.362  4554  4554 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:34:10.381  4554  4554 D AndroidRuntime: Shutting down VM
+01-02 09:34:15.295  4567  4567 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:34:15.370  4567  4567 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+01-02 09:34:15.378  4567  4567 D AndroidRuntime: Shutting down VM
+01-02 09:34:20.447  4581  4581 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+01-02 09:34:20.603  4581  4581 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+01-02 09:34:21.665  4581  4581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@106cb; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(88, 48 - 263, 104); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: StreamX; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:34:21.665  4581  4581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@10785; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(100, 318 - 120, 366); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: Search; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:34:21.665  4581  4581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1083f; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(100, 414 - 120, 462); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: Home; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:34:21.665  4581  4581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@108f9; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(100, 510 - 120, 558); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: Library; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:34:21.665  4581  4581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@109b3; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(100, 606 - 120, 654); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: My Space; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:34:21.665  4581  4581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@10a6d; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(100, 702 - 120, 750); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: Settings; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:34:21.666  4581  4581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@10b84; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(116, 948 - 120, 996); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: Me; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:34:21.666  4581  4581 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@10ba3; boundsInParent: Rect(0, 0 - 0, 0); boundsInScreen: Rect(116, 996 - 120, 1036); packageName: com.example.streamnest.tv; className: android.widget.TextView; text: Switch profile; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: true; visible: false; actions: [AccessibilityAction: ACTION_NEXT_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_PREVIOUS_AT_MOVEMENT_GRANULARITY - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SET_SELECTION - null]
+01-02 09:34:21.692  4581  4581 D AndroidRuntime: Shutting down VM
