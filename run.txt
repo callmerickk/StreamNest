@@ -1,0 +1,48 @@
+03:39:14 device: Android 9 · Physical size: 1920x1080 · Physical density: 320 · MemTotal: 1016364 kB
+03:39:21 installed app-tv-debug.apk
+03:39:25 started
+03:39:33 key right x1
+03:39:34 key ok x1
+03:39:37 key right x1
+03:39:38 key ok x1
+03:39:48 key back x1
+03:39:52 key back x1
+03:40:06 OK key: none on /dev/input/event1
+03:40:09 shot 01-home (1723877 bytes, app alive)
+03:40:12 key down x2
+03:40:13 key right x1
+03:40:15 double OK (input keyevent 23 23)
+03:40:31 shot 02-after-double-ok (702552 bytes, app alive)
+03:40:32 key back x1
+03:40:37 shot 03-after-double-ok-one-back (1366532 bytes, app alive)
+03:40:38 key ok x1
+03:40:55 key ok x1
+03:41:40 shot 04a-player (246837 bytes, app alive)
+03:41:41 key back x1
+03:41:48 key back x1
+03:41:54 shot 04-home-after-film (1366532 bytes, app alive)
+03:41:55 key right x1
+03:41:56 key ok x1
+03:42:11 key ok x1
+03:42:56 shot 04b-player (54287 bytes, app alive)
+03:42:58 key back x1
+03:43:04 key back x1
+03:43:08 shell: 
+03:43:09 started
+03:43:32 shot 05-home-restart (1836982 bytes, app alive)
+03:43:34 key down x2
+03:43:37 shot 06-pickup-card (1720923 bytes, app alive)
+03:43:38 key up x1
+03:43:41 shot 07-bin (1836982 bytes, app alive)
+03:43:42 key ok x1
+03:43:46 shot 08-remove-titles (1979174 bytes, app alive)
+03:43:47 key ok x1
+03:43:52 key up x1
+03:43:53 key right x1
+03:44:00 shot 09-marked-delete (1187298 bytes, app alive)
+03:44:01 key ok x1
+03:44:05 shot 10-after-remove-1s (1979174 bytes, app alive)
+03:44:10 shot 11-after-remove-4s (1979174 bytes, app alive)
+03:44:10 activity log saved (677 lines)
+03:44:10 crashes: 0
+03:44:10 done, 13 shots
