@@ -3,6 +3,9 @@
 # branch, and nothing is published.
 name: TV test APK for the Stick
 on:
+  push:
+    branches: [tv-src-0922]
+    paths: ['.github/workflows/tv-test-apk.yml', 'StreamX-*.zip']
   workflow_dispatch:
 permissions:
   contents: write
