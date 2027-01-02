@@ -1,0 +1,47 @@
+# TV TEST build for the owner's Stick (branch tv-src-0922 only): builds the TV app from the newest zip on this branch and puts
+# the APK on the scratch branch tv-test (a plain file to download). It is NOT a release: the apps' updater never reads that
+# branch, and nothing is published.
+name: TV test APK for the Stick
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Unzip the newest uploaded zip
+        run: |
+          ZIP=$(git log -1 --format= --name-only --diff-filter=AM -- '*.zip' | head -1)
+          echo "Building from: $ZIP"; echo "$ZIP" > built-from.txt
+          rm -rf StreamNest
+          unzip -q -o "$ZIP"
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Nuvio runtime libraries (cheerio, crypto-js)
+        run: |
+          if [ -d StreamNest/tools/nuvio ]; then
+            cd StreamNest/tools/nuvio && npm install --no-audit --no-fund --silent
+            mkdir -p ../../app/src/main/assets/nuvio
+            npx esbuild entry.js --bundle --minify --platform=browser --format=iife --outfile=../../app/src/main/assets/nuvio/libs.js
+          fi
+      - name: Build the TV app
+        run: cd StreamNest && gradle assembleTvDebug --no-daemon -q
+      - name: APK to the scratch branch tv-test (never main, never a release)
+        run: |
+          mkdir -p test && cp StreamNest/app/build/outputs/apk/tv/debug/*.apk test/StreamX-TV-test.apk && cp built-from.txt test/
+          cd test && sha256sum StreamX-TV-test.apk > sha256.txt
+          git init -q -b tv-test
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "TV test APK from $(cat built-from.txt) (${{ github.sha }})"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" tv-test
