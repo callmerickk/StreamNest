@@ -51,7 +51,7 @@ shell am force-stop com.example.streamnest.tv
 start
 wait 20
 shot 05-home-restart dump
-key down 1
+key down 2 1
 wait 1.5
 shot 06-pickup-card dump
 key up
