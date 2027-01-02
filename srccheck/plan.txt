@@ -1,0 +1,57 @@
+# TV 0.9.22 test (sources): five titles, each opened and played by the CI-only hook (files/tvopen.txt), 75 s each.
+# An emulator shows whether a source gives a picture and what the log says; it never shows smoothness.
+start
+wait 7
+key right
+key ok
+wait 1
+key right
+key ok
+wait 8
+key back
+wait 3
+key back
+wait 14
+shot 00-home dump
+shell run-as com.example.streamnest.tv sh -c 'echo tt1375666 movie Inception > files/tvopen.txt'
+wait 75
+shot 01-inception
+mem inception
+key back
+wait 4
+key back
+wait 4
+shell run-as com.example.streamnest.tv sh -c 'echo tt9140554 series Loki > files/tvopen.txt'
+wait 75
+shot 02-loki
+mem loki
+key back
+wait 4
+key back
+wait 4
+shell run-as com.example.streamnest.tv sh -c 'echo tt15354916 movie Jawan > files/tvopen.txt'
+wait 75
+shot 03-jawan
+mem jawan
+key back
+wait 4
+key back
+wait 4
+shell run-as com.example.streamnest.tv sh -c 'echo tt3322312 series Daredevil > files/tvopen.txt'
+wait 75
+shot 04-daredevil
+mem daredevil
+key back
+wait 4
+key back
+wait 4
+shell run-as com.example.streamnest.tv sh -c 'echo tt1431045 movie Deadpool > files/tvopen.txt'
+wait 75
+shot 05-deadpool
+mem deadpool
+key back
+wait 4
+key back
+wait 4
+shot 06-home-end dump
+actlog
